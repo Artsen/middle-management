@@ -1,7 +1,8 @@
 # Middle Management
 
 [![CI](https://github.com/Artsen/middle-management/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Artsen/middle-management/actions/workflows/ci.yml)
-[![Version 8.0.0](docs/badges/version.svg)](CHANGELOG.md)
+[![Version 8.1.0](docs/badges/version.svg)](CHANGELOG.md)
+[![MIT license for code and artwork](docs/badges/license.svg)](LICENSE)
 [![300 SVG loops](docs/badges/loops.svg)](docs/gallery.md)
 [![TypeScript declarations included](docs/badges/types.svg)](index.d.ts)
 [![Zero runtime dependencies](docs/badges/deps.svg)](package.json)
@@ -12,22 +13,45 @@ Middle Management turns application events into animated SVG with bold black out
 
 [![The Boss hammers a nail, the Robot sorts, Octo drinks, the Ghost paints, the Skeleton digs and the Alien scans.](docs/images/workshop.gif)](docs/gallery.md)
 
-**[Download the playground](https://github.com/Artsen/middle-management/releases/download/v8.0.0/middle-management.html)** · [Roadmap](ROADMAP.md) · [Download ZIP](https://github.com/Artsen/middle-management/archive/refs/heads/main.zip) · [Gallery](docs/gallery.md) · [API reference](docs/api.md) · [Connect app events](docs/api.md#connect-app-events) · [Contributing](CONTRIBUTING.md)
+**[Live playground](https://middle-management.johncrafts.com/)** · **[Download the playground](https://github.com/Artsen/middle-management/releases/download/v8.1.0/middle-management.html)** · [Roadmap](ROADMAP.md) · [Download ZIP](https://github.com/Artsen/middle-management/archive/refs/heads/main.zip) · [Gallery](docs/gallery.md) · [API reference](docs/api.md) · [Connect app events](docs/api.md#connect-app-events) · [Contributing](CONTRIBUTING.md)
 
-## New in v8
+## Try it now
 
-**Take one character into your app.** Open **Configure** in the [offline playground](https://github.com/Artsen/middle-management/releases/download/v8.0.0/middle-management.html) or append `#configure` to the local URL. Try Robot → Typing, match your app’s background, then choose **Copy code**. The preview checks outline contrast against both the fill and the background.
+[AI request](https://middle-management.johncrafts.com/#demo-ai) · [Stalled upload](https://middle-management.johncrafts.com/#demo-upload) · [Slow search](https://middle-management.johncrafts.com/#demo-search) · [Missing page](https://middle-management.johncrafts.com/#demo-404)
+
+**Six employees. Fifty job descriptions. Zero core dependencies.** Try a slow search, then choose a character in [Configure](https://middle-management.johncrafts.com/#configure). No account, build or API key required.
+
+### Quick start
+
+Paste this into an HTML page to load just the Robot from the pinned GitHub release via jsDelivr. The text remains visible if the script cannot load.
+
+```html
+<div id="worker" style="width:128px"></div>
+<p role="status">Checking files…</p>
+<script src="https://cdn.jsdelivr.net/gh/Artsen/middle-management@v8.1.0/characters/robot.js"></script>
+<script>
+  const actor = MiddleManagement.mount(
+    document.getElementById('worker'), 'robot', 'Scanning', { label: '' }
+  )
+</script>
+```
+
+For a bundled app, [install the package](#use-it-as-a-package). In a single-page app, call `actor.destroy()` when the view closes.
+
+### Pick a format
+
+**Take one character into your app.** Open **Configure** in the [offline playground](https://github.com/Artsen/middle-management/releases/download/v8.1.0/middle-management.html) or append `#configure` to the local URL. Try Robot → Typing, match your app’s background, then choose **Copy code**. The preview checks outline contrast against both the fill and the background.
 
 [![Configure shows a left-facing Robot typing in dark mode, color controls and ready-to-copy code.](docs/images/configure.png)](docs/gallery.md#configure)
 
 | Your app | Start here |
 | --- | --- |
-| Plain HTML | Unzip the [six browser scripts](https://github.com/Artsen/middle-management/releases/download/v8.0.0/characters-v8.zip). Copy the selected script beside [your page](#add-one-character). |
+| Plain HTML | Unzip the [six browser scripts](https://github.com/Artsen/middle-management/releases/download/v8.1.0/characters-v8.1.zip). Copy the selected script beside [your page](#add-one-character). |
 | JavaScript or TypeScript | [Install the package](#use-it-as-a-package) and import just the performer you need. Each one knows all 50 actions and 14 event presets. |
 | Web Component, React or Vue | Use the [framework examples](docs/bindings.md) for live prop changes, server-rendered fallbacks and cleanup. |
 | A still image | Choose **Save SVG** for an accessible first frame. Use an empty label for a decorative image next to visible status text. |
 
-For a single performer, the browser scripts range from **27 to 97 kB gzipped**. The full cast is **257 kB**. Use the full library when people can switch among all six characters. [Sizes and timing](docs/performance.md) · [Themes and labels](docs/api.md#appearance) · [Release files](https://github.com/Artsen/middle-management/releases/tag/v8.0.0)
+For a single performer, the browser scripts range from **28 to 98 kB gzipped**. The full cast is **258 kB**. Use the full library when people can switch among all six characters. [Sizes and timing](docs/performance.md) · [Themes and labels](docs/api.md#appearance) · [Release files](https://github.com/Artsen/middle-management/releases/tag/v8.1.0)
 
 ## Sequences and app events
 
@@ -137,18 +161,20 @@ Change the action whenever the underlying task changes. A second call to `set()`
 
 ## Use it as a package
 
-With SSH access to the private repository, install directly from GitHub. The tag selects this release.
+Install the versioned release with npm. This command uses the exact archive from GitHub and works independently of npm registry availability.
 
 ```sh
-npm install git+ssh://git@github.com/Artsen/middle-management.git#v8.0.0
+npm install https://github.com/Artsen/middle-management/releases/download/v8.1.0/middle-management-8.1.0.tgz
 ```
 
-You can also [download the tarball](https://github.com/Artsen/middle-management/releases/download/v8.0.0/artsen-middle-management-8.0.0.tgz) or run `npm pack` in the repository. Install it with `npm install /path/to/artsen-middle-management-8.0.0.tgz`. The core has no runtime dependencies. React and Vue are optional peers. [TypeScript declarations](index.d.ts) are included.
+When the [npm registry](https://www.npmjs.com/package/middle-management) lists 8.1.0, the equivalent command is `npm install middle-management@8.1.0`. The package name changed from `@artsen/middle-management` in v8.0.0. Replace that prefix in imports, including framework and character paths. The playback API is unchanged.
+
+You can also [download the tarball](https://github.com/Artsen/middle-management/releases/download/v8.1.0/middle-management-8.1.0.tgz) or run `npm pack` in the repository. Install it with `npm install /path/to/middle-management-8.1.0.tgz`. The core has no runtime dependencies. React and Vue are optional peers. [TypeScript declarations](index.d.ts) are included.
 
 For one Robot, give it a host such as `<div id="robot" style="width:96px">Ready</div>`. This example turns a real save promise into a status animation. Show the current status in a separate `<p id="message" role="status"></p>`.
 
 ```js
-import { mount } from '@artsen/middle-management/robot'
+import { mount } from 'middle-management/robot'
 
 const actor = mount(document.querySelector('#robot'), 'robot', 'Idle', {
   theme: 'auto', label: ''
@@ -168,7 +194,7 @@ export function dispose() { actor.destroy() }
 Use the full cast when one view needs several performers.
 
 ```js
-import { mount } from '@artsen/middle-management'
+import { mount } from 'middle-management'
 
 const lead = mount(document.querySelector('#lead'), 'boss', 'Idle', { facing: 'right' })
 const worker = mount(document.querySelector('#worker'), 'alien', 'Idle', { facing: 'left' })
@@ -184,7 +210,7 @@ function onStreamStarted() {
 }
 ```
 
-CommonJS consumers can use `const { frameSVG } = require('@artsen/middle-management')`. Render individual frames without a DOM, or use [the full event example](docs/api.md#connect-app-events) for mounted playback with a text status.
+CommonJS consumers can use `const { frameSVG } = require('middle-management')`. Render individual frames without a DOM, or use [the full event example](docs/api.md#connect-app-events) for mounted playback with a text status.
 
 ## Face either way
 
@@ -231,6 +257,10 @@ npx playwright install chromium
 npm run check
 ```
 
-`npm run build` regenerates the character files and creates two standalone HTML files in `dist/`. [CI](https://github.com/Artsen/middle-management/actions/workflows/ci.yml) checks the library and uploads the demos and npm tarball as a workflow artifact. The package is private and available from GitHub. It is unpublished on the npm registry.
+`npm run build` regenerates the character files and creates two standalone HTML files in `dist/`. [CI](https://github.com/Artsen/middle-management/actions/workflows/ci.yml) checks the library and uploads the demos and npm tarball as a workflow artifact.
 
 [Development guide](CONTRIBUTING.md) · [Changes](CHANGELOG.md) · [Security](SECURITY.md) · [Rights and usage](NOTICE.md)
+
+## License
+
+The [MIT license](LICENSE) covers both code and artwork, including individual characters and exported frames. Use them in personal or commercial projects. Keep the license notice with copies or substantial portions you distribute. [Credits and artwork provenance](NOTICE.md).

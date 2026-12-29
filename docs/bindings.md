@@ -12,8 +12,8 @@ For a fixed character, use a factory with a single-character import. The example
 </mm-robot>
 
 <script type="module">
-  import robot from '@artsen/middle-management/robot'
-  import { defineStatusActor } from '@artsen/middle-management/element/factory'
+  import robot from 'middle-management/robot'
+  import { defineStatusActor } from 'middle-management/element/factory'
 
   defineStatusActor(robot, 'mm-robot')
   const indicator = document.querySelector('mm-robot')
@@ -22,7 +22,7 @@ For a fixed character, use a factory with a single-character import. The example
 </script>
 ```
 
-For all six characters, import `{ defineStatusActor }` from `@artsen/middle-management/element` and call `defineStatusActor()` to upgrade `<mm-actor character="robot">`. Use a distinct tag for each runtime. Repeated registration with the same runtime and tag is safe. Registration only runs in a browser.
+For all six characters, import `{ defineStatusActor }` from `middle-management/element` and call `defineStatusActor()` to upgrade `<mm-actor character="robot">`. Use a distinct tag for each runtime. Repeated registration with the same runtime and tag is safe. Registration only runs in a browser.
 
 Text or a static image inside the tag remains visible until registration. The live actor renders in an open shadow root. Use the element’s `.actor` after connection to [run a sequence or a task](api.md#connect-app-events). Removing the element destroys the actor and clears that property. Reconnecting starts a new actor from its attributes.
 
@@ -32,8 +32,8 @@ Text or a static image inside the tag remains visible until registration. The li
 'use client'
 
 import { useRef } from 'react'
-import robot from '@artsen/middle-management/robot'
-import { createStatusActor } from '@artsen/middle-management/react/factory'
+import robot from 'middle-management/robot'
+import { createStatusActor } from 'middle-management/react/factory'
 
 const StatusActor = createStatusActor(robot)
 
@@ -47,15 +47,15 @@ export function FileCheck({ verifying }) {
 }
 ```
 
-For the full cast, use `import { StatusActor } from '@artsen/middle-management/react'` and pass `character="robot"`. Create the component outside the render function so React preserves it across updates. The forwarded ref holds the [Actor](api.md) directly, so an event handler can call `actor.current?.task('upload')`. For TypeScript, import `type Actor` from `@artsen/middle-management` and use `useRef<Actor | null>(null)`.
+For the full cast, use `import { StatusActor } from 'middle-management/react'` and pass `character="robot"`. Create the component outside the render function so React preserves it across updates. The forwarded ref holds the [Actor](api.md) directly, so an event handler can call `actor.current?.task('upload')`. For TypeScript, import `type Actor` from `middle-management` and use `useRef<Actor | null>(null)`.
 
 ## Vue
 
 ```vue
 <script setup>
 import { shallowRef } from 'vue'
-import robot from '@artsen/middle-management/robot'
-import { createStatusActor } from '@artsen/middle-management/vue/factory'
+import robot from 'middle-management/robot'
+import { createStatusActor } from 'middle-management/vue/factory'
 
 defineProps({ verifying: Boolean })
 const StatusActor = createStatusActor(robot)
@@ -69,7 +69,7 @@ const indicator = shallowRef(null)
 </template>
 ```
 
-For the full cast, use `import { StatusActor } from '@artsen/middle-management/vue'` and pass `character="robot"`. After mounting, use `indicator.value?.actor?.task('upload')`. A typed template ref can use `StatusActorRef` from the same module.
+For the full cast, use `import { StatusActor } from 'middle-management/vue'` and pass `character="robot"`. After mounting, use `indicator.value?.actor?.task('upload')`. A typed template ref can use `StatusActorRef` from the same module.
 
 ## Props and behavior
 

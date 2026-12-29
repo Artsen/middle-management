@@ -1,16 +1,15 @@
 {
-  "name": "@artsen/middle-management",
-  "version": "8.0.0",
-  "private": true,
+  "name": "middle-management",
+  "version": "8.1.0",
   "description": "Animated SVG status indicators for JavaScript, Web Components, React and Vue. Six characters, 50 actions, single-character imports and no core dependencies.",
   "author": "John Crafts",
-  "license": "UNLICENSED",
+  "license": "MIT",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/Artsen/middle-management.git"
   },
   "bugs": "https://github.com/Artsen/middle-management/issues",
-  "homepage": "https://github.com/Artsen/middle-management#readme",
+  "homepage": "https://middle-management.johncrafts.com",
   "keywords": [
     "svg",
     "animation",
@@ -26,6 +25,12 @@
   "main": "./index.cjs",
   "module": "./index.mjs",
   "types": "./index.d.ts",
+  "jsdelivr": "./middle.js",
+  "unpkg": "./middle.js",
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  },
   "exports": {
     ".": {
       "types": "./index.d.ts",
@@ -113,6 +118,7 @@
     "index.cjs",
     "middle.js",
     "index.d.ts",
+    "LICENSE",
     "NOTICE.md",
     "characters",
     "bindings"
@@ -134,7 +140,7 @@
     "gallery": "node strips.cjs && node scripts/screenshots.cjs",
     "build:characters": "node scripts/characters.cjs",
     "test:characters": "node scripts/characters.cjs --check && node checks/characters.cjs",
-    "test:integrations": "node checks/appearance.cjs && node checks/bindings.mjs && node checks/configurator.cjs && node checks/configurator.cjs dist/middle-management.html && node checks/snippets.mjs",
+    "test:integrations": "node checks/appearance.cjs && node checks/bindings.mjs && node checks/configurator.cjs && node checks/configurator.cjs dist/middle-management.html && node checks/snippets.mjs && node checks/public-demo.cjs",
     "benchmark": "node scripts/benchmark.cjs"
   },
   "devDependencies": {

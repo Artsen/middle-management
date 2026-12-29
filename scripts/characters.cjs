@@ -11,6 +11,10 @@ const root = path.resolve(__dirname, '..')
 const output = path.join(root, 'characters')
 const checking = process.argv.includes('--check')
 const src = fs.readFileSync(path.join(root, 'middle.js'), 'utf8')
+// All three runtime formats also ship independently of the package folder.
+// Keep the complete permission notice in each file, including CDN scripts.
+const license = '/*!\n' + fs.readFileSync(path.join(root, 'LICENSE'), 'utf8').trim() + '\n*/\n'
+assert(src.startsWith(license), 'Keep the MIT notice at the top of middle.js in sync with LICENSE.')
 const types = fs.readFileSync(path.join(root, 'index.d.ts'), 'utf8')
 const options = {allowJs: true, noLib: true, target: ts.ScriptTarget.ESNext}
 const file = ts.createSourceFile('middle.js', src, options.target, true)
@@ -143,7 +147,7 @@ for (const kind of characters) {
   const decl = types.slice(types.indexOf('export type Character ='), types.indexOf('declare global')).trimEnd()
   assert(decl.startsWith('export type Character =') && decl.endsWith('export default MiddleManagement'))
   emit(kind+'.d.ts', banner + "export declare const characters: readonly ['" + kind + "']\n" + decl + '\n')
-  emit(kind+'.js', banner + 'globalThis.MiddleManagement=' + runtime + '\n')
-  emit(kind+'.cjs', banner + 'module.exports=' + runtime + '\n')
-  emit(kind+'.mjs', banner + 'const runtime=' + runtime + '\nexport default runtime\nexport const { ' + exportsList + ' } = runtime\n')
+  emit(kind+'.js', license + banner + 'globalThis.MiddleManagement=' + runtime + '\n')
+  emit(kind+'.cjs', license + banner + 'module.exports=' + runtime + '\n')
+  emit(kind+'.mjs', license + banner + 'const runtime=' + runtime + '\nexport default runtime\nexport const { ' + exportsList + ' } = runtime\n')
 }

@@ -1,5 +1,12 @@
 # Changelog
 
+## 8.1.0
+
+- License both the code and the six characters under [MIT](LICENSE). Include notices with scripts and exported playground artwork.
+- Rename the package to `middle-management`. Replace the old scoped prefix in imports. Existing animation calls and the 300 performances stay unchanged.
+- Add [four live event demos](README.md#try-it-now), an offline script archive, versioned CDN examples and links from live previews to **Configure**.
+- Add a manual, release-gated GitHub Actions workflow for npm trusted publishing. Track distribution status in the [roadmap](ROADMAP.md#v81--public-launch).
+
 ## 8.0.0
 
 - Added [one-character imports](docs/api.md#single-character-imports) in ESM, CommonJS and classic browser formats with TypeScript declarations. Each one includes all 50 actions and 14 event presets.

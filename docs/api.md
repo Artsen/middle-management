@@ -10,21 +10,21 @@ From the repository root, keep `middle.js` beside `index.mjs` for the module ent
 import M, { mount, frameSVG, presets } from './index.mjs'
 ```
 
-If your project has installed this repository as a package, import from `@artsen/middle-management` instead. The default export and `globalThis.MiddleManagement` expose the same API. The package includes TypeScript declarations for the named exports, default export and global. For TypeScript, import types such as `Actor`, `SequenceStep`, `Playback`, `Task`, `Preset` and `TaskStatus` with `import type`. See the [declarations](../index.d.ts) for the full list.
+If your project has installed this repository as a package, import from `middle-management` instead. The default export and `globalThis.MiddleManagement` expose the same API. The package includes TypeScript declarations for the named exports, default export and global. For TypeScript, import types such as `Actor`, `SequenceStep`, `Playback`, `Task`, `Preset` and `TaskStatus` with `import type`. See the [declarations](../index.d.ts) for the full list.
 
 ### Single-character imports
 
 Use one of `boss`, `robot`, `octo`, `ghost`, `skeleton` or `alien` as the package subpath. [Install the package](../README.md#use-it-as-a-package) first.
 
 ```js
-import { mount, frameSVG } from '@artsen/middle-management/ghost'
+import { mount, frameSVG } from 'middle-management/ghost'
 
 const still = frameSVG('ghost', 'Scanning', 0, 0, { label: 'Checking files' })
 const actor = mount(document.querySelector('#agent'), 'ghost', 'Scanning')
 actor.set('Inspecting')
 ```
 
-CommonJS supports `require('@artsen/middle-management/ghost')`. Single-character modules are self-contained. Their `characters` array has one entry, and their declarations narrow the character ID to that entry. All playback, timing and task methods work the same way. To use a classic script, load `characters/ghost.js` on its own. Each classic build sets the same `MiddleManagement` global, so load only one classic script on a page. See the [binding guide](bindings.md) for framework factories and [measurements](performance.md) for choosing a build.
+CommonJS supports `require('middle-management/ghost')`. Single-character modules are self-contained. Their `characters` array has one entry, and their declarations narrow the character ID to that entry. All playback, timing and task methods work the same way. To use a classic script, load `characters/ghost.js` on its own. Each classic build sets the same `MiddleManagement` global, so load only one classic script on a page. See the [binding guide](bindings.md) for framework factories and [measurements](performance.md) for choosing a build.
 
 ## Connect app events
 

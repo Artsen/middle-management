@@ -3,10 +3,10 @@ import { createRequire } from 'node:module'
 import { readFileSync } from 'node:fs'
 import vm from 'node:vm'
 import { gzipSync } from 'node:zlib'
-import M, * as named from '@artsen/middle-management'
+import M, * as named from 'middle-management'
 
 const require = createRequire(import.meta.url)
-assert.equal(require('@artsen/middle-management'), M)
+assert.equal(require('middle-management'), M)
 assert.equal(globalThis.MiddleManagement, M)
 for (const [k, value] of Object.entries(M)) assert.equal(named[k], value, k)
 const source = readFileSync(new URL('../middle.js', import.meta.url), 'utf8')

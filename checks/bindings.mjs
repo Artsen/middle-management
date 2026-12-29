@@ -7,9 +7,9 @@ import { createElement } from 'react'
 import { renderToString } from 'react-dom/server'
 import { h } from 'vue'
 import { renderToString as vueHTML } from 'vue/server-renderer'
-import { defineStatusActor } from '@artsen/middle-management/element'
-import { StatusActor as ReactActor } from '@artsen/middle-management/react'
-import { StatusActor as VueActor } from '@artsen/middle-management/vue'
+import { defineStatusActor } from 'middle-management/element'
+import { StatusActor as ReactActor } from 'middle-management/react'
+import { StatusActor as VueActor } from 'middle-management/vue'
 
 assert.equal(defineStatusActor(), undefined, 'Registration must be safe without a DOM.')
 const initial = { character:'robot', action:'Typing', label:'A & B', theme:'auto', facing:'right' }
@@ -30,15 +30,15 @@ for (const html of [reactHTML, vueMarkup]) {
 
 const root = fileURLToPath(new URL('../', import.meta.url))
 const all = `
-  import { StatusActor as ReactActor } from '@artsen/middle-management/react'
-  import { StatusActor as VueActor } from '@artsen/middle-management/vue'
-  import { defineStatusActor as register } from '@artsen/middle-management/element'
+  import { StatusActor as ReactActor } from 'middle-management/react'
+  import { StatusActor as VueActor } from 'middle-management/vue'
+  import { defineStatusActor as register } from 'middle-management/element'
 `
 const one = `
-  import robot from '@artsen/middle-management/robot'
-  import { createStatusActor as makeReact } from '@artsen/middle-management/react/factory'
-  import { createStatusActor as makeVue } from '@artsen/middle-management/vue/factory'
-  import { defineStatusActor } from '@artsen/middle-management/element/factory'
+  import robot from 'middle-management/robot'
+  import { createStatusActor as makeReact } from 'middle-management/react/factory'
+  import { createStatusActor as makeVue } from 'middle-management/vue/factory'
+  import { defineStatusActor } from 'middle-management/element/factory'
   const ReactActor = makeReact(robot), VueActor = makeVue(robot)
   const register = () => defineStatusActor(robot)
 `

@@ -36,7 +36,7 @@ async function check() {
     assert.equal(await preview.count(), 1)
     assert.equal(await preview.getAttribute('aria-label'), 'Robot typing')
     assert.equal(await preview.getAttribute('fill'), '#000000')
-    assert.match(await code(), /import \{ mount \} from '@artsen\/middle-management\/robot'/)
+    assert.match(await code(), /import \{ mount \} from 'middle-management\/robot'/)
     assert.match(await code(), /mount\(host, 'robot', 'Typing'/)
     assert.equal(await p.locator('#cfgCharacter option').count(), 6)
     assert.equal(await p.locator('#cfgAction option').count(), 50)
