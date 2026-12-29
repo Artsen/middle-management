@@ -1,0 +1,503 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Middle Management · Full Cast</title>
+<style>
+*{box-sizing:border-box}
+:root{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;color:#141413;background:#f5f5f2;--rule:#deded8;--gray:#62625c;--paper:#fff}
+body{margin:0}
+main{margin:0 auto;max-width:1156px;padding:clamp(14px,3.4vw,46px) clamp(12px,3.6vw,44px) 26px}
+[hidden]{display:none!important}
+h1,h2,p{margin:0}
+header,.row,nav,.tools,.labels,.lower,.transport,.actions,.names,.tempo,.scrub{display:flex;align-items:center}
+header{justify-content:space-between;padding:0 2px;margin-bottom:25px}
+h1{font-size:clamp(23px,3.1vw,38px);line-height:1.08;letter-spacing:-.055em;font-weight:825}
+.brand{gap:12px}
+.brand svg{width:1em;height:1em;font-size:clamp(31px,3.6vw,43px);transform:rotate(-6deg);flex-shrink:0}
+.mono,output{font:600 11px/1.4 ui-monospace,"SFMono-Regular",Consolas,monospace;letter-spacing:.09em;text-transform:uppercase}
+.mono{color:var(--gray)}
+nav{gap:4px;margin-bottom:13px;flex-wrap:wrap}
+button,select{font:inherit;font-size:14px;font-weight:600;cursor:pointer;line-height:1.15;color:inherit;background:transparent;border:1px solid transparent;border-radius:8px;min-height:39px;padding:9px 14px;touch-action:manipulation}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #111;outline-offset:3px}
+button,nav button,select{transition:background .1s,color .1s}
+nav button{color:var(--gray)}
+button:hover,nav button:hover,select:hover{background:#eaeae6;color:#000}
+button[aria-pressed=true],button.solid{background:#171715;color:white;border-color:#171715}
+button[aria-pressed=true]:hover,button.solid:hover{background:#30302d}
+button svg{width:17px;height:17px;flex-shrink:0}
+.board{background:var(--paper);border:1px solid var(--rule);border-radius:19px;box-shadow:0 1px 3px #00000005;overflow:hidden}
+#stage{display:grid;grid-template-columns:repeat(var(--cols,3),minmax(0,1fr));align-items:start;justify-content:center;margin:0 auto;padding:12px 14px 26px;gap:14px}
+#stage.duo{--cols:2;max-width:855px}
+.actor{text-align:center;min-width:0}
+.figure{max-width:min(40svh,366px);min-width:0;aspect-ratio:1;margin:0 auto 4px}
+.figure>svg{display:block;width:100%;height:100%;overflow:visible}
+h2{font-size:20px;letter-spacing:-.035em;font-weight:730}
+.names{min-height:32px;justify-content:center;margin-bottom:11px;gap:9px}
+.identity{display:flex;align-items:center;justify-content:center;gap:4px;min-width:0}
+.flip{display:grid;place-items:center;min-height:32px;width:32px;flex:none;padding:0;color:var(--gray);border-color:var(--rule)}
+.flip svg{width:18px;height:18px}
+.flip[data-facing=left] svg{transform:scaleX(-1)}
+.names .mono{font-size:10px;border:1px solid var(--rule);padding:2px 5px;border-radius:4px}
+select option{background:#fff;color:#111}
+.beats{display:flex;justify-content:center;gap:2px}
+.beats button{border-radius:0;min-height:34px;text-align:center;position:relative;flex:1 1 auto;color:#65655e;font-weight:500;font-size:12px;padding:10px 5px 3px}
+.beats button::before{height:3px;position:absolute;content:"";left:2px;right:2px;top:0;border-radius:3px;background:#e2e2dd}
+.beats button.done::before{background:#171715}
+.beats button[aria-current=step]{color:#000;font-weight:750}
+.beats button:focus-visible{outline-offset:0}
+.beats{max-width:300px;margin:auto}
+.lower{border-top:1px solid var(--rule);padding:17px 24px;gap:14px;justify-content:space-between;background:#fcfcfa}
+.transport,.tempo,.row{gap:8px}
+.transport button{display:inline-flex;justify-content:center;align-items:center;gap:8px;padding:9px 12px}
+.transport #toggle{min-width:92px}
+.tempo{gap:5px}
+.tempo select{font-weight:600;background:#fff;padding:9px}
+.scrub{margin:0 24px;border-top:1px solid var(--rule);padding:12px 0 8px;gap:14px}
+.scrub button{width:34px;min-height:34px;display:flex;justify-content:center;align-items:center;padding:0;border:1px solid var(--rule)}
+input[type=range]{min-width:0;flex:1;margin:0;accent-color:#171715;cursor:ew-resize}
+output{font-variant-numeric:tabular-nums;letter-spacing:.01em;min-width:88px;text-align:center}
+#hint{font-size:14px;color:var(--gray);padding:15px 4px 0;line-height:1.55}
+@media(max-width:975px){
+ #stage{gap:6px;padding:8px 9px 18px}
+ .beats button{font-size:11px;padding:8px 2px 3px}
+}
+@media(max-width:780px){
+ #stage{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 0;max-width:620px}
+ #stage .actor:nth-child(3){grid-column:1/-1;width:50%;margin:auto}
+ #stage:not(.duo) .figure{max-width:min(27svh,230px)}
+ .lower{padding:13px 15px}
+ .names{min-height:24px;margin-bottom:7px}
+ h2{font-size:17px}
+ nav button{font-size:13px;padding:8px 10px}
+ header{margin-bottom:17px}
+}
+@media(max-width:535px){
+ main{padding:18px 9px}
+ .flip{width:29px;min-height:29px}
+ .identity{gap:3px}
+ header{padding:0 4px}
+ header>.mono{font-size:9px;letter-spacing:.04em}
+ .brand{gap:7px}
+ nav{display:grid;grid-template-columns:repeat(5,auto);gap:0;margin-bottom:8px}
+ nav button{font-size:clamp(10px,2.98vw,12px);min-height:36px;padding:7px 3px}
+ #stage{padding:7px 4px 15px;gap:4px}
+ #stage.duo{padding-top:20px;padding-bottom:24px}
+ .names{gap:5px}
+ .names .mono{font-size:8px;letter-spacing:0}
+ .beats button{font-size:10px;padding:6px 0 0;min-height:27px;letter-spacing:-.01em}
+ .scrub{gap:6px;margin:0 9px;padding:10px 0}
+ output{font-size:10px;min-width:63px}
+ .transport button{padding:9px 11px;gap:6px;font-size:12px}
+ .transport #toggle{min-width:82px}
+ .tempo .mono{display:none}
+ .lower{padding:11px 10px;gap:4px}
+ #hint{font-size:13px}
+}
+@media(max-width:380px){
+ header>.mono{display:none}
+ .beats button{font-size:9px}
+ .transport{gap:4px}
+}
+@media(prefers-reduced-motion:reduce){button,select{transition:none}}
+#stage.solo{--cols:1;grid-template-columns:100%;max-width:632px;padding-bottom:20px}
+#stage.solo .figure{max-width:min(49svh,465px)}
+#stage.solo .beats{max-width:405px}
+#stage.solo .beats button{font-size:13px;min-height:34px}
+@media(max-width:535px){#stage.solo .beats button{font-size:12px}.board{border-radius:14px}}
+
+[data-mode=tour]{margin-left:auto;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+[data-mode=tour] svg{width:14px;height:14px}
+#pad{padding:16px 24px 20px;border-top:1px solid var(--rule)}
+#bank{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:7px}
+#bank button,.names select,.tempo select,.transport button{border-color:var(--rule);min-height:38px}
+#bank button{padding:9px 3px;font-size:14px}
+#bank button[aria-pressed=true],.transport button.solid{border-color:#171715}
+#pad .mono{display:block;margin:0 0 10px 2px}
+#stage{padding-bottom:13px}
+.names select{background:#fafaf8;padding:7px 8px;font-size:14px;max-width:135px}
+.names .character{font-size:17px;letter-spacing:-.02em}
+#stage.solo .figure{max-width:min(46svh,450px)}
+#stage.solo .names{margin-bottom:14px}
+#stage .beats{padding-bottom:5px}
+#stage .beats button{white-space:nowrap}
+#stage.duo .beats{max-width:340px}
+@media(max-width:910px){
+ #stage .beats{flex-wrap:wrap}
+ #stage .beats button{font-size:11px;padding:7px 2px 0;min-height:30px}
+ #stage .names select{max-width:117px}
+ #bank button{font-size:13px}
+}
+@media(max-width:780px){
+ .names{gap:6px}
+ #pad{padding:14px}
+ #bank{grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
+ .names select{font-size:13px}
+ #stage.solo .figure{max-width:min(40svh,395px)}
+}
+@media(max-width:535px){
+ #stage:not(.solo) .figure{max-width:min(22svh,179px);margin-bottom:0}
+ #stage.solo .figure{max-width:min(37svh,365px)}
+ #stage:not(.solo) h2{font-size:15px}
+ #stage:not(.solo) .names select{font-size:12px;max-width:100px;min-height:32px;padding:5px}
+ #stage:not(.solo) .beats{gap:0 2px}
+ #stage:not(.solo) .beats button{font-size:10px;min-width:29%;min-height:27px}
+ #stage.solo .beats button{font-size:11px}
+ #pad{padding:10px}
+ #pad .mono{font-size:10px;margin:0 0 7px}
+ #bank{grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+ #bank button{font-size:clamp(10px,2.83vw,12px);min-height:35px;padding:6px 0;letter-spacing:-.01em}
+ #bank button:nth-child(13),#bank button:nth-child(14){grid-column:span 2}
+ #stage{padding-bottom:6px}
+ [data-mode=tour]{gap:3px}
+ [data-mode=tour] svg{width:11px}
+ .lower{padding:10px}
+}
+@media(max-width:359px){
+ .names{gap:3px}
+ #stage:not(.solo) .names select{max-width:85px}
+ #stage:not(.solo) h2{font-size:13px}
+ #bank{grid-template-columns:repeat(3,minmax(0,1fr))}
+ #bank button:nth-child(13){grid-column:auto}
+ .tempo select{padding:4px}
+}
+
+/* Keep the two rows aligned even when a state label changes width. */
+#roster{display:flex;align-items:center;gap:10px}
+#roster select{background:white;border-color:var(--rule);min-height:38px;min-width:124px;padding:7px 10px}
+#stage.full{grid-template-columns:repeat(3,minmax(0,1fr));max-width:100%;gap:12px 10px}
+#stage.full .actor{grid-column:auto;width:100%;margin:0}
+#stage.full .figure{max-width:clamp(169px,calc(50svh - 224px),268px)}
+#stage.full:not(.live) .figure{max-width:clamp(156px,calc(50svh - 259px),248px)}
+#stage.full .names{margin-bottom:1px}
+#stage.full h2{font-size:17px}
+#stage.full .names select{min-height:33px;font-size:13px;padding:5px 7px;background:#fff}
+#stage.full .actor:nth-child(n+4){padding-top:6px}
+#stage.full .beats button{min-height:30px;padding-top:7px}
+@media(min-width:781px){
+ main{padding-top:clamp(18px,3.2svh,32px)}
+ header{margin-bottom:18px}
+ #stage.full{position:relative}
+ #stage.full::before{content:"";display:block;position:absolute;inset:50% 24px auto;height:1px;background:#ecece9}
+ #stage.full .beats{max-width:302px}
+ .lower{padding:13px 24px}
+ #pad{padding:14px 24px 16px}
+ #hint{padding-top:10px}
+}
+@media(max-width:780px){
+ #stage.full{gap:12px 5px}
+ #stage.full .figure,#stage.full:not(.live) .figure{max-width:min(23svh,218px)}
+ #stage.full .names{flex-direction:column;gap:4px}
+ #stage.full .names .mono{border:0;padding:1px}
+ #stage.full h2{font-size:16px}
+ #stage.full .beats{margin-top:6px;gap:4px}
+ #stage.full .beats button{min-width:28%;padding:5px 2px 0;min-height:26px}
+ #stage.full:not(.live) .actor:nth-child(n+4){padding:0}
+ #stage.duo .names{flex-direction:column}
+ #stage.full .names select{max-width:100%}
+}
+@media(max-width:535px){
+ #roster .mono{display:none}
+ #roster select{min-width:0;width:100px;padding:5px 3px;font-size:12px;min-height:34px}
+ h1{font-size:clamp(17px,5.3vw,23px)}
+ .brand svg{font-size:clamp(22px,6.9vw,32px)}
+ #stage.full{padding:10px 4px 12px;gap:12px 0}
+ #stage.full .figure,#stage.full:not(.live) .figure{max-width:none}
+ #stage.full .names{gap:5px}
+ #stage.full h2{font-size:14px}
+ #stage.full .names select{font-size:12px;max-width:95%;padding:4px 2px}
+ #stage.full .beats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px;margin:6px 3px 0}
+ #stage.full .beats button{font-size:clamp(9px,2.45vw,11px);min-height:27px;padding:5px 0 2px}
+ #stage.full .beats button:first-child{grid-column:1/-1}
+ #stage.full .names .mono{font-size:9px}
+ #stage:not(.solo):not(.full) .names{flex-direction:column;gap:5px}
+}
+@media(max-width:380px){
+ #stage.full .beats{grid-template-columns:1fr;margin:5px}
+ #stage.full .beats button{min-height:23px;font-size:10px}
+ #stage.full .names select{font-size:11px;padding:2px;max-width:96%}
+ #roster select{width:92px;font-size:11px}
+}
+</style></head>
+<body>
+<main>
+<header>
+<div class="row brand"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="3.5" aria-hidden="true"><path d="M5 20H43V39Q43 43 39 43H9Q5 43 5 39Z" fill="white"/><path d="M5 20L3 12L40 4L42 12Z" fill="white"/><path d="M10 18L14 10M22 16L26 8M33 14L37 5"/><path d="M20 26L30 31L20 37Z" fill="currentColor" stroke-width="2.5"/></svg>
+<h1>Middle Management</h1></div><label id="roster"><span class="mono">Cast</span><select id="lineup" aria-label="Cast to display">
+<option value="all">All six</option><option value="new">New trio</option><option value="classic">Original trio</option></select></label>
+<span id="size" class="mono" hidden>6 characters</span>
+</header>
+<nav aria-label="Scenes">
+<button data-mode="live" aria-pressed="true">Live</button>
+<button data-mode="compare">Compare</button>
+<button data-mode="solo">Close-up</button>
+<button data-mode="swap">Role swap</button>
+<button data-mode="tour"><svg viewBox="0 0 20 20" aria-hidden="true"><path fill="currentColor" d="M3 3L14 10L3 17ZM15 3H18V17H15Z"/></svg>Play all</button>
+</nav>
+<div class="board">
+<section id="stage" aria-label="Character stage"></section>
+<div class="scrub" id="scrub" hidden>
+<button id="back" aria-label="Previous frame" title="Previous frame">←</button>
+<input id="frame" aria-label="Scene frame" type="range" min="0" max="480" value="0" step="1">
+<button id="next" aria-label="Next frame" title="Next frame">→</button>
+<output id="count" for="frame">000 / 480</output>
+</div>
+<section id="pad" aria-labelledby="bankLabel">
+<span class="mono" id="bankLabel">All six</span>
+<div id="bank"></div>
+</section>
+<div class="lower">
+<div class="transport">
+<button id="toggle" class="solid">Pause</button>
+<button id="reset"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5V11H9M4 10A8.5 8.5 0 1 1 6 18"/></svg><span>Reset</span></button>
+</div>
+<label class="tempo"><span class="mono">Speed</span><select id="speed" aria-label="Playback speed"><option value=".25">0.25×</option><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="1.5">1.5×</option></select></label>
+</div>
+</div><p id="hint"></p>
+</main>
+<script src="middle.js"></script>
+<script>
+'use strict'
+const M=MiddleManagement,$=id=>document.getElementById(id)
+const names=Object.fromEntries(M.characters.map(k=>[k,k.charAt(0).toUpperCase()+k.slice(1)]))
+const groups={all:M.characters,classic:M.characters.slice(0,3),new:M.characters.slice(3)}
+const showing=()=>groups[$('lineup').value]
+const choices=new Map()
+const facing={...M.defaultFacing}
+let swapCast=['boss','robot']
+const actions=Object.keys(M.actions)
+let selected='Typing',solo='octo'
+const scenes={
+ live:()=>showing().map(k=>[k]),
+ compare:()=>showing().map(k=>[k,selected,22]),
+ solo:()=>[[solo,selected,selected==='Typing'&&solo==='octo'?276:22]],
+ swap:()=>[[swapCast[0],'Typing',73],[swapCast[1],'Orders',12]],
+ tour:()=>showing().map(k=>[k,selected,8])
+}
+const hints={
+ live:'Choose an action for everyone, or use a character’s own menu. The button beside their name flips them left or right.',
+ compare:'Choose an action, then select a beat under any character to see what the others are doing at that frame.',
+ solo:'Choose a character and an action. Select a beat to pause there, then step through the motion with the arrows.',
+ swap:'Choose who types on the left and who gives orders on the right.',
+ tour:'All 14 actions play in sequence. Choose any action to jump ahead.'
+}
+const icons={
+ flip:'<svg aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M12 2v3m0 5v4m0 5v3M8 5v14H2Z"/><path fill="currentColor" d="M16 5v14h6Z"/></svg>',
+ play:'<svg aria-hidden="true" viewBox="0 0 20 20"><path fill="currentColor" d="M5 2L18 10L5 18Z"/></svg>Play',
+ pause:'<svg aria-hidden="true" viewBox="0 0 20 20"><path fill="currentColor" d="M4 3H8V17H4ZM12 3H16V17H12Z"/></svg>Pause'
+}
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches
+let crew=[],view='live',paused=reduce,frame=0,last=null,id=0
+let end=480
+const el=(tag,cls,label)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(label)e.textContent=label;return e}
+function actor(kind,action,start){
+ const card=el('article','actor'),host=el('div','figure'),label=el('div','names'),controls=el('div','beats')
+ const identity=el('div','identity'),flip=el('button','flip')
+ let api
+ label.append(identity)
+ flip.innerHTML=icons.flip
+ function showFacing(){
+   flip.dataset.facing=facing[kind]
+   const target=facing[kind]==='left'?'right':'left'
+   flip.title='Face '+names[kind]+' '+target
+   flip.setAttribute('aria-label',flip.title)
+ }
+ flip.onclick=()=>{
+   facing[kind]=facing[kind]==='left'?'right':'left'
+   showFacing()
+   if(api)api.face(facing[kind])
+   else draw()
+ }
+ showFacing()
+ function menu(values,display,current,title,change){
+   const list=el('select')
+   list.setAttribute('aria-label',title)
+   values.forEach(n=>list.add(new Option(display(n),n)))
+   list.value=current
+   list.onchange=()=>change(list.value)
+   return list
+ }
+ if(view==='solo'){
+   const who=menu(M.characters,k=>names[k],kind,'Character',v=>{solo=v;enter('solo',!paused,true);$('stage').querySelector('select').focus({preventScroll:true})})
+   who.className='character'
+   identity.append(who)
+ }else if(view==='swap'){
+   const slot=action==='Typing'?0:1
+   const who=menu(M.characters,k=>names[k],kind,slot?'Give orders':'Type',v=>{
+     if(v===swapCast[1-slot])swapCast[1-slot]=kind
+     swapCast[slot]=v
+     const before=frame
+     enter('swap',!paused,true)
+     frame=before;draw()
+     $('stage').querySelectorAll('select')[slot].focus({preventScroll:true})
+   })
+   who.className='character'
+   identity.append(who)
+ }else identity.append(el('h2','',names[kind]))
+ identity.append(flip)
+ card.setAttribute('aria-label',names[kind])
+ card.dataset.kind=kind
+ card.append(host,label);$('stage').append(card)
+ if(!action){
+   const initial=choices.get(kind)||'Idle'
+   api=M.mount(host,kind,initial,{facing:facing[kind]})
+   api.speed(Number($('speed').value))
+   const list=menu(actions,n=>n,initial,names[kind]+' action',n=>{api.set(n);choices.set(kind,n);mark()})
+   label.append(list)
+   return {kind,api,list}
+ }
+ label.append(el('span','mono',action))
+ controls.setAttribute('role','group')
+ controls.setAttribute('aria-label',names[kind]+' '+action+' beats')
+ card.append(controls)
+ const beats=action==='Idle'?['rest']:['rest',...M.actions[action]],timing=M.cues(kind,action)
+ const buttons=beats.map(key=>{
+   const b=el('button','',key==='rest'?'Idle':key[0].toUpperCase()+key.slice(1))
+   const at=key==='rest'?0:start+timing[key]
+   b.title='Frame '+at
+   b.onclick=()=>seek(at)
+   controls.append(b)
+   return b
+ })
+ return {kind,action,start,host,beats,buttons,tag:label.lastElementChild}
+}
+function draw(){
+ const f=Math.round(frame)
+ $('frame').value=f
+ $('count').textContent=String(f).padStart(3,'0')+' / '+end
+ for(const c of crew){
+  const {kind,action,start,host,beats,buttons}=c
+  const finish=view==='tour'?end-2:view==='solo'&&start===276?906:end-16
+  const progress=action==='Idle'?0:Math.max(0,Math.min(1,(f-start)/60,(finish-f)/(view==='tour'?37:60)))
+  const time=f/60
+  if(view==='solo')c.tag.textContent=action==='Idle'||!progress?'Idle':progress===1?action:f<start+60?'Idle → '+action:action+' → Idle'
+  const options={facing:facing[kind]}
+  host.innerHTML=progress===0?M.frameSVG(kind,'Idle',time,undefined,options):
+    progress===1?M.frameSVG(kind,action,time,(f-start-60)/60,options):
+    M.transitionSVG(kind,'Idle',action,progress,time,options)
+  const i=beats.indexOf(M.beatAt(kind,action,progress))
+  host.firstElementChild.setAttribute('aria-label',names[kind]+' '+action+' · '+beats[i])
+  buttons.forEach((b,j)=>{
+    b.classList.toggle('done',j<=i)
+    if(i===j)b.setAttribute('aria-current','step')
+    else b.removeAttribute('aria-current')
+  })
+ }
+}
+function loop(now){
+ if(view==='live'||paused)return
+ const prev=Math.round(frame)
+ if(last!==null){
+   frame+=Math.min(100,now-last)*.06*Number($('speed').value)
+   if(frame>=end+1){
+     if(view==='tour'){
+       selected=actions[(actions.indexOf(selected)+1)%actions.length]
+       enter(view,true,true)
+       return
+     }
+     frame%=end+1
+   }
+ }
+ last=now
+ if(Math.round(frame)!==prev)draw()
+ id=requestAnimationFrame(loop)
+}
+function pause(stop){
+ paused=stop
+ cancelAnimationFrame(id);last=null
+ $('toggle').innerHTML=icons[paused?'play':'pause']
+ if(view==='live')crew.forEach(c=>c.api.pause(paused))
+ else if(!paused)id=requestAnimationFrame(loop)
+}
+function seek(n){
+ if(view==='live')return
+ pause(true)
+ frame=Math.max(0,Math.min(end,Math.round(n)));draw()
+}
+const bank=actions.map(n=>{
+ const b=el('button','',n)
+ b.onclick=()=>{
+   if(view==='live'){
+     for(const c of crew){choices.set(c.kind,n);c.api.set(n);c.list.value=n}
+     mark()
+   }else{
+     selected=n
+     enter(view,!paused,true)
+   }
+ }
+ $('bank').append(b)
+ return b
+})
+function mark(){
+ const label=view==='live'?(crew.length===6?'All six':'All three'):view==='tour'?'Playing '+String(actions.indexOf(selected)+1).padStart(2,'0')+' / 14':'Action'
+ $('bankLabel').textContent=label
+ for(const b of bank)b.setAttribute('aria-pressed',String(view==='live'?crew.every(c=>c.api.state===b.textContent):selected===b.textContent))
+}
+function enter(mode,run=!reduce,keep=false){
+ cancelAnimationFrame(id)
+ for(const c of crew)c.api?.destroy()
+ if(mode==='tour'&&!keep)selected='Idle'
+ if(mode==='solo'&&!keep){selected='Typing';solo=$('lineup').value==='new'?'alien':'octo'}
+ if(mode==='compare'&&view==='live'&&crew.length&&crew.every(c=>c.api.state===crew[0].api.state)&&crew[0].api.state!=='Idle')selected=crew[0].api.state
+ view=mode;frame=0
+ end=mode==='tour'?(selected==='Idle'?149:selected==='Typing'?359:selected==='Reading'||selected==='Experiment'?305:269):mode==='solo'&&solo==='octo'&&selected==='Typing'?959:479; $('frame').max=end
+ const group=mode!=='solo'&&mode!=='swap'
+ $('roster').hidden=!group
+ $('size').hidden=group
+ $('size').textContent=mode==='solo'?'Close-up':'Role swap'
+ $('stage').classList.toggle('full',group&&showing().length===6)
+ $('stage').classList.toggle('live',mode==='live')
+ $('stage').classList.toggle('solo',mode==='solo')
+ document.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===view)))
+ $('stage').replaceChildren()
+ $('stage').classList.toggle('duo',scenes[view]().length===2)
+ $('scrub').hidden=view==='live'
+ $('hint').textContent=hints[view]
+ $('reset').lastElementChild.textContent=view==='live'?'Reset':'Replay'
+ $('pad').hidden=view==='swap'
+ crew=scenes[view]().map(spec=>actor(...spec))
+ mark()
+ if(view!=='live'){
+   if(!run&&view!=='swap')frame=crew[0].start+60
+   draw()
+ }
+ pause(!run)
+}
+document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>enter(b.dataset.mode,b.dataset.mode==='tour'||!reduce))
+$('toggle').onclick=()=>pause(!paused)
+$('reset').onclick=()=>{
+ if(view==='live')for(const c of crew){
+   choices.delete(c.kind)
+   facing[c.kind]=M.defaultFacing[c.kind]
+ }
+ enter(view,view==='live'?!paused:true,view!=='tour')
+}
+$('lineup').onchange=()=>{
+ const before=frame
+ enter(view,!paused,true)
+ if(view!=='live'){frame=before;draw()}
+}
+$('next').onclick=()=>seek(frame+1)
+$('back').onclick=()=>seek(frame-1)
+$('frame').oninput=e=>seek(Number(e.target.value))
+$('speed').onchange=e=>crew.forEach(c=>c.api?.speed(Number(e.target.value)))
+document.addEventListener('keydown',e=>{
+ if(e.altKey||e.ctrlKey||e.metaKey||/BUTTON|INPUT|SELECT/.test(e.target.tagName))return
+ if(e.code==='Space'){e.preventDefault();pause(!paused)}
+ if(view!=='live'&&['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();seek(frame+(e.key==='ArrowRight'?1:-1))}
+})
+const hash=location.hash.slice(1)
+if(Object.hasOwn(groups,hash))$('lineup').value=hash
+if(M.characters.includes(hash)){
+ solo=hash
+ enter('solo',!reduce,true)
+}else{
+ const match=actions.find(n=>n.toLowerCase()===hash)
+ if(match)selected=match
+ enter(match?'compare':Object.hasOwn(scenes,hash)?hash:'live')
+}
+</script>
+</body>
+</html>

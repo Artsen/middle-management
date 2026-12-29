@@ -1,0 +1,21 @@
+name: Feature or character idea
+description: Suggest a new action, performer or integration.
+title: "[Idea] "
+body:
+  - type: textarea
+    id: goal
+    attributes:
+      label: What should the app or character do?
+      description: Describe the event that triggers the behavior and what the viewer should see.
+    validations:
+      required: true
+  - type: textarea
+    id: beats
+    attributes:
+      label: Beats or API example
+      description: Include how it starts, loops, stops or changes direction.
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: How would you check it?
+      description: A specific interaction, visual reference or short code sample is useful.

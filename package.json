@@ -1,0 +1,46 @@
+{
+  "name": "@artsen/middle-management",
+  "version": "5.0.0",
+  "private": true,
+  "description": "Six animated SVG characters for the stages of an AI request, with interruptible transitions and zero runtime dependencies.",
+  "author": "John Crafts",
+  "license": "UNLICENSED",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Artsen/middle-management.git"
+  },
+  "bugs": "https://github.com/Artsen/middle-management/issues",
+  "homepage": "https://github.com/Artsen/middle-management#readme",
+  "keywords": ["svg", "animation", "javascript", "character-animation", "ai-agents", "llm"],
+  "main": "./index.cjs",
+  "module": "./index.mjs",
+  "types": "./index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "import": "./index.mjs",
+      "require": "./index.cjs",
+      "default": "./index.mjs"
+    },
+    "./middle.js": "./middle.js",
+    "./package.json": "./package.json"
+  },
+  "files": ["index.mjs", "index.cjs", "middle.js", "index.d.ts", "NOTICE.md"],
+  "sideEffects": ["./middle.js"],
+  "scripts": {
+    "build": "node scripts/build.cjs",
+    "test": "node checks/entries.mjs && node checks/facing.cjs && node checks/verify.cjs && node checks/routes.cjs && node checks/hinge.cjs && node checks/width.cjs",
+    "test:types": "tsc --noEmit --strict --module nodenext --target es2022 checks/types.mts",
+    "test:art": "node checks/verify.cjs --full --clip && node checks/contacts.cjs && node checks/continuity.cjs && node checks/cycles.cjs && node checks/bounds.cjs",
+    "test:browser": "node checks/player.cjs && node checks/player.cjs dist/middle-management.html && node checks/request.cjs && node checks/request.cjs dist/request.html",
+    "test:docs": "node scripts/badges.cjs --check && node checks/docs.cjs",
+    "test:pack": "node checks/pack.cjs",
+    "check": "npm run build && npm test && npm run test:types && npm run test:art && npm run test:browser && npm run test:docs && npm run test:pack",
+    "gallery": "node strips.cjs && node scripts/screenshots.cjs"
+  },
+  "devDependencies": {
+    "playwright": "1.62.1",
+    "sharp": "0.35.6",
+    "typescript": "5.9.3"
+  }
+}

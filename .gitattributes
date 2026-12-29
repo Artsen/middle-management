@@ -1,0 +1,7 @@
+* text=auto eol=lf
+*.png binary
+*.gif binary
+idle/*.svg linguist-generated=true
+strips/*.svg linguist-generated=true
+index.html linguist-vendored=false
+package-lock.json linguist-generated=true

@@ -1,0 +1,160 @@
+// Regenerate the README animation, action sheets and browser screenshots.
+// Local inputs only. Install Chromium with Playwright or set CHROMIUM_PATH.
+'use strict'
+const fs = require('node:fs')
+const path = require('node:path')
+const { pathToFileURL } = require('node:url')
+const { strict: assert } = require('node:assert')
+const sharp = require('sharp')
+const { chromium } = require('playwright')
+require('../middle.js')
+const M = globalThis.MiddleManagement
+const actors = M.characters
+const actions = Object.keys(M.actions)
+const signatures = ['Orders', 'Typing', 'Experiment', 'Listening', 'Writing', 'Reading']
+const directory = path.join(__dirname, '../docs/images')
+fs.mkdirSync(directory, { recursive: true })
+const out = name => path.join(directory, name)
+const png = { palette: true, colours: 128, dither: 0, compressionLevel: 9 }
+const canvas = (w, h, content) => Buffer.from(
+  `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" fill="white"
+      stroke-linecap="round" stroke-linejoin="round">
+     <rect width="100%" height="100%"/>${content}</svg>`)
+function actor(svg, x, y, size) {
+  // Scope Octo's internal clip path when multiple frames share a document.
+  const body = svg.replace(/^<svg[^>]*>/, '').replace('</svg>', '')
+    .replaceAll('mm-octo-cap', `mm-octo-cap-${x}-${y}`)
+  return `<g transform="translate(${x} ${y}) scale(${size / 352})">${body}</g>`
+}
+
+async function banner() {
+  // Start at work so a still first frame also introduces all six silhouettes.
+  // A wave of approvals runs across the cast, then everyone resumes work.
+  const fps = 20, seconds = 6, n = fps * seconds
+  const cell = 176, width = cell * actors.length + 24, pageHeight = cell + 24
+  const raw = { width, pageHeight, height: pageHeight * n, channels: 3 }
+  const stack = Buffer.alloc(raw.width * raw.height * raw.channels)
+  for (let i = 0; i < n; i++) {
+    const time = i / fps
+    const row = actors.map((k, j) => {
+      const t = ([6, 6, 8, 8, 6, 8][j] * i / n) + [0.2, 3.4, 1.8, 0.4, 0.2, 1][j]
+      const phase = time - 1.7 - j * 0.14
+      const work = signatures[j]
+      let frame
+      if (phase < 0) frame = M.frameSVG(k, work, t, 3.4 + time)
+      else if (phase < 1) frame = M.transitionSVG(k, work, 'Approved', phase, t)
+      else if (phase < 2) frame = M.frameSVG(k, 'Approved', t)
+      else if (phase < 3) frame = M.transitionSVG(k, 'Approved', work, phase - 2, t)
+      else frame = M.frameSVG(k, work, t, time - 2.6)
+      return actor(frame, 12 + j * cell, 12, cell)
+    }).join('')
+    const buf = await sharp(canvas(width, pageHeight, row)).removeAlpha().raw().toBuffer()
+    assert.equal(buf.length, stack.length / n)
+    buf.copy(stack, i * buf.length)
+  }
+  const file = out('cast.gif')
+  await sharp(stack, { raw })
+    .gif({ loop: 0, delay: Array(n).fill(1000 / fps), colours: 16, dither: 0, effort: 7, interFrameMaxError: 3 })
+    .toFile(file)
+  const meta = await sharp(file, { animated: true }).metadata()
+  assert.equal(meta.pageHeight, pageHeight)
+  assert.equal(meta.delay.reduce((a, b) => a + b, 0), 1000 * seconds)
+  console.log('cast.gif', meta.pages, 'frames,', fs.statSync(file).size, 'bytes')
+}
+
+async function sheets() {
+  const side = 182, cell = 210, row = 218
+  const w = side + cell * actors.length + 24, h = 82 + 7 * row + 18
+  function label(x, y, text, anchor = 'middle') {
+    return `<text x="${x}" y="${y}" text-anchor="${anchor}"
+        font-family="DejaVu Sans, Arial, sans-serif" font-weight="bold"
+        font-size="24" fill="#161614">${text}</text>`
+  }
+  const facing = ['left', 'right'].map((direction, i) => {
+    const y = 10 + row * i
+    const pics = actors.map((k, j) => actor(
+      M.frameSVG(k, 'Orders', .76, .76, { facing: direction }),
+      side + j * cell, y + 4, cell
+    )).join('')
+    return label(40, y + row / 2 + 9, i ? 'Right' : 'Left', 'start') + pics
+  }).join('')
+  await sharp(canvas(w, row * 2 + 20, facing)).png(png).toFile(out('facing.png'))
+  for (const page of [0, 1]) {
+    const list = actions.slice(7 * page, 7 * (page + 1))
+    const header = actors.map((k, i) =>
+      label(side + cell * (i + 0.5), 50, k[0].toUpperCase() + k.slice(1))).join('')
+    const content = list.map((name, i) => {
+      const y = 82 + row * i
+      const rule = `<path d="M26 ${y}H${w - 26}" stroke="${i ? '#e1e1dc' : '#181816'}" stroke-width="2"/>`
+      const pics = actors.map((k, j) => {
+        const time = { Orders: 0.76, Typing: 3.48, Reading: 1.02, Experiment: 1.84, Error: 1.3 }[name] ?? 0.22
+        return actor(M.frameSVG(k, name, time), side + j * cell, y + 4, cell)
+      }).join('')
+      return rule + label(26, y + row / 2 + 9, name, 'start') + pics
+    }).join('')
+    await sharp(canvas(w, h, header + content)).png(png).toFile(out(`actions-${page + 1}.png`))
+  }
+}
+
+async function screenshots() {
+  const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH, args: ['--disable-gpu'] })
+  try {
+    const page = await browser.newPage({
+      viewport: { width: 1156, height: 992 }, reducedMotion: 'reduce'
+    })
+    const errors = []
+    page.on('pageerror', e => errors.push(e.message))
+    page.on('request', r => { if (!r.url().startsWith('file:')) errors.push(r.url()) })
+    await page.goto(pathToFileURL(path.join(__dirname, '../index.html')).href)
+    const mode = id => page.click(`[data-mode="${id}"]`)
+    const pick = name => page.locator('#bank').getByText(name, { exact: true }).click()
+    async function snap(name, frame) {
+      if (frame !== undefined) {
+        await page.locator('#frame').evaluate((bar, n) => {
+          bar.value = n
+          bar.dispatchEvent(new Event('input', { bubbles: true }))
+        }, frame)
+      }
+      await page.mouse.move(0, 0)
+      const image = await page.locator('main').screenshot({ animations: 'disabled' })
+      await sharp(image).png(png).toFile(out(name + '.png'))
+    }
+    for (const [i, k] of actors.entries()) {
+      await page.selectOption(`[data-kind="${k}"] select`, signatures[i])
+    }
+    await snap('live')
+    await page.setViewportSize({ width: 390, height: 844 })
+    await snap('mobile')
+    await page.setViewportSize({ width: 1156, height: 982 })
+    await mode('compare')
+    await pick('Typing')
+    await snap('compare', 198)
+    await mode('solo')
+    await page.selectOption('.character', 'alien')
+    await pick('Reading')
+    await snap('close-up', 114)
+    await mode('swap')
+    await snap('role-swap', 162)
+    await mode('tour')
+    await page.selectOption('#lineup', 'classic')
+    await pick('Experiment')
+    await snap('play-all', 110)
+    // Advance the simulated request to its drafting stage without sleeping.
+    await page.clock.install()
+    await page.goto(pathToFileURL(path.join(__dirname, '../examples/request.html')).href)
+    await page.click('#run')
+    await page.clock.runFor(6000)
+    assert.equal(await page.locator('#robot + figcaption span').textContent(), 'Typing')
+    await snap('request')
+    assert.deepEqual(errors, [])
+  } finally {
+    await browser.close()
+  }
+}
+
+async function run() {
+  await sheets()
+  await screenshots()
+  await banner()
+}
+run().catch(error => { console.error(error); process.exitCode = 1 })

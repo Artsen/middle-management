@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Model request · Middle Management</title>
+<style>
+* { box-sizing: border-box }
+body { margin: 0; color: #171715; background: #f5f5f2; font: 16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif }
+main { width: min(810px, 94%); margin: clamp(18px,5vh,64px) auto }
+header, footer, label, .controls, .brand { display: flex; align-items: center; gap: 12px }
+header, footer { justify-content: space-between; flex-wrap: wrap; padding: 0 3px }
+h1 { font-size: clamp(21px,4.1vw,34px); font-weight: 800; line-height: 1.1; letter-spacing: -.05em; margin: 0 }
+.brand svg { width: 1.16em; transform: rotate(-6deg) }
+small, figcaption span { font: 600 11px/1.4 ui-monospace,Consolas,monospace; color: #60605b; text-transform: uppercase; letter-spacing: .08em }
+section { margin: 20px 0 14px; background: white; border: 1px solid #deded8; border-radius: 18px; overflow: hidden }
+p { margin: 0 }
+.prompt { font-size: clamp(17px,2.8vw,22px); line-height: 1.3; letter-spacing: -.02em; padding: 19px 4% }
+.prompt small { display: block; margin-bottom: 4px }
+.actors { display: grid; grid-template-columns: 1fr 1fr; border-block: 1px solid #e8e8e3; padding: 12px 4% 20px }
+figure { margin: 0; text-align: center; font-weight: 730; font-size: 18px; letter-spacing: -.025em }
+figure div { width: min(100%, 37vh, 304px); aspect-ratio: 1; margin: auto }
+figure svg { display: block; width: 100% }
+figcaption span { display: inline-block; border: 1px solid #deded8; border-radius: 5px; margin-left: 5px; padding: 2px 6px; vertical-align: 2px }
+ol { list-style: none; padding: 0; margin: 22px 4% 0; display: grid; grid-template-columns: repeat(4,1fr); gap: 5px }
+li { color: #64645f; border-top: 4px solid #deded8; padding: 7px 0 0; font-size: 14px }
+li.done, li[aria-current] { border-color: #171715; color: #171715 }
+li[aria-current] { font-weight: bold }
+#status { padding: 14px 4% 19px; font-size: 16px }
+.controls { padding: 17px 4%; border-top: 1px solid #deded8; background: #fcfcfa; justify-content: space-between }
+button, select { color: inherit; line-height: 1.2; font-family: inherit; font-weight: 600; font-size: 15px; min-height: 44px; border: 1px solid #d2d2cc; border-radius: 9px; cursor: pointer; background: white; padding: 8px 16px }
+button:hover, select:enabled:hover { background: #e9e9e4 }
+:focus-visible { outline: 3px solid #171715; outline-offset: 3px }
+:disabled { cursor: default }
+#run { color: white; background: #171715; min-width: 150px; border-color: #171715 }
+#run:hover { background: #383835 }
+footer, label { font-size: 14px; color: #555550 }
+footer button { font-size: 14px; background: transparent; border: 0; padding: 8px 3px }
+select { color: #171715 }
+@media (max-width: 540px) {
+  .controls { align-items: stretch; flex-direction: column }
+  select { flex: 1 }
+  figcaption span { display: block; width: max-content; margin: 3px auto }
+  li { font-size: 12px }
+  #status { min-height: 5.2em }
+  section { margin-top: 12px }
+  footer { gap: 4px }
+}
+@media (max-height: 800px) {
+  main { margin-block: 16px }
+  .prompt, .controls { padding-block: 12px }
+  section { margin-block: 10px 4px }
+  .actors { padding-block: 7px 12px }
+  ol { margin-top: 14px }
+  #status { padding-block: 9px 12px; min-height: 0 }
+}
+@media (max-width: 540px) and (max-height: 730px) {
+  header > small { display: none }
+  .controls { flex-direction: row; align-items: center; gap: 5px }
+  #run { min-width: 0; flex: 1 }
+  label { flex-direction: column; align-items: start; gap: 3px }
+  button, select { padding-inline: 9px; font-size: 14px }
+  #status { min-height: 4.25em; font-size: 15px }
+}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1 class="brand">
+      <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="3.5" aria-hidden="true">
+        <path d="M5 20H43V39Q43 43 39 43H9Q5 43 5 39Z M5 20L3 12L40 4L42 12Z" fill="white"/>
+        <path d="M10 18L14 10M22 16L26 8M33 14L37 5"/><path d="M20 26L30 31L20 37Z" fill="currentColor" stroke-width="2.5"/>
+      </svg>
+      Middle Management
+    </h1>
+    <small>Model request demo</small>
+  </header>
+  <section aria-label="Local request simulation">
+    <p class="prompt"><small>Prompt</small>Summarize the team’s launch plan in one sentence.</p>
+    <div class="actors">
+      <figure><div id="boss" aria-hidden="true"></div><figcaption>Boss <span>Idle</span></figcaption></figure>
+      <figure><div id="robot" aria-hidden="true"></div><figcaption>Robot <span>Idle</span></figcaption></figure>
+    </div>
+    <ol aria-label="Request progress">
+      <li>Request</li><li>Research</li><li>Generate</li><li>Review</li>
+    </ol>
+    <p role="status" id="status">Ready. Choose an outcome and run the request.</p>
+    <div class="controls">
+      <label>Outcome
+        <select id="outcome">
+          <option value="success">Approved</option>
+          <option value="declined">Rejected</option>
+          <option value="error">Model error</option>
+        </select>
+      </label>
+      <button id="run" type="button">Run request</button>
+    </div>
+  </section>
+  <footer>
+    <p>This simulation runs offline. No API key needed.</p>
+    <button id="motion" type="button">Pause animation</button>
+  </footer>
+</main>
+<script src="../middle.js"></script>
+<script>
+'use strict'
+const byId = id => document.getElementById(id)
+const boss = MiddleManagement.mount(byId('boss'), 'boss')
+const robot = MiddleManagement.mount(byId('robot'), 'robot')
+const captions = document.querySelectorAll('figcaption span')
+const stages = document.querySelectorAll('li')
+const run = byId('run'), outcome = byId('outcome'), motion = byId('motion')
+
+// Map your app's events to character actions. Keep the text status available
+// even when animation is paused or the user prefers reduced motion.
+const scenes = {
+  start:    [0, 'Orders',   'Listening', 'Sending the prompt…'],
+  retrieve: [1, 'Waiting',  'Reading',   'Reading the launch notes…'],
+  generate: [2, 'Watch',    'Typing',    'Drafting the summary…'],
+  review:   [3, 'Reading',  'Talking',   'Checking the summary against the notes…'],
+  success:  [3, 'Approved', 'Approved',  'Approved. The team will test on Tuesday and launch on Friday.'],
+  declined: [3, 'Rejected', 'Writing',   'Rejected. The draft left out Tuesday’s test.'],
+  error:    [2, 'Rejected', 'Error',     'The model timed out. Run the request again to retry.'],
+  cancel:   [-1, 'Idle',    'Idle',      'Request canceled.']
+}
+function show(event) {
+  const [step, bossAction, robotAction, message] = scenes[event]
+  boss.set(bossAction)
+  robot.set(robotAction)
+  captions[0].textContent = boss.state
+  captions[1].textContent = robot.state
+  stages.forEach((li, i) => {
+    li.classList.toggle('done', i < step)
+    if (i === step) li.setAttribute('aria-current', 'step')
+    else li.removeAttribute('aria-current')
+  })
+  byId('status').textContent = message
+}
+
+// Only the mock uses timers. In a real app, pass the signal to fetch() on
+// your own backend route and call notify() as each event arrives.
+function simulate(result, signal, notify) {
+  const steps = [['start', 2000], ['retrieve', 2200], ['generate', 4600]]
+  if (result !== 'error') steps.push(['review', 2000])
+  let timer
+  signal.addEventListener('abort', () => clearTimeout(timer), { once: true })
+  function advance() {
+    if (signal.aborted) return
+    if (!steps.length) return notify(result)
+    const [event, duration] = steps.shift()
+    notify(event)
+    timer = setTimeout(advance, duration)
+  }
+  advance()
+}
+
+let active
+function finish(event) {
+  active = null
+  outcome.disabled = false
+  run.textContent = 'Run again'
+  show(event)
+}
+run.addEventListener('click', () => {
+  // Keep keyboard focus on the same button throughout the request.
+  if (active) {
+    active.abort()
+    return finish('cancel')
+  }
+  const request = new AbortController()
+  active = request
+  outcome.disabled = true
+  run.textContent = 'Cancel request'
+  simulate(outcome.value, request.signal, event => {
+    if (active !== request) return // Ignore late responses from an older run.
+    if (['success', 'declined', 'error'].includes(event)) finish(event)
+    else show(event)
+  })
+})
+
+const preference = matchMedia('(prefers-reduced-motion: reduce)')
+let paused
+function pause(stop) {
+  paused = stop
+  boss.pause(stop)
+  robot.pause(stop)
+  motion.textContent = stop ? 'Play animation' : 'Pause animation'
+}
+pause(preference.matches)
+preference.addEventListener('change', event => pause(event.matches))
+motion.addEventListener('click', () => pause(!paused))
+
+// In a single-page app run this cleanup when the view unmounts.
+window.addEventListener('pagehide', event => {
+  if (event.persisted) return // The browser may restore this page from its cache.
+  active?.abort()
+  boss.destroy()
+  robot.destroy()
+})
+</script>
+</body>
+</html>

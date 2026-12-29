@@ -1,0 +1,55 @@
+# Working on Middle Management
+
+Start by opening [the playground](index.html) locally. Select **Close-up** and an action, then click a beat to pause. Step through the gesture with the arrow buttons. For a timing issue, include the character, direction, action pair, speed and frame number in the report.
+
+## Set up
+
+Use Node.js 24 with npm. The browser player itself has no build step.
+
+```sh
+npm ci
+npx playwright install chromium
+npm run check
+```
+
+Set `CHROMIUM_PATH` to use an existing compatible Chromium executable. On a fresh Linux machine, `npx playwright install --with-deps chromium` also installs the necessary system packages.
+
+## Where changes go
+
+| Path | Responsibility |
+| --- | --- |
+| [middle.js](middle.js) | Artwork, rig timing, route planning, frame sampling and the browser global. |
+| [index.mjs](index.mjs), [index.cjs](index.cjs), [index.d.ts](index.d.ts) | Package exports and types. Keep them aligned with [the API](docs/api.md). |
+| [index.html](index.html) | Offline playground and its playback controls. |
+| [examples/request.html](examples/request.html) | Simulated application events, cancellation and request outcomes. |
+| [checks](checks) | Runtime, motion, geometry, browser, type, package and documentation checks. |
+| [scripts](scripts), [strips.cjs](strips.cjs) | Build the standalone demos and regenerate the visual references. |
+
+## Animation review
+
+1. Keep the shared action and beat names stable. Give each performer its own timing and gestures. Start with the arm, prop, expression or other moving part that conveys the beat.
+2. Inspect the motion at quarter speed in both directions. Check shoulder, elbow and wrist contact. Follow each tentacle from the head to the tip, and look for gaps where a hand wraps around a prop. Keep the original white fills and solid black contours.
+3. Check the first and last frames, a full loop, a reversal and an interruption. A turn should mirror the same frame with its current props and effects. Apply direction once at the renderer boundary.
+4. Verify the result at phone size, with playback paused and with reduced motion enabled. Include a before/after frame or strip in the pull request for visual changes.
+
+## Verification
+
+| Command | Use |
+| --- | --- |
+| `npm test` | Fast renderer, entry point, direction, route and contact checks. |
+| `npm run test:types` | Compile the [consumer example](checks/types.mts) in strict mode. |
+| `npm run test:art` | Sample loops, transitions, artwork bounds and joints. |
+| `node checks/bounds.cjs boss robot octo ghost skeleton alien --full` | Run the denser clipping check across all six rigs. |
+| `npm run build` | Write standalone playground and request HTML files to `dist/`. |
+| `npm run test:browser` | Test source and built pages in Chromium after building. |
+| `npm run test:docs` | Check local links, images, frame strips and badges. |
+| `npm run test:pack` | Install the package in a clean directory and exercise both module formats. |
+| `npm run check` | Build and run the standard suite in CI order. |
+
+To update the [gallery](docs/gallery.md), run `npm run gallery` and review the regenerated files in `idle/`, `strips/` and `docs/images/`. For metadata changes run `node scripts/badges.cjs`. The optional historical comparison in `checks/preserve.cjs` needs a trusted Full Cast v4 script as its first argument and runs outside CI.
+
+## Pull requests
+
+Work on a branch and keep each change focused. Describe the behavior, provide steps to reproduce it and list the checks you ran. Commit the lockfile with dependency changes. Keep generated `dist/` files, local credentials, real prompts and private model output out of Git.
+
+Before sharing an internal build, check `npm pack --dry-run`. See the [usage notice](NOTICE.md) and [security guidance](SECURITY.md).
