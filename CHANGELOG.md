@@ -1,5 +1,11 @@
 # Changelog
 
+## 8.1.1
+
+- Use the published npm package in the quick start. Link the version badge to npm and include checksums for offline installs.
+- Show the pinned version for each CDN in Configure. Test both labels alongside the generated snippets.
+- Keep the renderer, character art and playback API identical to 8.1.0.
+
 ## 8.1.0
 
 - License both the code and the six characters under [MIT](LICENSE). Include notices with scripts and exported playground artwork.

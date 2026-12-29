@@ -92,6 +92,8 @@ async function check() {
     for (const source of ['github','npm']) {
       await page.click('[data-source="'+source+'"]')
       await checkWidths()
+      const label=source==='github'?'GitHub release':'npm'
+      assert.equal(await page.textContent('#sourceHint'),'jsDelivr · '+label+' v'+version)
       const base=scriptRoot+(source==='github'?'gh/Artsen/middle-management@v':'npm/'+name+'@')+version
       for (const kind of await page.evaluate(()=>MiddleManagement.characters)) {
         await page.selectOption('#cfgCharacter',kind)
