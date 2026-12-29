@@ -1,8 +1,8 @@
 {
   "name": "@artsen/middle-management",
-  "version": "5.0.0",
+  "version": "6.0.0",
   "private": true,
-  "description": "Six animated SVG characters for the stages of an AI request, with interruptible transitions and zero runtime dependencies.",
+  "description": "Six SVG characters, 24 actions and 144 loops for loading indicators, app status and AI workflows. Zero runtime dependencies.",
   "author": "John Crafts",
   "license": "UNLICENSED",
   "repository": {

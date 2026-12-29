@@ -19,6 +19,16 @@ export declare const actions: {
   readonly Experiment: readonly ['lift', 'tilt', 'pour', 'react']
   readonly Approved: readonly ['smile', 'lift', 'show', 'celebrate']
   readonly Rejected: readonly ['frown', 'lift', 'turn', 'emphasize']
+  readonly Searching: readonly ['notice', 'equip', 'sweep', 'inspect']
+  readonly Sleeping: readonly ['droop', 'settle', 'doze', 'snore']
+  readonly Waking: readonly ['stir', 'open', 'stretch', 'focus']
+  readonly Worried: readonly ['sense', 'glance', 'tense', 'fret']
+  readonly Panicking: readonly ['alarm', 'recoil', 'flail', 'scramble']
+  readonly Relieved: readonly ['brace', 'release', 'exhale', 'recover']
+  readonly Crying: readonly ['wince', 'well', 'spill', 'sob']
+  readonly Confused: readonly ['pause', 'tilt', 'puzzle', 'question']
+  readonly Celebrating: readonly ['windup', 'spring', 'cheer', 'shower']
+  readonly Facepalm: readonly ['realize', 'raise', 'cover', 'sink']
   readonly Error: readonly ['zap', 'second', 'third', 'smoke']
 }
 export type Action = keyof typeof actions

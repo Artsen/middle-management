@@ -1,4 +1,4 @@
-// Middle Management v5 · 14 shared actions, six independent SVG rigs.
+// Middle Management v6 · 24 shared actions, six independent SVG rigs.
 globalThis.MiddleManagement=(()=>{
 'use strict'
 const pairs={boss:['Idle','Orders'],robot:['Approved','Error'],octo:['Idle','Typing'],ghost:['Idle','Talking'],skeleton:['Idle','Error'],alien:['Idle','Experiment']}
@@ -2574,6 +2574,278 @@ const octoTyping=(()=>{
     }
    }
   }
+  let lids=null,specialBrows=null,close='',cup=coffee(phase),dy=0
+  if(octoSixTimings[name]){
+   const [A,B,C,D]=Object.values(c)
+   const drift=(n,o=0)=>loop*sin(n*phase+o)
+   const bulge=(a,b,d,e)=>v(a,b)-v(d,e)
+   const gazeAt=(x,y,w)=>{gaze=lerp(gaze,x,w);lookY=lerp(lookY,y,w)}
+   const waveTo=(k,q,opts={})=>{gesture=flexArm(1,freeBase,k,q,{dots:[2,12.5,23],...opts})}
+   const accent=(x,y,theta,k)=>k<=.001?'':g(x,y,theta,line('M-17 -5L-26 -16 M0 -10L-2 -30 M16 -7L22 -19',5),k)
+   const drop=path('M0 -12Q6 -4 7 2A7 7 0 1 1 -7 2Q-6 -4 0 -12Z',4.2)
+   // The cup-bearing tentacle rotates around its root, while the cup
+   // stays plumb above the moving contact point, even during a jump.
+   function serve(theta){
+    const pivot=[240,195],turn=q=>spin(q,pivot,rad*theta)
+    const [points,spots]=rest[7]
+    arms[7]=draw(8,points.map((p,i)=>i===0||i===15?p:turn(p)),spots.map(([x,y,r])=>[...turn([x,y]),r]))
+    const q=turn([290,181])
+    cup=g(q[0]-290,q[1]-181,0,coffee(phase))
+   }
+   function worry(k,tilt=0){
+    specialBrows=line('M'+(115-8*k)+' '+(115+5*k+tilt-2.5*glance)+'q'+(7+8*k)+' -7 '+(16+12*k)+' '+(-5-13*k)+' M'+(164+4*k)+' '+(110-9*k-tilt-5*glance)+'q'+(10+k)+' '+(-4+10*k)+' '+(17+10*k)+' '+(3+15*k),4.7+1.1*k)
+   }
+   // A roll around the cheek. The tip doubles back through two authored
+   // wrist poses so that it never passes through its elbow or through the
+   // head. Reflected guides keep all the shoulder anchors fixed.
+   function fold(n,k,target,second){
+    const guide=(u,base)=>{
+     const flip=q=>q.map(([x,y])=>[n===7?334-x:x,y])
+     const halfway=[[96,236],[74,261],[47,257],[20,253],[18,231],[31,218]]
+     const rows=[base.slice(1),flip(halfway)]
+     if(second)rows.push(flip(second))
+     rows.push(target)
+     const step=u*(rows.length-1),i=min(rows.length-2,Math.floor(step))
+     const h=step-i
+     const controls=rows[i].map((p,j)=>{
+      const q=rows[i+1][j],a=(rows[i-1]||rows[i])[j],b=(rows[i+2]||rows[i+1])[j]
+      return p.map((x,l)=>lerp(x,q[l],smooth(h))+.5*h*(1-h)*((q[l]-a[l])*(1-h)-(b[l]-x)*h))
+     })
+     return [base[0],...controls]
+    }
+    const result=flexArm(n,loose[n-1],k,null,{guide,dots:[2,13,24]})
+    arms[n-1]='';front+=result
+   }
+   function cradle(n,k,x,y){
+    const side=n===2?-1:1
+    const hip=n===2?111:222
+    const goal=[[hip+side*22,229],[hip+side*56,225],[hip+side*55,201],[hip+side*54,177],[x+side*34,y+9],[x,y]]
+    fold(n,k,goal,[[88,245],[52,250],[37,231],[22,212],[29,186],[59,183]])
+   }
+   if(name==='Searching'){
+    // One glass magnifies the eye. Two others inspect the air and the floor.
+    const notice=v(A,B+2),equip=v(B,C),focus=v(D,D+10)
+    const peer=drift(4)+.4*drift(7),scan=drift(3),stare=loop*hold(3.1,3.3,4.5,4.7)
+    gazeAt(-4+6*scan+4*stare,2*peer+5*stare,notice)
+    skew=6*equip-4*stare;brow=6*notice
+    const glass=(x,y,a,zoom,k,eye=false)=>{
+     if(k<.001)return ''
+     const handle=path('M-5 28H5V77Q0 84 -5 77Z',4.6)+line('M-6 46H6',4)
+     const lens=ellipse(0,0,34,34,'white',6)
+     const irisX=1.04*gaze,irisY=1.12*lookY
+     const iris=ellipse(0,0,25,29,'white',4.4)+ellipse(irisX,irisY,12,19)+ellipse(irisX+4,irisY-5,4,6,'white')
+     const center=eye&&k>.83?g(0,0,-a,blink>.77?line('M-20 0Q0 16 20 0',6):iris):line('M-22 1Q-21 -14 -6 -21M5 21Q17 18 20 8',4.1)
+     return part('loupe',g(x,y,a,g(0,-62,0,handle+lens+center),zoom*k))
+    }
+    // Grasp each shaft between the palm of a curl and its rounded tip.
+    const grab=v(B+5,C+7),hook=v(C-4,D+4)
+    const x1=57+5*scan,y1=145+14*peer
+    waveTo(equip,[[65,202],[38,198],[30,y1+29],[22,y1+8],[x1-18,y1-5],[x1+4,y1]])
+    const x2=84+3*scan,y2=204+3*peer,angle=36-3*scan
+    const x3=268+3*scan,y3=235+5*peer
+    fold(2,grab,[[96,233],[58,266],[42,242],[26,218],[x2-26,y2+3],[x2+8,y2]])
+    arms[6]=flexArm(7,loose[6],hook,[[234,232],[239,245],[251,244],[263,243],[x3-4,y3],[x3+6,y3]],{dots:[2,13,24]})
+    near+=glass(x1,y1,-5+4*scan,.96,pop(B+8,9))
+    near+=glass(x2,y2,angle,1.05,v(C,C+9)+.04*bump(C+6,C+9,C+15),true)
+    near+=glass(x3,y3,132+9*scan,.85,pop(D-8,9))
+    arms[2]=swingArm(3,6*focus+3*peer)
+    fx+=crest(99,37+10*scan,.8*focus*(.73+.27*drift(7)))
+   }
+   if(name==='Sleeping'){
+    const drowsy=v(A,C),sink=v(B,D),snore=drift(3),sigh=tap(2.8,3.55,4.4)
+    blink=max(blink,drowsy)
+    gazeAt(0,5,drowsy);brow=-5*drowsy
+    dy=35*sink+2.8*snore+3*sigh
+    serve(-20*sink+1.7*snore)
+    // Each pair settles into a shorter curl, forming a bed beneath him.
+    poseL('Reading',sink,.28*snore)
+    for(let i=0;i<6;i++){
+     const n=i+2,side=i<3?-1:1,j=i<3?i:5-i
+     const w=v(B+3*j,D+3*j)
+     const curl=[
+      [[100,231],[84,236],[64,236],[44,236],[37,229],[33,217]],
+      [[121,244],[112,263],[94,266],[76,269],[67,260],[64,251]],
+      [[151,248],[152,275],[138,285],[124,295],[108,292],[102,281]]
+     ][j]
+     const spine=curl.map(([x,y],index)=>[side<0?x:334-x,y-(2.8*snore+2.6*sigh)*index/5])
+     arms[n-1]=flexArm(n,loose[n-1],w,spine,{dots:[2,13,24]})
+    }
+    // Paint the mirrored curls from the outside in, leaving both rows
+    // of suckers visible where each of the three feet overlaps the next.
+    arms.splice(4,4,arms[7],arms[6],arms[5],arms[4])
+    for(let i=0;i<3;i++){
+     const u=(s*.375+i/3)%1,k=pop(D+3*i,5)
+     if(k>.01)fx+=part('snore',g(84-52*u+2*snore,111-84*u,9-18*u,line('M-10 -10H10L-10 10H10',6),k*(.55+.6*u)*min(1,4*sin(u*PI))))
+    }
+   }
+   if(name==='Waking'){
+    const yawn=bulge(A,B,B+1,C+2)+.7*tap(.6,1.1,1.5)+tap(5.3,5.94,6.31)
+    const stretch=v(C,D)+.19*bump(D-5,D+2,D+8)-.5*tap(3.15,3.75,4.74)
+    const wide=v(D,54),pulse=drift(4)
+    blink=max(blink,yawn,bump(29,32,37));gazeAt(6*wide,-5*stretch,v(A,B))
+    brow=8*stretch-4*yawn
+    dy=7*yawn-16*stretch+2*pulse
+    waveTo(stretch,[[62,198],[39,178],[41,147+7*pulse],[43,116+7*pulse],[64,103],[59,79+9*pulse]])
+    arms[1]=swingArm(2,19*stretch+4*pulse,-8*stretch)
+    arms[6]=swingArm(7,-12*stretch-3*pulse,10*stretch)
+    arms[2]=swingArm(3,8*stretch,4*stretch)
+    arms[5]=swingArm(6,-7*stretch,-6*stretch)
+    serve(-24*stretch+3*pulse)
+    fx+=part('sunrise',accent(169,39,0,.85*wide+.13*pulse))
+    fx+=crest(322,60,.65*wide*(1+.3*pulse))+crest(260,30,.44*wide)
+   }
+   if(name==='Worried'){
+    const sense=v(A,C),wring=v(B,D),tight=bump(C,29,37)+drift(11),dart=loop*(hold(1,1.1,1.72,1.88)+hold(3.2,3.35,5.31,5.52)+hold(6.1,6.22,7.5,7.65))
+    gazeAt(-7+14*dart,4+1.7*tight,sense);worry(sense,2*tight)
+    blink=max(blink,.23*sense)
+    poseL('Waiting',wring,.33*tight)
+    const shuffle=[[95,246],[68,253],[55,238],[42,223],[54,196],[85,196]]
+    fold(2,wring,[[93,231],[66,234],[70,213],[74,192],[129,196],[164+4*tight,208+4*tight]],shuffle)
+    fold(7,v(B+5,D+4),[[241,231],[268,234],[264,213],[260,192],[207,196],[174-4*tight,210+4*tight]],shuffle)
+    arms[2]=swingArm(3,2*tight,-4*tight)
+    serve(2.5*drift(16))
+    const sweat=(s*.5)%1
+    if(f>D)near+=part('sweat',g(228-5*sweat,119+50*sweat*sweat,9,drop,.93*v(D,D+12)*min(1,sin(sweat*PI)*3)))
+    fx+=g(65,92,-25,line('M-19 -2Q-9 -12 0 0 T19 0M-14 9Q-7 3 0 10 T14 10',4.4),.85*sense*(1+.08*tight))
+   }
+   if(name==='Panicking'){
+    const alarm=v(A,B+2),shock=bump(B-1,C,23),flail=v(C,D),speed=v(D,43)
+    const wind=drift(21),wind2=drift(19),jump=loop*Math.pow(max(0,sin(phase*9)),2)
+    const dart=drift(7)
+    gazeAt(5*dart,-2+2*wind,alarm);brow=12*alarm;skew=4*wind
+    dy=-14*shock-10*jump;shake=3.5*wind
+    if(alarm>0)lids=x=>{
+     const h=1-.9*blink*(1-alarm),size=1-.45*alarm
+     return ellipse(x,150,19+2*alarm,h*(26+3*alarm),'white',5.4)+ellipse(x+gaze,152+lookY,8*size,13*size*h)+ellipse(x+gaze+2*size,147+lookY,2.8*size,4*size*h,'white')
+    }
+    poseL('Approved',flail,.8*wind+shock)
+    serve(-12*flail+8*wind2)
+    arms[1]=swingArm(2,11*flail+13*wind2,-10*wind2)
+    arms[6]=swingArm(7,-9*flail+13*wind,-8*wind)
+    arms[2]=swingArm(3,9*speed+9*wind,6*wind)
+    arms[5]=swingArm(6,-8*speed+8*wind2,5*wind2)
+    arms[3]=swingArm(4,4*wind)
+    arms[4]=swingArm(5,5*wind2)
+    const exclam=ink('M-5 -23Q0 -27 5 -23L3 5Q0 8 -3 5Z')+ellipse(0,16,5,5)
+    for(const j of [0,1])fx+=g(56+27*j,51-7*j+2*wind,-21+19*j+3*wind2,exclam,pop(B+j*6))
+    // Quick dashes between the arms read as a frantic scramble even
+    // when playback is reduced to a single paused frame.
+    const dash=line('M-16 -5Q-4 3 12 -2M-7 5Q0 9 8 7',4.3)
+    behind+=part('scramble',g(31,218,-6+9*wind,dash,speed*(1-.28*wind2))+g(298,226,3-11*wind,dash,speed*(1+.24*wind2)))
+    for(const j of [0,1,2]){
+     const u=(s*1.5+j/3)%1
+     fx+=part('splash',g(291+34*u-9*j,112-53*sin(u*PI)-19*u,110+128*u,ink('M0 -10C-15 8 14 9 0 -10Z'),speed*sin(u*PI)))
+    }
+   }
+   if(name==='Relieved'){
+    // Sweep the brow, flick the drop and let out a slow, visible breath.
+    const brace=bulge(A,B,B,C),soft=v(B,C+2)
+    const wipe=bulge(B,C,C+1,56)+loop*(hold(.23,1.1,1.4,2.5)+hold(4.5,5.21,5.76,6.75))
+    const across=bulge(16,30,32,45)+loop*(hold(.64,1.43,1.58,2.1)+hold(4.86,5.83,6,6.41))
+    const sigh=bump(C,D,57)+tap(1.36,2.1,2.95)+tap(5.78,6.43,7.66)
+    const lift=v(B,25),x=128+55*across,y=101+5*sin(PI*across)
+    blink=max(blink,brace,.99*soft*(1-loop*hold(2.92,3.17,4.08,4.44)))
+    gazeAt(3,-3,soft);brow=6*brace+3*soft-3*sigh;dy=4*sigh-3*brace
+    const restTip=[[72,219],[42,216],[32,194+3*sigh],[22,172+3*sigh],[35,155+3*sigh],[55,164+3*sigh]]
+    const upTip=[[58,202],[48,172],[56,148],[64,124],[x-32,y-5],[x,y]]
+    waveTo(lift,restTip.map((p,i)=>pt(p,upTip[i],wipe)))
+    arms[1]=swingArm(2,9*brace-7*sigh,6*brace-6*sigh)
+    arms[6]=swingArm(7,-8*brace+7*sigh,7*sigh)
+    serve(6*sigh-2*soft)
+    const breath=path('M18 13Q11 8 0 9C-19 17 -31 -5 -17 -10Q-13 -30 6 -22Q25 -26 20 -6L31 17Z',4.7)
+    const breathe=(x,y,k)=>k>.012?part('exhale',g(x,y,15,breath,k)+g(x+31,y+22,34,line('M-8 1L8 0M1 10L11 6',4),k)):''
+    fx+=breathe(58-19*sigh,99-31*sigh,.88*sigh)
+    fx+=crest(222,47,.65*v(D,52)*(1+.24*drift(7)))
+    if(wipe>0)near+=part('bead',g(lerp(55,x,wipe)+12,lerp(164,y,wipe),25,drop,.64*wipe))
+   }
+   if(name==='Crying'){
+    const wince=bump(A,B,C),well=v(B,C),pour=v(C,D)
+    const sob=bump(D,D+6,D+14)+tap(.11,.34,.53)+tap(.54,.78,1.25)+tap(2,2.48,3.1)+tap(4.25,4.57,4.85)+tap(4.9,5.21,5.88)+tap(6.4,7.16,7.82)
+    const rub=loop*hold(2.08,2.66,2.95,3.58)
+    const x=121+5*drift(18),y=168+8*sob
+    blink=max(blink,wince,pour);worry(v(A,C),1.7*sob)
+    gazeAt(0,6,well);dy=-5*sob
+    poseL('Waiting',well,.8*sob)
+    arms[1]=swingArm(2,-7*well,8*sob)
+    if(rub>0)cradle(2,rub,x,y)
+    arms[6]=swingArm(7,7*well-2*sob,-7*sob)
+    serve(3*sob)
+    if(pour>.34)lids=x=>line('M'+(x-16)+' '+(153+sob*4)+'q16 '+(-16+3*sob)+' 32 0',6.6)
+    // Ink tears run down Octo's cheeks, then drip from the lower edge.
+    for(const sign of [-1,1]){
+     const base=sign===1?185:116
+     const drip=clamp(pour+.11*sob),wiggle=2*drift(9,sign)
+     const size=52*drip+8*sob
+     const tear=ink('M-4 0Q-1 -8 5 0C10 24 2 26 8 41C14 60 -13 62 -6 43Q-3 30 -5 17Z')+ '<path stroke="white" fill="none" d="M1 38L1 43" stroke-width="2.7"/>'
+     if(well>0){
+      near+=part('ink-tears',g(base+sign*2,154+5*(1-pour),-sign*12+wiggle,tear,1.3*well,.14*well+size/58))
+      for(let i=0;i<3;i++){
+       const u=(s*1.75+i/3+(sign>0?.19:0))%1,k=sin(u*PI)
+       if(pour>0)close+=part('drip',g(base+sign*(15+11*u)+wiggle,207+113*u*u,0,'<path d="M0 -11C-2 -9 -14 9 0 9C14 9 2 -9 0 -11Z" fill="black" stroke="white" stroke-width="4.4" paint-order="stroke fill"/>' ,k*pour))
+      }
+     }
+    }
+    fx+=accent(44,129,-34,sob*.83)
+   }
+   if(name==='Confused'){
+    // Raise one eyebrow, scratch the mantle with the free curl, then
+    // shift the blame to the innocent cup.
+    const stop=v(A,B),tilt=v(B,C),scratch=v(C,D),glance=loop*hold(2.14,2.41,3.84,4.07)
+    const hum=bump(D,41,50)+tap(.42,.83,1.38)+tap(4.76,5.13,5.65)+tap(5.8,6.19,6.8)
+    const wobble=loop*sin(phase*19)*hum
+    const hand=105-11*wobble
+    gazeAt(-5+12*glance,-6*tilt+6*glance,stop);skew=-9*tilt+17*glance;brow=3*tilt
+    waveTo(scratch,[[62,209],[29,180],[34,151],[39,122],[67,hand],[86+3*wobble,hand]])
+    arms[1]=swingArm(2,14*tilt+9*hum,-11*tilt)
+    arms[6]=swingArm(7,-11*tilt-6*glance,6*tilt)
+    serve(-7*glance+3*hum)
+    const qmark=line('M-14 -9Q-11 -30 6 -24Q22 -18 11 -5Q0 0 0 7',8)+ellipse(0,21,4.8,4.8)
+    if(f>D)fx+=part('puzzle',g(55+5*hum,52-4*hum,-12+6*hum+drift(4)*5,qmark,pop(D,8)))
+    if(glance>0)fx+=g(276,62,22,qmark,glance*.7)
+   }
+   if(name==='Celebrating'){
+    const load=bump(A,B,C),hop=bump(B,C,37)
+    const jump=hop+tap(.21,.49,.84)+tap(1.02,1.32,1.67)+tap(3.77,4.17,4.55)+tap(5.57,5.95,6.4)+tap(6.5,6.88,7.27)
+    const hooray=v(B,C+7),toast=v(C,D+6)
+    happy=hooray;brow=6*hooray;dy=7*load-23*jump
+    poseL('Approved',hooray,.72*jump+drift(7)*.3)
+    arms[1]=swingArm(2,15*hooray+9*jump,-6*hooray)
+    arms[2]=swingArm(3,15*jump,4*drift(6))
+    arms[3]=swingArm(4,7*jump)
+    arms[4]=swingArm(5,-8*jump)
+    arms[5]=swingArm(6,-15*jump,-4*drift(7))
+    arms[6]=swingArm(7,-12*hooray-10*jump,9*hooray)
+    serve(-19*toast-6*jump+5*drift(6))
+    const stream=pop(D,11)
+    for(let i=0;i<21;i++){
+     const side=i%2?1:-1
+     const u=(s*.375+i*.381966)%1,k=stream*min(1,sin(PI*u)*4)
+     const x=174+side*(92+(i%5)*11+22*sin(PI*u*1.5+i))
+     const y=17+u*u*219
+     const fleck=i%3===0?flashStar:i%3===1?ink('M-3 -8H3V8H-3Z'):line('M-6 7Q-2 0 4 1Q9 2 9 -7',4.7)
+     if(k>.001)behind+=part('confetti',g(x,y-dy,i*91+u*720,fleck,k*(i%3===0?.57:.88)))
+    }
+    fx+=crest(76,83-16*jump,.68*hooray)+crest(292,68-27*jump,.94*toast)
+   }
+   if(name==='Facepalm'){
+    const realize=v(A,B),cover=v(B,C),seal=v(B+8,D)
+    const sink=v(D,53),sigh=bump(D,D+10,59)+tap(1.31,2.16,2.77)+tap(4.42,5.56,6.45)
+    const peek=loop*hold(3.2,3.76,4.12,4.42),drop=loop*hold(6.58,6.89,7.2,7.52)
+    gazeAt(-4,-5,realize);brow=-4*sink
+    blink=max(blink,(1-peek-drop)*v(B,C))
+    dy=7*sink+3*sigh
+    const y=139+7*sigh+2*drift(3)
+    cradle(2,cover,166-53*peek,y+28*peek)
+    cradle(7,seal,133+39*drop,y+12+29*drop)
+    poseL('Reading',sink,-.55*sigh)
+    arms[2]=swingArm(3,-4*sink+4*sigh)
+    arms[5]=swingArm(6,4*sink-3*sigh)
+    serve(7*sigh)
+    if(f>C)fx+=part('impact',accent(135,57,-19,pop(C,3)*(1-v(C+8,C+16))))
+    if(f>D)fx+=part('dismay',g(69,88+6*sigh,-22,line('M-11 -22L-18 -3 M0 -23L-8 4 M11 -19L4 0',5),pop(D)))
+   }
+  }
+
   arms[0]=gesture??wave(sweep,curl,raise)
   // Match both eyes and brows at the first frame even mid-glance.
   if(!fromUp&&name!=='Rejected'&&f<10){
@@ -2582,6 +2854,7 @@ const octoTyping=(()=>{
    brow=lerp(5*g0,brow,a)
   }
   const eye=x=>{
+   if(lids)return lids(x)
    if(dead)return line('M'+(x-11)+' 137l22 26 M'+(x+11)+' 137l-22 26',7.8)
    if(happy>.54)return line('M'+(x-16)+' 153q16 -23 32 0',6)
    if(blink>.77)return line('M'+(x-16)+' 151q16 9 32 0',5)
@@ -2591,9 +2864,10 @@ const octoTyping=(()=>{
   }
   const a=115-brow*.5+skew-2*mad,b=110-brow-skew+20*mad
   const brows=line('M'+(115-10*mad)+' '+a+'q'+(7+7*mad)+' '+(-7+18*mad)+' '+(16+14*mad)+' '+(-5+22*mad)+' M'+(164-2*mad)+' '+b+'q'+(10+5*mad)+' '+(-4-3*mad)+' '+(17+14*mad)+' '+(3-22*mad),4.7+2*mad)
-  const face=crown+part('eyes',eye(127)+eye(174))+(dead?'':brows)+'</g></g></g></g>'
+  const face=crown+part('eyes',eye(127)+eye(174))+(dead?'':specialBrows??brows)+'</g></g></g></g>'
   const wrap=inner=>'<g stroke="black" stroke-width="5.9">'+inner+'</g>'
-  const art=behind+face+near+wrap(arms.join('')+front)+coffee(phase)
+  const art=behind+face+near+wrap(arms.join('')+front)+cup+close
+  if(octoSixTimings[name])return g(shake,dy,0,art)+fx
   return (shake?g(shake*.66,0,0,art):art)+fx
  }
  play.act=(name,f,t,cue)=>name==='Idle'?play(0,t):name==='Typing'?play(f,t,cue):['Reading','Writing','Experiment'].includes(name)?job(name,f,t,cue):octoGesture(name,f,t,cue)
@@ -2602,6 +2876,12 @@ const octoTyping=(()=>{
 
  return play
 })()
+
+const octoSixTimings={
+ Searching:[2,7,23,41],Sleeping:[5,13,28,43],Waking:[1,12,19,39],Worried:[3,8,19,34],
+ Panicking:[1,6,11,24],Relieved:[4,10,24,42],Crying:[4,11,22,37],Confused:[2,11,23,35],
+ Celebrating:[3,11,21,31],Facepalm:[3,9,24,36]
+}
 
 // Shared facial cels and glove cuts for the Boss's three conversational gestures.
 const bossConversation=(()=>{
@@ -3338,12 +3618,46 @@ const bossDeskJob=(()=>{
 
 // GHOST
 // Ghost. A pair of disembodied gloves, a light sheet and a very heavy pocket watch.
+// Three small sets of ink accents for the sheet, bones and visitor.
+// These are paths, so they render the same way in a headless SVG sampler.
+const trioAccent=(()=>{
+ const drop=path('M0 -16Q-4 -8 -9 0C-15 18 14 19 9 1Q7 -5 0 -16Z',4)+line('M-4 3L-3 6',2.6)
+ const ask=ink('M-20 -12C-19 -36 24 -37 21 -10C20 4 4 2 4 15H-7C-9 -1 8 -3 8 -12C8 -21 -6 -21 -8 -11Q-14 -8 -20 -12ZM-8 26A6.5 6.5 0 1 0 5 26A6.5 6.5 0 1 0 -8 26Z')
+ const alarm=ink('M-9 -25Q-10 -33 0 -33Q11 -33 10 -25L5 9Q1 13 -4 9ZM-7 25A7 7 0 1 0 7 25A7 7 0 1 0 -7 25Z')
+ const hush=line('M-12 -12L11 -13L-11 11L14 10',6)
+ const sigh=path('M-28 8Q-9 6 -6 -4C-2 -20 12 -21 16 -11C36 -16 37 11 22 10C25 26 7 25 3 17Q-9 21 -8 11Z',4.4)
+ const sun=path('M-14 0A14 14 0 1 0 14 0A14 14 0 1 0 -14 0Z',4.5)+line('M-24 0H-31M24 0H31M0 -24V-31M0 24V31M17 -17L22 -22M-17 -17L-22 -22M-17 17L-22 22M17 17L22 22',4.5)
+ const star=path('M0 -15L5 -6L16 -4L8 4L10 15L0 10L-10 15L-8 4L-16 -4L-5 -6Z',4)
+ const flakes=[ink('M-4 -10L4 -9L5 9L-4 10Z'),path('M-6 -6H6V6H-6Z',3.7),ink('M-6 1A6 6 0 1 0 6 1A6 6 0 1 0 -6 1Z'),star]
+ function snooze(x,y,a,k,d=1){
+  let fx=''
+  for(let j=0;j<3;j++) {
+   const u=(a*1.5/PI+j/3)%1,r=k*min(1,6*u,7-7*u)*(.4+.96*u)
+   if(r>.001)fx+=g(x+d*(39*u+4*sin(PI*u*5)),y-84*u,12*sin(PI*u*3),hush,r)
+  }
+  return part('snore',fx)
+ }
+ function shower(a,k){
+  let fx=''
+  for(let j=0;j<16;j++){
+   const u=(a*1.5/PI+(j*.381)%1)%1
+   const d=j%2?1:-1,rad=k*min(1,6*u,5-5*u)
+   if(rad>.001)fx+=g(176+d*(62+(j*37%84)+12*cos(PI*3*u)),23+260*u,410*u+j*19,flakes[(j*3)%4],rad*(j%4===1?.66:.86))
+  }
+  return part('confetti',fx)
+ }
+ return {drop,ask,alarm,hush,sigh,sun,star,snooze,shower}
+})()
+
 const ghostRig=(()=>{
  const timings={
   Idle:[0],Orders:[2,9,30,34],Waiting:[4,14,33,47],Watch:[3,8,26,39],
   Talking:[1,8,18,29],Listening:[2,7,24,35],Thinking:[3,11,26,42],
   Reading:[2,16,31,43],Writing:[2,14,30,48],Typing:[4,13,25,40],
-  Experiment:[1,21,35,46],Approved:[3,9,29,38],Rejected:[4,11,24,37],Error:[9,23,37,48]
+  Experiment:[1,21,35,46],Approved:[3,9,29,38],Rejected:[4,11,24,37],Error:[9,23,37,48],
+  Searching:[2,8,17,39],Sleeping:[3,12,26,43],Waking:[2,9,19,42],Worried:[1,6,16,37],
+  Panicking:[1,6,14,24],Relieved:[2,10,23,44],Crying:[3,10,22,37],Confused:[4,10,23,37],
+  Celebrating:[2,11,21,33],Facepalm:[3,10,23,38]
  }
  const P=path,L=line,I=ink,W=drawWhite
  const disk=(x,y,r,h=r)=>'<ellipse fill="black" cx="'+x+'" cy="'+y+'" rx="'+r+'" ry="'+h+'"/>'
@@ -3406,6 +3720,131 @@ const ghostRig=(()=>{
   }
   function sparkle(k){
    return magic(251,43,k*(.75+.15*sin(z*7)),8)+magic(302,79,k*(.9+.13*cos(z*7)))+magic(49,101,k*(.69+.22*sin(z*6)),-10)
+  }
+  const A=trioAccent
+  let portal=0
+  function ghostDive(figure,accents){
+   // Dip him behind the floor. The gloves stay curled over its lip. Use a local
+   // nested viewport to avoid collisions between simultaneous ghosts.
+   const cut='<svg x="0" y="0" width="352" height="316" overflow="hidden">'+figure+'</svg>'
+   const lip=part('hover',disk(158+12*portal,321-5*portal,54+8*bob+83*portal,5.5+9*portal))
+   return lip+cut+glove(rh,false)+glove(lh,true)+accents
+  }
+  if(name==='Searching'){
+   // He vanishes into his shadow. The tips of the gloves are last to
+   // disappear and first to re-emerge as he searches the other side.
+   portal=v(c[1],21)
+   const duck=bump(c[1],16,26),dive=v(c[2],35),peek=v(c[3],53)
+   const diveAgain=tap(.91,1.37,1.91)+tap(3.12,3.61,4.22)+tap(4.71,5.14,5.74)+tap(6.44,6.88,7.49)
+   const scan=sin(z*4+.27),depth=302*dive-169*peek+live*(163*diveAgain+13*scan)
+   const x=live*28*sin(2*z+2.14)
+   offY+=depth-18*duck;offX+=x;tilt+=dive*7*scan-6*duck
+   look+=7*scan*show;down+=11*show-15*peek;arch=-7*show
+   if(f>7)mouth='o'
+   jaw=.8*duck
+   const on=v(c[1],22),pull=v(20,34)
+   reach(true,on,76+x*.65,165+141*pull-11*duck+2*ripple,lerp(-23,-7,pull),pull>.48?keys:palm,-21)
+   reach(false,on,261+x*.65,166+139*pull-22*duck-2*ripple,lerp(19,8,pull),pull>.46?keys:palm,-13)
+   const edge=peek*(1-live*diveAgain)
+   for(let i=0;i<3;i++)fx+=magic(33+i*16,261-17*sin(i),(.53+.23*sin(z*6+i))*portal)
+   fx+=g(295,221+6*bob,9+5*scan,A.ask,.85*edge)
+  }
+  if(name==='Sleeping'){
+   // Rotate into a hammock pose, then fold the gloves on his belly.
+   const turn=v(c[1],45),loose=v(c[2],50),breath=sin(3*z-.1)
+   shut=max(shut,v(c[0],16));arch=-7*show
+   tilt+=turn*(85+3*breath);offX+=turn*13;offY+=20*turn+15*bump(3,12,22)
+   if(f>=11)mouth='o'
+   jaw=loose*(.37+.34*breath)
+   reach(true,v(14,40),115+4*breath,148+offY,121,grip,-43,-1)
+   reach(false,v(17,45),140+3*breath,140+offY,-89,grip,-39,5)
+   fx=A.snooze(294,122,z,v(c[3],54),.76)
+  }
+  if(name==='Waking'){
+   const snooze=bump(1,8,17),stretch=v(c[2],36),yawn=bump(9,27,48)+live*tap(3.42,4.79,5.64)
+   const rub=bump(7,15,28),riseAgain=live*max(0,sin(3*z))**3
+   offY+=16*snooze-14*stretch-5*yawn;tilt-=11*snooze+5*yawn
+   arch=-10*stretch;shut=max(blink,snooze,yawn)
+   if(f>5)mouth=yawn>.23||f<19?'o':'cheer'
+   jaw=yawn+.24*stretch
+   reach(true,v(3,19),68+75*rub,136-42*stretch-14*riseAgain,-45+66*rub,stretch>.35?palm:loose,12)
+   reach(false,v(10,32),278,112-14*riseAgain,48+10*yawn,palm,19,18)
+   fx=g(309,36,13*sin(2*z),A.sun,.81*pop(c[3],6))
+  }
+  if(name==='Worried'){
+   const eyeing=v(c[1],14),tense=v(c[2],30),fret=v(c[3],48)
+   const dart=2*(tick(1.08,1.24)-tick(2.7,2.83)+tick(4.02,4.2)-tick(6.13,6.3))-1
+   const jitter=sin(z*28)*fret
+   look+=7*eyeing*dart;offX+=2*jitter;offY+=6*tense;arch=-14*show
+   if(f>6)mouth='frown'
+   reach(true,tense,159+4*jitter,202+offY-4*jitter,60+17*jitter,grip,35,-2)
+   reach(false,v(12,27),196-4*jitter,202+offY+4*jitter,-55+14*jitter,loose,29)
+   const wet=(s/2)%1
+   fx=g(112+offX,102+offY+69*wet,10,A.drop,fret*sin(PI*wet))
+  }
+  if(name==='Panicking'){
+   const recoil=bump(c[1],13,25),flail=v(c[2],24),rush=v(c[3],40)
+   const wobble=sin(15*z)*flail,whip=sin(7*z)*rush
+   offX+=17*whip-11*recoil;offY-=9*flail+7*wobble;tilt+=8*whip;arch=-15*show
+   if(f>4)mouth='shout'
+   jaw=show*(.85+.34*sin(23*z))
+   reach(true,v(6,23),59+10*whip,126+47*wobble,-31+24*whip,palm,11,-19)
+   reach(false,v(9,24),286+7*whip,127-51*wobble,25+24*whip,palm,19,23)
+   fx=g(323,39,18-10*whip,A.alarm,.83*pop(6,5))+g(26,194,12,L('M-8 -7Q-5 5 8 7M-7 10Q-4 18 5 20',4.5),rush)
+  }
+  if(name==='Relieved'){
+   const hold=bump(c[0],10,29),sigh=bump(c[2],34,50)+live*(tap(.2,1.1,2.29)+tap(4,5.21,6.78))
+   const calm=v(c[1],34)
+   offY+=9*sigh-10*hold;tilt-=8*calm+3*sigh;arch=-10*show;shut=max(blink,calm)
+   if(f>5)mouth=hold>.42?'flat':sigh>.25?'o':'smile'
+   jaw=.36*sigh
+   reach(true,v(6,24),148,211+offY,-31,palm,19)
+   reach(false,v(9,30),275,219+offY-24*hold,77,loose,-20)
+   // His breath is another tiny ghost.
+   const breath=P('M-18 10C-16 5 -22 -8 -13 -15C2 -27 20 -18 18 2L20 18Q15 12 7 18L0 14Q-8 22 -12 17L-19 20Z',3.8)+disk(-6,-4,3,5)+disk(7,-4,3,5)+disk(1,5,2)
+   fx=g(253+49*sigh,154-48*sigh,16*sigh,L('M-22 9L-37 12M-18 15L-32 21',3.9)+breath,sigh)
+  }
+  if(name==='Crying'){
+   const spill=v(c[2],33),sob=v(c[3],47)*sin(12*z)
+   arch=-16*show;shut=max(shut,show);offY+=6*sob;offX+=4*sob
+   if(f>5)mouth=f>21?'shout':'frown'
+   jaw=spill*(.9+.35*sob)
+   reach(true,v(9,23),96+8*sob,186+offY,30-sob*16,fist,28)
+   reach(false,v(9,26),261-6*sob,186+offY,-15+sob*18,fist,27)
+   for(const d of [-1,1]){
+    const ribbon=P('M-4 -6C43 -18 99 -1 126 80Q129 93 116 88C105 86 92 78 94 69Q98 24 0 4Z',4.2)+L('M33 2Q64 7 79 21',3.5)
+    extra+=g(d<0?154:211,124,sob*6,ribbon,d*spill*.86,spill)
+    for(let j=0;j<3;j++){
+     const u=(s+j/3)%1
+     extra+=g((d<0?154:211)+d*(92+10*j+u*6),209+60*u,12*d,A.drop,.64*sin(PI*u)*spill)
+    }
+   }
+  }
+  if(name==='Confused'){
+   const tiltK=v(c[1],28),shrug=v(c[2],39),curious=sin(2*z),q=pop(c[3],6)
+   tilt+=18*tiltK*curious;arch=-12*show;look+=5*curious*show;down=-8*tiltK
+   if(f>10)mouth='o'
+   reach(true,shrug,76+8*curious,204+19*curious,-82+9*curious,palm,21)
+   reach(false,v(15,35),270+7*curious,205-19*curious,82-9*curious,palm,24)
+   fx=g(295,70+11*curious,18-12*curious,A.ask,1.09*q)+g(55,101-15*curious,-22,A.ask,.66*pop(45,6))
+  }
+  if(name==='Celebrating'){
+   const coil=bump(c[0],11,21),spring=v(c[1],25),cheer=v(c[2],33),happy=sin(6*z)*cheer
+   offY+=17*coil-3*spring-4*happy;tilt+=7*happy
+   joy=cheer;shut=max(blink,cheer);jaw=cheer*(.87+.22*happy)
+   if(f>17)mouth='cheer'
+   reach(true,spring,68,87+17*happy,-24+15*happy,palm,53,-24)
+   reach(false,v(13,27),277,85-20*happy,34+15*happy,palm,60,25)
+   extra=g(133,57,-14,P('M-24 0L1 -44L24 0Q-5 14 -24 0Z',5)+L('M-17 -10L18 -10M-12 -22H12',4)+ovalG(1,-45,6,6,4),.66*cheer)
+   fx=A.shower(z,v(c[3],44))
+  }
+  if(name==='Facepalm'){
+   const hand=v(c[1],c[2]),thunk=bump(21,24,32),sink=v(c[3],55)
+   offY+=14*sink-7*thunk;tilt+=9*sink;shut=max(blink,hand);arch=-5*show
+   if(f>8)mouth='flat'
+   reach(true,hand,179+offX,117+offY+12*sink+4*sin(4*z),18,palm,-37,7)
+   reach(false,v(11,31),246,231+offY,83,loose,17)
+   fx=marks(215,69,17,23,thunk)+g(281,85,15,L('M-8 1L-6 22M1 -8L4 14M10 1L13 18',4.7),sink)
   }
   if(name==='Orders'){
    const w=v(c[1],c[2]),poise=bump(6,15,27),ang=v(c[0],9)
@@ -3670,6 +4109,7 @@ const ghostRig=(()=>{
   const face=part('face',eye(true)+eye(false)+g(185+look*.7,159+down*.47,0,lips))
   const float=part('hover',disk(158,321,54+8*bob,5.5))
   const sheet=part('body',at(170+offX,156+offY,tilt,170,156,cloak+face+extra))
+  if(name==='Searching'&&f>6)return ghostDive(sheet,fx)
   return float+sheet+prop+glove(rh,false)+scrollFront+glove(lh,true)+top+fx
  }
  return {timings,act:(name,f,t)=>draw(name,f,t),down:(f,t)=>draw('Rejected',f,t,1),fail:(f,t)=>draw('Error',f,t,1)}
@@ -3683,7 +4123,10 @@ const skeletonRig=(()=>{
   Idle:[0],Orders:[2,9,30,35],Waiting:[4,14,30,43],Watch:[3,11,24,34],
   Talking:[2,7,18,29],Listening:[3,8,24,40],Thinking:[5,12,30,45],
   Reading:[3,18,29,43],Writing:[2,16,29,44],Typing:[2,9,25,38],
-  Experiment:[4,21,34,46],Approved:[3,11,29,38],Rejected:[4,11,28,41],Error:[8,22,35,49]
+  Experiment:[4,21,34,46],Approved:[3,11,29,38],Rejected:[4,11,28,41],Error:[8,22,35,49],
+  Searching:[3,9,22,39],Sleeping:[4,10,28,42],Waking:[3,12,21,41],Worried:[2,8,19,32],
+  Panicking:[2,8,16,27],Relieved:[3,13,25,40],Crying:[1,8,18,32],Confused:[2,9,21,36],
+  Celebrating:[3,12,23,36],Facepalm:[1,9,26,41]
  }
  const pts=(a,b,w)=>[lerp(a[0],b[0],w),lerp(a[1],b[1],w)]
  const pt=(p,dx,dy)=>[p[0]+dx,p[1]+dy]
@@ -3727,6 +4170,7 @@ const skeletonRig=(()=>{
     socket+=lens+g(0,0,0,drawWhite(lid)+line('M-24 '+(-27+6*anger)+'L25 '+(-17+21*anger),6),-d,1)
     lens=''
    }
+   if(v.doze)lens=line('M-13 -3Q-2 8 12 -3',5).replace('black','white')
    return g(d<0?-17:45,-8,0,socket+lens,w,1)
   }
   const lower=ink('M-26 24L54 27L43 '+(50+open)+'H-16Z')+part('jaw',g(-.12*open,open,.25*open,jaw))
@@ -3753,6 +4197,144 @@ const skeletonRig=(()=>{
     const z=size*between(k,i*.27,i*.27+.42)
     if(z>.001)fx+=g(...proj([x,y],angle+32*(i-1),16),angle+32*(i-1),ink('M0 -2L20 -4Q23 0 20 4L0 2Z'),z)
    }
+  }
+  const A=trioAccent
+  let collapse=0,jump=0
+  // Each loose bone has its own landing. The skull settles last, right
+  // on top of a sleeping pile, and keeps opening its jaw as he snores.
+  function pile(lower,hands){
+   const knees=step(10,24),waist=step(15,30),chest=step(18,36),arms=step(20,40)
+   function foot(d){
+    const x=176+d*(29+47*knees),y=297+9*knees
+    return boneLine([176+d*(22+6*knees),257+44*knees],[x,y])+part(d<0?'leftFoot':'rightFoot',g(x,y,d*(4+14*knees),shoeArt,d,1))
+   }
+   const frame=foot(-1)+foot(1)+part('body',at(176+38*chest,198+101*chest,-82*chest,176,198,line('M176 142V254',19)+line('M176 142V254',9).replace('black','white'))+
+    at(176,252+46*waist,-19*waist,176,252,hips)+at(176-20*chest,202+84*chest,22*chest,176,202,ribs))+
+    part('bowtie',g(176+34*arms,174+114*arms,tieAngle+18*arms,tie))
+   const shoulders=boneLine([143+4*arms,188+99*arms],el)+boneLine([209-5*arms,188+88*arms],er)
+   return shoulders+frame+lower+hands+skull(v)+fx
+  }
+  if(name==='Searching'){
+   // Pick his head up by the chin and turn it into a searchlight.
+   const spot=step(3,11),take=step(9,22),lift=step(22,44)
+   const inspect=step(39,50),scan=sin(w*2+.35),sweep=sin(w*3)
+   v.x+=lift*(78+11*scan);v.y+=lift*(21+13*sweep)-14*beat(20,27,39)
+   v.tilt+=lift*(9+12*scan);v.open+=2*inspect
+   gaze(spot,7*scan,5*inspect+2*scan)
+   const chin=proj(proj([v.x,v.y],v.tilt,18),v.tilt+90,60+v.open)
+   right(take,chin,[251+23*lift,229+4*sweep],-24+v.tilt)
+   if(f>=16)rh=grip
+   left(step(12,31),[116,239],[83,221],-43)
+   if(f>=21)lh=grip
+   tieAngle+=13*lift
+   fx+=g(100,95+9*air,-18+5*scan,A.ask,.9*inspect)
+   marks(301,190+12*sweep,34,inspect*(.80+.21*scan),.6)
+  }
+  if(name==='Sleeping'){
+   collapse=step(10,46)
+   const nod=beat(4,11,22),land=step(22,39),bounce=beat(39,43,48),breath=.5+.5*sin(w*3)
+   v.shut=max(blink,step(4,16));v.doze=f>14
+   v.y+=nod*11+land*(133+5*breath)-16*bounce;v.x-=16*land
+   v.tilt+=8*nod+land*(-15+3*air)
+   v.open+=step(28,44)*(3+6*breath)
+   left(step(10,38),[65,295],[123,277],83)
+   right(step(13,39),[282,296],[244,275],-88)
+   fx+=A.snooze(238,196,w,step(42,52))
+  }
+  if(name==='Waking'){
+   // The jaw overshoots the yawn, a hand snaps it back up.
+   const shut=beat(3,11,20),stretch=step(21,35),yawn=beat(14,31,46)+cycle(1,1.66,2,2.54)+cycle(4.22,4.72,4.83,5.28)
+   const catchUp=beat(33,40,49)+tap(2.03,2.33,2.68)+tap(4.91,5.13,5.43)
+   v.shut=max(blink,shut,yawn);v.open+=25*yawn;v.tilt+=7*shut-11*yawn+4*catchUp;v.y-=9*yawn-9*shut
+   gaze(stretch,-5,-3);shrug=-9*stretch
+   left(step(12,33),[69,126+11*air-22*yawn],[75,169],-36-15*yawn)
+   right(step(17,36),[278-75*catchUp,125+64*catchUp-4*air],[286,185+48*catchUp],38-64*catchUp)
+   if(f>=20){lh=palm;ls=-1}
+   if(f>=24){rh=palm;rs=1}
+   fx+=g(42,36,17*air,A.sun,.77*step(41,54))
+  }
+  if(name==='Worried'){
+   const tense=step(19,31),shift=cycle(.31,.44,1.36,1.57)+cycle(3.21,3.44,4.74,4.87)
+   const chatter=sin(w*33)*step(32,42)
+   gaze(step(8,15),-7+14*shift,-3)
+   v.y+=8*tense+2*chatter;v.tilt+=-6*tense+3*shift;v.open+=tense*4+3*chatter
+   tieAngle+=20*chatter;shrug=-10*tense
+   left(step(11,28),[160+3*chatter,171+2*chatter],[97,212],140)
+   right(tense,[207-3*chatter,164-2*chatter],[259,208],-137)
+   if(f>17)lh=grip
+   if(f>24)rh=grip
+   fx+=g(118,94+9*air,-8,A.drop,.82*tense)+g(69,229,8,line('M-1 -14Q-13 -4 -6 14M7 -7Q2 -1 7 6',4.1),tense)
+  }
+  if(name==='Panicking'){
+   const panic=step(2,9),shock=beat(8,14,22),jerk=sin(13*w)*step(16,26)
+   const hop=step(27,39)*(.5-.5*cos(10*w))
+   jump=hop*7;v.x+=7*jerk;v.y-=12*shock+7*hop;v.tilt+=7*jerk
+   v.open+=panic*15+6*jerk;tieAngle+=step(8,55)*360+30*jerk
+   gaze(panic,5*jerk,-5);tip=20*hop;shrug=-12*panic
+   left(step(8,25),[71-7*jerk,134+28*jerk],[82,184+16*jerk],-25+17*jerk)
+   right(step(11,27),[286+6*jerk,134-29*jerk],[273,181-15*jerk],23+17*jerk)
+   if(f>13){lh=palm;ls=-1}
+   if(f>16){rh=palm;rs=1}
+   fx+=g(309,37,18+5*jerk,A.alarm,.82*panic)+g(40,37,-22,A.alarm,.61*step(17,23))
+  }
+  if(name==='Relieved'){
+   const brace=beat(3,14,30),release=step(13,32),sigh=beat(25,35,48)+cycle(.5,1.05,1.21,1.94)+cycle(3.6,4.18,4.4,5)
+   v.shut=max(blink,release);v.open+=9*sigh;v.tilt-=11*release+4*sigh;v.y+=6*sigh-8*brace
+   ribsY=7*sigh-6*brace;tieAngle-=12*release
+   left(step(8,28),[165,222+ribsY],[100,226],29)
+   right(step(14,34),[247,251],[255,216],-4)
+   if(f>16)lh=palm
+   fx+=g(248+46*sigh,146-30*sigh,-8,A.sigh,sigh)
+  }
+  if(name==='Crying'){
+   const hurt=step(1,12),well=step(8,18),weep=step(18,32),sob=step(32,42)*sin(12*w)
+   v.shut=max(blink,hurt);v.doze=f>=11;v.y+=6*hurt+4*sob;v.open+=17*weep+5*sob;v.tilt+=3*sob
+   left(step(3,21),[109,175+8*sob],[87,211],-7+9*sob)
+   right(step(9,27),[258,174-8*sob],[273,214],14+10*sob)
+   if(f>13)lh=grip
+   if(f>19)rh=grip
+   // Twin waterfalls pour straight out of the empty sockets.
+   for(const d of [-1,1]){
+    const p=proj(proj([v.x,v.y],v.tilt,d<0?-17:45),90+v.tilt,11)
+    prop+=g(...p,0,path('M-13 -2Q0 -8 13 -2L10 6H-10Z',3.4),well)
+    const drip=path('M-10 0C-17 22 -4 45 -10 69Q-15 92 1 95C20 97 9 76 10 66Q15 23 10 0',4.2)+line('M-3 8Q-6 24 -2 38 M0 61L1 73',3.6)
+    prop+=g(...p,sob*2,drip,d*weep,weep*(1+d*sob*.12))
+    for(let j=0;j<2;j++){
+     const q=(s*2+j*.5)%1
+     prop+=g(p[0]+d*(8*sin(PI*q)+6*j),p[1]+100+84*q,4*d,A.drop,weep*.73*sin(PI*q))
+    }
+   }
+  }
+  if(name==='Confused'){
+   const puzzled=step(9,27),flip=cycle(.89,1.4,2.71,3.18)+cycle(4.32,4.86,5.31,5.89)
+   const pose=step(21,37),tilt=puzzled*(1-1.87*flip)
+   v.tilt+=37*tilt;v.y+=5*pose;v.open+=9*pose;tieAngle-=26*tilt
+   gaze(puzzled,-6*tilt,-4);shrug=-9*pose
+   left(pose,[73,181+12*tilt],[107,225],-75+12*tilt)
+   right(step(17,34),[282,179-12*tilt],[244,226],73+12*tilt)
+   if(f>25){lh=palm;ls=-1;rh=palm;rs=1}
+   fx+=g(292,76+7*air,17,A.ask,step(36,42)*(1.04-.41*flip))+g(60,96-7*air,-18,A.ask,step(44,50)*(.57+.44*flip))
+  }
+  if(name==='Celebrating'){
+   const crouch=beat(3,12,20),leap=beat(12,22,33)+tap(.14,.45,.78)+tap(1.04,1.35,1.63)+tap(3.2,3.57,4.04)+tap(5.06,5.32,5.72)
+   const cheer=step(23,32),dance=sin(7*w)*cheer
+   jump=16*leap;v.tilt+=7*dance;v.open+=10*cheer+5*dance;v.joy=cheer
+   v.y+=7*crouch;tieAngle+=step(12,36)*360+24*dance;tip=21*leap
+   left(step(11,26),[69,113+28*dance-14*leap],[92,167+18*dance],-38-14*dance)
+   right(step(13,27),[278,113-28*dance-14*leap],[260,171-18*dance],39-14*dance)
+   if(f>20)lh=rh=grip
+   fx+=A.shower(w,step(36,48))
+  }
+  if(name==='Facepalm'){
+   const raise=step(9,26),slap=beat(24,28,35),sink=step(41,55)
+   v.shut=max(blink,raise);v.doze=f>=23;v.tilt+=11*sink-6*slap;v.y+=12*sink-6*slap
+   v.open+=14*slap+4*sink;tieAngle+=24*slap-8*sink
+   left(raise,[163+4*air,81+27*sink-7*slap],[87,168+20*sink],27+3*air)
+   right(step(20,42),[222,232],[259,210],-19)
+   if(f>15){lh=palm;ls=-1}
+   if(f>28)rh=grip
+   marks(126,47,-115,slap,.75)
+   fx+=g(274,90,5,line('M-10 1V24M0 -9V20M11 0V15',4.9),sink)
   }
   // ACTIONS
   if(name==='Reading'){
@@ -4090,6 +4672,8 @@ const skeletonRig=(()=>{
   const hands=part('leftHand',g(...l,la,lh,ls,1))+part('rightHand',g(...r,ra,rh,rs,1))
   if(name==='Writing'||name==='Typing'&&f>=26&&f<34)return under+upper+frame+skull(v)+lower+prop+
    part('rightHand',g(...r,ra,rh,rs,1))+over+part('leftHand',g(...l,la,lh,ls,1))+fx
+  if(name==='Sleeping'&&collapse>0)return pile(lower,hands)
+  if(name==='Celebrating'||name==='Panicking')return under+g(0,-jump,0,upper+frame+skull(v)+lower+prop+hands+over)+fx
   return under+upper+frame+skull(v)+lower+prop+hands+over+fx
  }
  const down=(f,t)=>act('Rejected',f,t,null,true)
@@ -4105,7 +4689,10 @@ const alienRig=(()=>{
   Idle:[0],Orders:[2,7,30,36],Waiting:[4,12,32,43],Watch:[2,10,25,38],
   Talking:[1,7,19,29],Listening:[3,8,26,40],Thinking:[3,11,25,46],
   Reading:[2,14,29,42],Writing:[3,13,30,48],Typing:[4,11,28,42],
-  Experiment:[3,18,32,48],Approved:[3,11,27,39],Rejected:[4,12,29,42],Error:[8,22,37,48]
+  Experiment:[3,18,32,48],Approved:[3,11,27,39],Rejected:[4,12,29,42],Error:[8,22,37,48],
+  Searching:[2,12,26,42],Sleeping:[2,11,25,40],Waking:[2,8,16,38],Worried:[2,7,17,34],
+  Panicking:[1,5,13,25],Relieved:[3,14,26,43],Crying:[2,9,20,35],Confused:[3,12,25,41],
+  Celebrating:[1,10,19,32],Facepalm:[2,9,24,37]
  }
  const dot=(x,y,r,c='black')=>'<circle fill="'+c+'" cx="'+round(x)+'" cy="'+round(y)+'" r="'+r+'"/>'
  const el=(x,y,w,h,b=4)=>'<ellipse cx="'+x+'" cy="'+y+'" rx="'+w+'" ry="'+h+'" stroke="black" stroke-width="'+b+'" fill="white"/>'
@@ -4155,6 +4742,170 @@ const alienRig=(()=>{
   function mindEye(scan,span,height){
     const eye=path('M-34 0 Q-5 -42 34 0 Q3 41 -34 0Z',5.1)+dot(6*scan,2,15)+dot(6*scan-4,-4,4.2,'white')+dot(6*scan+5,2,2.4,'white')
     return part('third-eye',g(174,73,0,eye,span,height))
+  }
+  const A=trioAccent
+  let front=[0,0],near='',liftOff=0,ground='',shrink=0,rollOver=0
+  function saucer(x,y,theta,k){
+   const ship=el(0,3,44,14,5.2)+path('M-23 -3C-24 -36 24 -36 23 -3Q0 6 -23 -3Z',4.8)+
+    line('M-15 -11Q-13 -17 -7 -18',3.4)+dot(-27,5,3.2)+dot(0,10,3.2)+dot(27,5,3.2)
+   return part('saucer',g(x,y,theta,ship,k))
+  }
+  if(name==='Searching'){
+   // Direct the scout with one finger. His eyes follow its sweeping beam.
+   const look=v(2,12),lift=v(12,28),sweep=v(26,45),scan=sin(3*a)
+   const probe=v(42,51)*(.56+.42*cos(a*8))
+   hx+=look*23;rot-=8*look;gaze-=look*4;pitch+=look*4
+   if(f>=10)mouth='wow'
+   hand(0,lift,142,210-11*probe,point,52-10*probe,[119,266])
+   hand(1,v(9,30),254,236,fist,44,[283,244])
+   const xx=53+8*scan,yy=115+24*wave,center=62+20*sin(4*a)
+   const floor=yy+(299-yy)*sweep,spread=23+5*probe
+   if(sweep){
+    back+=part('beam',line('M'+(xx-9)+' '+(yy+7)+'L'+(center-spread)+' '+floor+'M'+(xx+9)+' '+(yy+7)+'L'+(center+spread)+' '+floor,4)+
+     el(center,floor,spread,6,4)+g(center,floor,0,el(0,0,12,2,3),probe))
+    for(let i=0;i<3;i++){
+     const u=(s*.75+i/3)%1
+     back+=g(lerp(xx,center,u),lerp(yy+12,floor,u),0,line('M-15 0Q0 6 15 0',3.5),sweep*sin(PI*u))
+    }
+   }
+   top+=saucer(xx,yy,scan*9,.92*lift)
+   sparkle(65,52-4*wave,.74*probe)
+  }
+  if(name==='Sleeping'){
+   const drowsy=v(2,17),summon=v(11,22),lift=v(22,34),doze=v(40,52)
+   const breath=sin(3*a+.6)
+   shut=max(shut,drowsy);hy+=drowsy*(6+2*breath);rot+=10*drowsy
+   if(f>=15)mouth='wow'
+   hand(0,lift,176,235,fist,165,[64,281]);hand(1,v(29,50),181,240,fist,152,[292,278])
+   front=[lift,v(29,50)]
+   // Tuck, levitate and roll through a half turn around his center.
+   // Only the performer tumbles. The saucer, beam and snore stay upright.
+   shrink=.24*v(11,27)
+   liftOff=-lift*(12+6*breath)
+   rollOver=180*v(25,50)+8*b(45,49,56)+4*wave*doze
+   const droneX=52+(124+6*wave)*v(13,26),droneY=30+3*float
+   const x=176,y=droneY+9,h=lerp(y,322,lift)
+   if(lift){
+    back+=part('tractor',line('M'+(droneX-30)+' '+y+'L'+(x-149*lift)+' '+h+'M'+(droneX+30)+' '+y+'L'+(x+149*lift)+' '+h,4.2)+el(x,h,149*lift,10*lift,4.5))
+    for(let j=0;j<3;j++){
+     const u=(s*.375+j/3)%1,w=30+(1-u)*97
+     back+=g(176,lerp(h,52,u),0,el(0,0,w,6,3.2),sin(PI*u)*lift)
+    }
+   }
+   fx+=saucer(droneX,droneY,-4*float,.84*summon)
+   fx+=A.snooze(305,221,a,doze,.5)
+  }
+  if(name==='Waking'){
+   const stir=b(2,9,19),focus=v(8,20),stretch=v(16,38),yawn=b(12,25,44)+loop(.89,1.72,2.52)+loop(5.22,5.92,6.82)
+   shut=max(shut,stir,yawn);hy+=11*stir-8*stretch-4*yawn;rot-=6*yawn
+   if(f>=8)mouth=yawn>.24?'wow':'grin'
+   const iris=.88+.11*wave
+   forehead=mindEye(-float,focus*.74,focus*iris*.84)
+   hand(0,stretch,63,145+18*wave-33*yawn,fan,-28-11*float,[75,244])
+   hand(1,v(20,42),288,141-15*wave-31*yawn,fan,27+13*float,[283,242])
+   const shine=v(38,48)
+   psychic(173,40,shine*.85)
+   sparkle(51,54,.96*shine*iris);sparkle(296,71,.7*shine)
+  }
+  if(name==='Worried'){
+   const fret=v(34,45),nerves=sin(26*a)*fret,tense=v(17,35),dart=loop(.52,.7,1.57,1.79)+loop(4.27,4.44,5.55,5.76)
+   gaze+=v(7,16)*(-4+9*dart);hy+=5*tense;hx+=nerves*2;rot+=3*nerves
+   if(f>=5)mouth='mad'
+   forehead=g(163,88,0,line('M-55 4Q-42 4 -30 -6 M33 -8Q47 3 62 4',5.3),v(2,12))
+   hand(0,tense,140+2*nerves,212+3*nerves,fan,14+8*nerves,[69,251])
+   hand(1,v(13,29),205-3*nerves,216-4*nerves,fan,-17+6*nerves,[286,248])
+   front=[tense,v(13,29)]
+   const q=(s*.5)%1
+   fx+=g(258,89+55*q,13,A.drop,.91*sin(q*PI)*fret)
+  }
+  if(name==='Panicking'){
+   // A psychic hiccup throws the little moons out of orbit.
+   const jump=b(5,13,22),freak=v(13,25),jit=sin(17*a)*freak,shock=v(1,9)
+   hx+=6*jit;rot+=8*jit;hy-=6*jump
+   if(f>=5)mouth='wow'
+   talk=shock*(1+.24*jit)
+   forehead=mindEye(jit,shock*.72,shock*.76)
+   hand(0,v(5,19),59,176-27*jit,fan,-37-14*jit,[42,229])
+   hand(1,v(8,22),286,172+27*jit,fan,43-14*jit,[319,240])
+   const shake=v(25,37)
+   for(let i=0;i<3;i++){
+    const theta=i*2*PI/3+a*4
+    const satellite=g(176+148*cos(theta),151+115*sin(theta),theta/rad,
+      i?ring:star,shake*(i===0?.76:.83))
+    if(sin(theta)>0)fx+=satellite
+    else back+=satellite
+   }
+   fx+=g(53,54,-16+3*jit,A.alarm,.91*shock)
+   psychic(292,55,shock+.16*jit,31)
+   liftOff=7*shake*(1+float)
+  }
+  if(name==='Relieved'){
+   const brace=b(3,14,25),relax=v(14,33),sigh=b(26,39,52)+loop(.04,.77,1.56)+loop(3.63,4.48,5.45)
+   shut=max(shut,relax);hy+=8*sigh-6*brace;rot-=8*relax
+   if(f>9)mouth=sigh>.41?'wow':'calm'
+   hand(0,v(8,27),161,232+3*sigh,fan,37,[79,260])
+   hand(1,v(17,36),225,250,rest,-34,[267,219])
+   front[0]=v(12,27)
+   const heart=path('M0 14C-36 -5 -12 -26 0 -11C12 -26 36 -5 0 14Z',4.4)
+   const breath=v(26,44)
+   fx+=g(63-16*sigh,171-24*sigh,13,A.sigh,sigh)
+   fx+=g(50+9*wave,111-18*wave,-13+4*fast,heart,breath*(.8+.2*fast))
+  }
+  if(name==='Crying'){
+   // No gravity. Tears rise off his cheeks like bubbles.
+   const hurt=v(2,10),well=v(9,19),spill=v(20,32),sob=v(35,47)*sin(10*a)
+   shut=max(shut,hurt);hy+=6*hurt+3*sob;rot+=2*sob
+   if(f>5)mouth='mad'
+   talk=spill*(.92+.33*sob)
+   forehead=g(168,103,0,line('M-58 4Q-42 4 -29 -7 M34 -8Q47 2 65 4',5),hurt)
+   hand(0,v(9,27),111+5*sob,184-5*sob,fist,63+8*sob,[68,261])
+   hand(1,v(10,28),236-6*sob,182+4*sob,fist,-65+9*sob,[273,251])
+   front=[v(16,27),v(17,28)]
+   for(const d of [-1,1]){
+    const px=d<0?112:228
+    fx+=g(px,133+4*sob,0,el(0,0,11,5,3.9),well)
+    for(let i=0;i<3;i++){
+     const u=(s*.5+i/3)%1
+     const size=spill*min(1,u*5,6*(1-u))*(1.1-.35*u)
+     fx+=g(px+d*(78*sin(u*PI*.6)+6*sob),133-114*u,185+41*d*cos(u*PI),A.drop,size)
+    }
+   }
+  }
+  if(name==='Confused'){
+   const tilt=v(12,29),shrug=v(25,42),switchSide=loop(.42,.92,2.22,2.87)+loop(4.2,4.76,5.93,6.39)
+   const puzzlement=tilt*(1-2*switchSide)
+   rot+=18*puzzlement;hy+=6*shrug;gaze-=4*puzzlement;pitch-=3*shrug
+   if(f>8)mouth='wow'
+   hand(0,shrug,91,213-16*puzzlement,fan,-79+11*puzzlement,[88,252])
+   hand(1,v(22,38),263,209+16*puzzlement,fan,79+9*puzzlement,[265,244])
+   const question=v(41,49)
+   fx+=g(45,70-8*wave,-11+6*wave,A.ask+line('M-18 0 C-62 22 25 16 29 -5Q31 -11 19 -9',3.7),question*(1-.38*switchSide))
+   fx+=g(309,81+8*wave,14,A.ask,v(45,54)*(.62+.47*switchSide))
+  }
+  if(name==='Celebrating'){
+   const wind=b(1,10,20),leap=v(10,25),cheer=v(19,29),roll=sin(6*a)*cheer
+   hy+=8*wind;rot+=7*roll;liftOff=leap*(10+7*fast)
+   if(f>18){mouth='grin';mood='joy'}
+   hand(0,leap,61,123+28*roll,fan,-27+18*roll,[72,229])
+   hand(1,v(11,27),291,131-28*roll,fan,26+19*roll,[277,223])
+   // A belt planet becomes a glittering planetary crown.
+   forehead=g(175,73,-9*roll,ring,1.65*cheer)
+   fx+=A.shower(a,v(32,41))
+   ground=el(177,324,leap*(56-6*fast),4*leap,3.6*leap)
+  }
+  if(name==='Facepalm'){
+   const lift=v(9,24),thunk=b(21,24,31),slump=v(37,55)
+   shut=max(shut,lift);hy+=slump*8-7*thunk;rot+=6*slump
+   if(f>7)mouth='flat'
+   // The third eye peeks. An extra psychic hand must cover that one too.
+   const third=v(2,15),over=v(31,42)
+   forehead=mindEye(wave,third*.78,third*.71)
+   hand(0,lift,132,142+15*slump,fan,-14,[31,234])
+   hand(1,v(12,26),210,143+12*slump,fan,14,[307,253])
+   front=[v(17,24),v(19,26)]
+   top+=g(178-4*slump,78+21*slump+3*float,-11,fan,over*1.23)
+   psychic(180,34-v(26,38)*4,.73*over)
+   fx+=g(306,104,0,line('M-7 0V16M3 -10V10M14 -4V16',4.2),slump)
   }
   // ACTIONS
   if(name==='Orders'){
@@ -4507,6 +5258,10 @@ const alienRig=(()=>{
    }
    // At the outside elbow, put the lower arm on the front of the
    // jumpsuit. The front curve is the tail of the same quadratic.
+   if(front[side<0?0:1]>.001){
+    const u=1-.55*front[side<0?0:1],q=mix(Q,B,u),p=mix(mix(start,Q,u),q,u)
+    near+=tube(p,q,B)
+   }
    if(name==='Waiting'||(name==='Watch'&&side>0)||name==='Thinking'||name==='Typing'){
     const k=name==='Thinking'?v(11,27):name==='Typing'?v(17,35):name==='Waiting'?v(...(side<0?[13,23]:[18,29])):v(26,36)
     if(k>0){
@@ -4536,6 +5291,7 @@ const alienRig=(()=>{
   const left=part('leftHand',g(...L,la,l,ls)),right=part('rightHand',g(...R,ra,r,-rs,rs))
   const hands=writingPad?right+writingPad+left:left+right
   const arms=arm(-1,lc,L)+arm(1,rc,R)
+  if(liftOff||near||ground||shrink)return back+ground+at(176,176-liftOff,rollOver,176,176,part('leftFoot',leg(151,-1))+part('rightFoot',leg(211,1))+arms+g(dx,dy,0,body)+forearms+face+near+prop+hands+top,1-shrink)+fx
   return back+part('leftFoot',leg(151,-1))+part('rightFoot',leg(211,1))+
    arms+g(dx,dy,0,body)+forearms+face+prop+hands+top+fx
  }
@@ -4545,8 +5301,527 @@ const alienRig=(()=>{
  return {timings,act,down,fail}
 })()
 
-// A score only orders named events. The performers own their poses, geometry,
-// accents and clocks. The onset frames belong to the performer, not the score.
+// The Boss keeps his shoes planted through a change of expression. The far
+// arm clears the belly first. The nearer wrist travels in a wider arc so
+// the hand can arrive at the face after the elbow has turned.
+const bossSix=(()=>{
+ const timings={
+   Searching:[3,10,28,43],Sleeping:[5,15,29,43],Waking:[2,10,21,45],
+   Worried:[4,9,17,35],Panicking:[2,7,15,28],Relieved:[4,13,28,46],
+   Crying:[3,12,24,32],Confused:[4,12,24,39],Celebrating:[2,11,22,30],
+   Facepalm:[5,14,29,37]
+ }
+ const {outer,face,ear,brow,nose,eyes}=takeFaceData
+ const cel=(p,color='black')=>'<path stroke="none" fill="'+color+'" d="M'+p[0]+' '+p[1]+'C'+p.slice(2).join(' ')+'Z"/>'
+ const earInk=cel(ear[0]),noseInk=cel(nose[0],'white'),browInk=cel(brow[0])
+ const {palm,sleeve}=bossFaultCels
+ const {coat,band,fore}=impatientCels
+ const hand=cut(0).leftHand, farGrip=bossFist(0)
+ const yawnHand=path('M-20 4Q-26 1 -25 -11 L-24 -38 Q-24 -51 -13 -47 L-11 -55 Q-7 -66 3 -61 L6 -53 Q14 -62 22 -55 Q25 -51 21 -41 L17 -25 Q26 -35 33 -27 Q40 -20 30 -13 L19 1 Q8 11 -5 9Z',5.8)+line('M-13 -47L-11 -27 M6 -53L5 -29 M17 -25Q5 -19 6 -9',4)
+ const blink=t=>between(t,2.405,2.496)-between(t,2.55,2.635)
+ const dot=(x,y,r)=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="black"/>'
+ const mist=path('M-12 6 Q-21 -9 0 -29 Q0 -19 10 -8 C24 8 -1 22 -12 6Z',4.4)
+ const shout=line('M0 0L10 -15M11 10L30 3M16 23L36 26',5.6)
+ const shine=ink('M0 -19 Q2 -2 15 0 Q2 2 0 19 Q-2 2 -15 0 Q-2 -2 0 -19Z')
+ const folded=path('M-22 7 C-29 -9 -23 -25 -13 -29 L-13 -49 C-13 -62 4 -62 5 -49 L6 -33 Q18 -42 24 -32 Q33 -30 33 -21 Q40 -10 29 1 L23 8 Q5 20 -22 7Z',5.7)+line('M6 -33 L6 -24 M23 -31 L18 -20 M33 -20 L26 -14',3.8)
+ const knuckles=path('M-19 7 C-28 -3 -27 -17 -20 -24 Q-23 -37 -11 -41 Q-4 -49 5 -43 Q16 -45 20 -34 Q32 -31 30 -17 L28 -11 Q31 -2 18 7 Q1 14 -19 7Z',5.5)+line('M-11 -41L-12 -31 M5 -43 L3 -32 M20 -34L17 -26 M-19 -20 Q-5 -30 3 -22 Q8 -15 -5 -11',4.2)
+ // Spread glove seen from the back. Fingers rest along the bridge and brow.
+ const cover=path('M-20 5 Q-31 -5 -28 -22 L-32 -45 C-34 -58 -21 -62 -16 -49 L-14 -44 L-13 -61 C-12 -74 3 -75 4 -62 L5 -50 L10 -62 C15 -74 29 -68 25 -56 L18 -32 L26 -39 C39 -49 47 -34 35 -23 L25 -9 Q16 9 -2 10 Q-12 11 -20 5Z',5.8)+line('M-14 -44 L-12 -32 M5 -50 L3 -34 M18 -32 L15 -24',4)
+ const specs=(()=>{
+   const glass=path('M-26 -17L14 -22C44 -26 47 24 16 23L-25 17C-41 14 -43 -13 -26 -17Z',5.6)+
+     path('M-23 -17L-17 -19Q-5 -5 -17 18L-24 17Q-39 -2 -23 -17Z',4.6)+
+     path('M14 -22A19 23 0 1 1 14 23A19 23 0 1 1 14 -22Z',5.6)+
+     ink('M15 -15C32 -14 30 17 14 16C-1 15 1 -14 15 -15Z')+
+     drawWhite('M16 -11Q8 -10 9 -1Q15 -2 16 -11Z')
+   return g(22,-9,0,glass,.86)+path('M-21 -12L-1 -16L-3 4L-24 4Z')+g(-15,4,0,glass)
+ })()
+ const clutch=path('M-20 5 Q-27 -4 -21 -19 L-15 -32 Q-11 -42 -1 -38 Q8 -46 15 -37 Q26 -38 27 -28 L24 -20 Q28 -13 20 -4 L14 5 Q-2 13 -20 5Z',5.6)+line('M-1 -38L-5 -26 M15 -37L11 -26 M24 -20L18 -14',4)
+ const cloth=path('M-33 4Q-42 -15 -26 -30 Q-6 -27 6 -33 L33 -23 Q35 -3 27 8 L22 45Q4 31 -27 47 L-19 21Z',5.3)+line('M-24 36Q-4 25 16 35M-2 30L2 14M9 16L17 33',3.3)
+ function expression(t,o){
+   if(o.happy>0)return approvalFace(3+15*o.happy,t)
+   // Pivot the lower jaw on the ear. The two tips of the moustache ride
+   // above the open lip while eyes close independently behind the nose.
+   const shell=outer[0].slice(),skin=face[0].slice(),gap=o.mouth
+   if(gap||o.curl){
+     for(const [curve,a,b] of [[shell,266,316],[skin,98,124]])for(let i=a;i<=b;i+=2){
+       curve[i+1]=round(curve[i+1]+13*gap*clamp((curve[i]-146)/34)*between(curve[i+1],138,155))
+     }
+     for(let i=148;i<=228;i+=2)skin[i+1]=round(skin[i+1]-clamp((215-skin[i])/38)*(4*gap+9*o.curl))
+     for(let i=236;i<264;i+=2)shell[i+1]=round(shell[i+1]-clamp((shell[i]-251)/10)*(4*gap+6*o.curl))
+   }
+   const lower=o.teeth?path('M-23 24C-25 12 -8 -5 10 -1 Q23 4 20 20 Q-2 15 -23 24Z',5)+line('M-17 14L15 10M-10 5L-6 17M4 2L7 15',3.4):o.small?ink('M-10 -4 Q-3 -12 8 -7Q18 9 5 14 Q-12 15 -10 -4Z'):
+     ink('M-27 -8Q-26 13 -16 24 C-2 40 17 33 22 13 L22 -6Z')+
+     drawWhite('M-10 23 Q2 16 11 22Q5 32 -10 23Z')
+   const mouth=gap>.002?g(o.small?217:211,o.small?152:139,0,lower,.6+.4*gap,gap):''
+   const arch=at(187,71-o.raise,o.brow,187,71,browInk)+
+     (o.stress>.05?at(185,77,0,185,77,line('M175 83 Q188 83 201 71',5),o.stress):'')
+   const shut=max(o.lid,blink(t%PI)*(1-o.live),blink((t%8+8)%8)*o.live,blink(((t%8+8)%8)-3.67)*o.live)
+   const lids=eyes.map(([[a],[b]],i)=>{
+     const d=a.map((v,j)=>round(lerp(v,b[j],shut)))
+     return at(i?220+o.look*.68:201+o.look,(i?91:95)+o.gaze,0,i?220:201,i?91:95,cel(d),1+o.wide*(i?.12:.34),1+.12*o.wide)
+   }).join('')
+   return cel(shell)+cel(skin,'white')+mouth+earInk+arch+lids+noseInk
+ }
+ const angle=(a,b)=>atan2(b[1]-a[1],b[0]-a[0])/rad
+ const dist=(a,b)=>hypot(a[0]-b[0],a[1]-b[1])
+ const mix=(a,b,k)=>a.map((n,i)=>lerp(n,b[i],k))
+ function forearm(a,b,r){
+   const d=round(max(1,dist(a,b)))
+   return g(...a,angle(a,b),path('M0 -'+r+'Q'+(d*.48)+' -'+(r+3)+' '+d+' -'+(r-1)+'a'+(r-1)+' '+(r-1)+' 0 0 1 0 '+(2*r-2)+'Q'+(d*.48)+' '+(r+2)+' 0 '+r+'C-18 '+(r-2)+' -18 -'+(r-2)+' 0 -'+r+'Z',5.5))
+ }
+ function glove(which,pose){
+   const [e,w,roll,art,scale]=pose
+   const left=which==='left'
+   const P=body=>part(which+'Hand',body)
+   if(!art)return P(left?at(...w,roll,111,220,hand):g(...w,roll,farGrip))
+   return P(g(...w,roll,art,left?scale:-scale,scale))
+ }
+ function act(name,f,t,cue){
+   if(f<=0)return bossTake(0,t)
+   const [a,b,c,d]=Object.values(cue)
+   const v=(x,y)=>between(f,x,y),hit=(x,y,z)=>v(x,y)-v(y,z)
+   const live=v(47,60),clock=(t%8+8)%8,phase=PI*clock/4
+   const wave=(n=1,o=0)=>live*sin(phase*n+o)
+   const beat=(x,y,z,w=z)=>live*(between(clock,x,y)-between(clock,w===z?y:z,w))
+   const cycle=(offset,period)=>((clock/period+offset)%1)
+   const grab=(u,lo,peak,hold,end)=>between(u,lo,peak)-between(u,hold,end)
+   const o={mouth:0,small:false,teeth:false,lid:0,look:0,gaze:0,brow:0,raise:0,curl:0,wide:0,happy:0,stress:0,live}
+   let dx=0,dy=0,hx=0,hy=0,rot=0,air=0,tip=0,stamp=0,tool='',over='',fx='',behind=''
+   const L0=[103,193],W0=[111,220],S=[218,171],R0=proj(S,22,40),V0=proj(R0,96,17)
+   let L=[L0,W0,0],R=[R0,V0,105]
+   // Free the elbow before unrolling the wrist. The near and far arm
+   // travel in opposite arcs, with tighter arcs for gestures in the chest.
+   const limb=(left,u,e,w,roll,art,arc,size=1)=>{
+     const home=left?L0:R0,wrist=left?W0:V0,delay=u*.73+.27*u*u
+     const elbow=mix(home,e,1-(1-u)**1.25),pt=mix(wrist,w,delay)
+     pt[0]+=sin(PI*u)*arc
+     pt[1]-=sin(PI*u)*9
+     // Keep the hand centre on the same arc when replacing the resting
+     // fist with an open glove. Each drawing has its own wrist axis.
+     const swap=u>.36&&art
+     const start=left?54:92
+     const end=roll+(left&&arc<0?270:-90)
+     const direction=lerp(start,end,u)
+     const degrees=direction+(swap?90:left?-54:13)
+     return [elbow,pt,degrees,swap,size]
+   }
+   const near=(u,e,w,roll,art,arc=24,size=.94)=>L=limb(true,u,e,w,roll,art,arc,size)
+   const far=(u,e,w,roll,art,arc=31,size=.9)=>R=limb(false,u,e,w,roll,art,arc,size)
+   const drop=(x,y,angle,r)=>r>.01?g(x,y,angle,mist,r):''
+   const steam=(x,y,level)=>{
+     if(level<=0||level>=1)return ''
+     const size=.88*sin(PI*level)**.67
+     return g(x+34*level,y-19*level,0,path('M-22 5Q-12 -8 -10 -14 C-3 -31 24 -20 14 -4C33 2 20 24 6 17Q-4 26 -9 14 Z',4.9)+line('M-32 7L-43 11M-31 -1L-38 -2',4.2),size)
+   }
+   if(name==='Searching'){
+     const look=v(a,b+4),equip=v(b,c+2),scan=hit(c,c+7,d+1)+.9*wave(2)+.16*wave(5)
+     const peer=hit(d,d+3,d+9)+beat(1.5,1.7,2.1)+beat(3.34,3.63,4.16)+beat(6.32,6.46,6.78)
+     const tweak=hit(d+4,d+7,d+12)+beat(1.98,2.13,2.37)+beat(2.34,2.44,2.59)+beat(6.66,6.86,7.09)
+     dx=-17*equip+2*hit(3,9,16);dy=5*equip+4*hit(7,13,20)
+     hx=5*look+5*peer;hy=-4*look+6*scan-3*tweak
+     rot=-7*look+11*scan+5*peer
+     o.brow=17*look+5*peer;o.raise=6*look-4*peer;o.look=3*look
+     o.mouth=.58*peer;o.teeth=true
+     // The instrument starts tucked behind his hip. Both wrists converge
+     // on the barrels before the whole assembly follows his eyeline.
+     const lift=v(b+2,c+3),reach=v(b-3,c+1),az=rot-4*peer+4*tweak
+     const target=proj(proj([189+hx,109+hy],rot,64+4*tweak),rot+90,-16+2*peer)
+     const holdX=lerp(269,target[0],lift)+22*sin(PI*lift)
+     const holdY=lerp(209,target[1],lift)-5*hit(c-2,c+1,c+5)
+     const spin=lerp(74,az,lift)
+     const grip=(x,y)=>proj(proj([holdX,holdY],spin,x),spin+90,y)
+     near(reach,[159+hx,174+hy],grip(-49-5*tweak,33),43+spin*.6-15*tweak,clutch,25,1)
+     far(v(b-6,b+7),[262,164+hy],grip(11,26),-8+spin,clutch,7,.89)
+     const scale=v(b-3,b+6)
+     if(scale>.001)tool=part('binoculars',g(holdX,holdY,spin,specs,scale))
+     if(peer>.02)fx=g(302,65+hy,7,shine,.9*peer)+g(317,79+hy,13,shine,.46*peer)
+     if(tweak>.01)fx+=g(81,65,13,line('M-15 -6 Q-3 -6 -3 -19 M3 -19 Q3 -6 15 -6 M15 1 Q3 1 3 14 M-3 14 Q-3 1 -15 1',5.5),tweak)
+   }
+   if(name==='Sleeping'){
+     const sink=v(a,c),snore=v(d,d+8),snooze=(1+.9*wave(3))*.5*snore
+     const nod=hit(b,b+8,c+6)+beat(.7,1.48,2.11)+beat(5.78,6.56,6.94)
+     const startle=beat(3.12,3.23,3.55,4.04)
+     const sag=sink-startle
+     dy=6*sag+4*nod+2*snooze-4*startle
+     dx=-6*sag
+     hx=11*sag+5*nod;hy=4*sag+6*nod-7*startle;rot=12*sag+9*nod+3*snooze-11*startle
+     o.lid=clamp(v(a,c)+.26*hit(a,a+5,b+4)-startle)
+     o.mouth=.28*sag+.58*snooze*(1-startle)+.38*startle;o.small=true
+     o.raise=-2*sag+7*startle;o.wide=startle;o.curl=.42*snooze
+     for(let i=0;i<3;i++){
+       const p=cycle(.19+i/3,4),z=grab(p,0,.14,.74,1)*v(d+i*3,d+i*3+5)*(1-startle)
+       if(z>.01)fx+=part('snore'+i,g(284+22*p+7*sin(9*p),108-78*p,11*sin(9*p),line('M-9 -10H8L-8 10H10',5.8),(.58+.62*p)*z))
+     }
+     if(startle>.03)fx+=g(235,45,-25,shout,.9*startle)
+   }
+   if(name==='Waking'){
+     const slump=hit(a,b,b+11),stretch=v(c,d),release=v(d,d+9)
+     const yawn=hit(c-4,c+12,d+4)+beat(.58,1.42,2.43,3.27)+beat(5.56,6.22,6.49,7.25)
+     const flex=hit(c+11,c+17,d+5)+.5*wave(3)+.5*wave(4)
+     const pull=stretch-.28*release+.25*yawn
+     dx=-9*stretch;dy=8*slump-5*pull;hx=-3*pull;hy=7*slump-3*yawn
+     rot=9*slump-7*pull-8*yawn+2*flex
+     o.lid=clamp(slump+yawn+.18*release);o.mouth=clamp(.95*yawn);o.curl=.32*yawn
+     o.raise=3*pull+3*yawn;o.brow=-9*pull
+     near(v(b+3,c+12),[137,208-5*pull],[180+7*yawn,201-11*yawn+4*flex],42-12*yawn,yawnHand,29)
+     far(v(c,d+2),[260,180-27*pull],[295,161-67*pull-9*flex],24+9*flex,knuckles,12,.91)
+     if(yawn>.02)fx=g(100,116,-171,line('M0 8Q14 11 16 23 M4 -5Q26 -2 30 17',4.4),yawn)
+   }
+   if(name==='Worried'){
+     const tension=v(c,d),glance=hit(b,b+5,c+7)+beat(.3,.49,1.3,1.56)+beat(3.36,3.57,4.51,4.78)+beat(6.37,6.56,6.91,7.05)
+     const nibble=hit(d,d+4,d+8)+hit(d+8,d+11,d+15)+(.5+.5*sin(phase*20))*live*(.72+.28*sin(phase*3))
+     dx=-14*tension+1.6*wave(6);dy=6*tension+1.2*wave(11)
+     hx=-6*glance;rot=5*tension-11*glance-1.9*nibble;hy=2*nibble
+     o.brow=-32*v(a,13);o.raise=4*v(a,11);o.wide=.75*v(a,b+4);o.stress=v(a,b+4)
+     o.look=-9*glance;o.mouth=.68*tension+.16*nibble;o.teeth=true
+     near(v(c-4,d),[145,205],[179-4*glance,183-4*nibble],37-6*nibble,knuckles)
+     const p=cycle(.4,2)
+     fx=part('cold-sweat',drop(155+dx-13*sin(PI*p),84+dy+42*p*p,-10,v(d,d+7)*grab(p,0,.28,.85,1)*.66))
+     if(tension>.02)fx+=g(64,180,0,line('M0 0L-6 9L1 12L-3 22M-15 3L-21 10L-16 15',4.4),tension*(.87+.09*wave(10)))
+   }
+   if(name==='Panicking'){
+     const jump=hit(b,b+6,c+8),fear=v(a,b+3),arms=v(c,d+1),jitter=wave(12)
+     const flail=hit(c,c+7,d+6)+wave(8),rush=wave(4)
+     dx=-9*fear+5*flail;dy=5*fear-10*jump+4*jitter
+     hx=-9*fear+3*rush;hy=-2*jitter;rot=-7*fear+7*flail-4*jump
+     o.raise=8*fear;o.brow=-8*fear;o.wide=fear;o.curl=.44*fear
+     o.mouth=clamp(v(b,b+5)*(.83+.15*jitter));o.look=3*rush
+     near(arms,[93,164+12*flail],[75,128+31*flail],-9+22*flail,palm,-14,.92)
+     far(v(c-4,d-3),[265,174-9*flail],[296,148-38*flail],10-27*flail,palm,8,.92)
+     for(let i=0;i<4;i++){
+       const p=cycle(i%2*.5+(i<2?0:.26),1),sgn=i<2?-1:1
+       fx+=drop(167+sgn*(68+32*p),75-37*sin(PI*p*.84)+13*(i%2),-sgn*(47-11*p),v(b+i*3,c+7+i*3)*grab(p,0,.17,.64,1)*.58)
+     }
+     tip=10*fear+8*flail
+     stamp=hit(d,d+4,d+8)-hit(d+8,d+12,d+16)+wave(12)
+   }
+   if(name==='Relieved'){
+     const brace=hit(a,b,c),release=v(b,c+2),breath=hit(c,c+6,d+2)+beat(.33,1,1.88)+beat(4.68,5.23,6.36)
+     const mop=hit(c-4,c+6,d+1)+beat(1.96,2.66,3.53,3.91)+beat(6.09,6.67,7.29,7.81)
+     const brush=hit(c+5,c+8,d-4)+beat(2.57,2.97,3.43)+beat(6.67,7.07,7.35)
+     dy=7*brace+5*breath;dx=-13*release
+     hx=-5*mop;hy=3*brace-3*release;rot=5*brace-7*release-6*breath+6*brush
+     o.lid=clamp(brace+breath+release*.34+mop);o.small=true;o.mouth=.8*breath
+     o.raise=3*release;o.brow=-8*brace;o.curl=.75*release
+     const wipe=v(b,c+3)
+     near(wipe,[125-4*brush,190-40*mop],[151+34*mop-25*brush,180-82*mop],25-11*brush,cloth+g(-3,5,0,knuckles,.79),23)
+     const p=live*grab(clock,.57,1.5,1.6,1.61)+live*grab(clock,5.04,5.83,5.88,5.89)
+     fx=part('sigh',steam(266+dx,142+dy,v(c,d+3)*(1-v(d+5,d+6))+p))
+   }
+   if(name==='Crying'){
+     const wind=hit(a,b,b+8),ache=v(a,b+2),wail=v(c,d+3)
+     const sob=hit(d,d+5,d+9)+hit(d+10,d+15,d+20)+live*(.5-.5*cos(phase*13))*(.74+.26*cos(phase*3))
+     const dab=beat(1.65,1.92,2.21,2.54)+beat(4.6,5.04,5.42,5.77)+beat(6.27,6.48,6.79,7.06)
+     dy=4*wind+4*sob;dx=-9*wail;rot=6*wind-10*wail-4*sob+12*dab
+     hy=-4*wail-2*sob;hx=-5*dab
+     o.lid=ache;o.brow=-23*ache;o.raise=4*ache;o.curl=-.72*ache
+     o.mouth=clamp(wail*(.65+.33*sob)-.48*dab)
+     near(v(b,d+3),[113+7*dab,202-45*dab],[140+23*dab,199-62*dab],19+15*dab,cloth+g(-1,8,0,knuckles,.84),18)
+     far(v(c,d+8),[258,194+3*sob],[276,217+5*sob],144,knuckles,12,.91)
+     // Two little wells become arcing streams, broken into droplets before
+     // they reach his shoes. Both start exactly on the closed eyelids.
+     for(const j of [0,1]){
+       const side=j?1:-1
+       const start=proj(proj([189+dx+hx,109+dy+hy],rot,j?31:12),rot+90,j?-16:-10)
+       const well=v(b,c-3),burst=v(c+j*3,d+6)
+       const r=well*(1-.24*burst)
+       if(r>.01)over+=g(...start,0,path('M-8 1Q0 -4 8 0Q8 11 1 11Q-7 11 -8 1Z',3.5),r)
+       if(burst<.01)continue
+       const w=(j?64:116)+sob*11,arc=52+sob*22
+       const stream=p=>[round(w*p),round(125*p*p-arc*p)]
+       // Trace the same parabolic arc on both banks of the stream.
+       const p=burst*.83,[endX,endY]=stream(p),ctrlX=round(w*p/2),ctrlY=round(-arc*p/2)
+       const jet=path('M0 -3 Q'+ctrlX+' '+(ctrlY-11)+' '+endX+' '+(endY-5)+' Q'+(endX+7)+' '+endY+' '+endX+' '+(endY+5)+' Q'+ctrlX+' '+(ctrlY+11)+' 0 4Z',3.8)
+       let spray=''
+       for(let k=0;k<2;k++){
+         const u=cycle(.47*k+.16*j,1)
+         const [x,y]=stream(.91+.37*u)
+         const amount=grab(u,.01,.15,.68,.99)*v(d+2,d+9)
+         spray+=drop(x,y,-30,.4*amount)
+       }
+       over+=part('tears'+j,g(...start,0,jet+spray,side,1))
+     }
+   }
+   if(name==='Confused'){
+     const tilt=v(b,c+4),puzzle=v(c,d-1),head=hit(c,d,d+10)+beat(1.35,1.88,2.23,2.92)+beat(4.52,5.41,5.92,6.21)
+     const scratch=hit(d-6,d,d+5)+hit(d+6,d+10,d+15)+wave(10)*(.6+.4*cos(phase*3))
+     dx=-12*tilt;dy=2*tilt;hx=-4*tilt;hy=-3*tilt
+     rot=-13*tilt+18*head+1.6*scratch
+     o.brow=-18*v(a,b);o.raise=5*tilt;o.small=true;o.mouth=.53*puzzle+.24*head
+     o.look=2*tilt-7*head;o.gaze=-5*tilt+3*head
+     near(v(b,d-3),[91,156+6*scratch],[100+5*head,120+8*scratch],20+8*scratch,folded,-23,.95)
+     const ask=v(d,d+4)+.13*hit(d+2,d+5,d+10)
+     if(ask>.01)fx=part('question',g(278,65+6*head+4*wave(3),9+6*head,line('M-16 -9C-16 -31 16 -31 16 -11Q16 -1 5 4Q0 6 0 12',8.6)+dot(0,26,5.4),ask))
+   }
+   if(name==='Celebrating'){
+     const bend=hit(a,b,c),land=hit(c+2,d+3,d+9)
+     const hop=hit(b,c,c+10)+beat(.54,.77,1.02)+beat(2.41,2.62,2.84)+beat(2.91,3.08,3.32)+beat(5.72,5.91,6.12)
+     const crouch=beat(.27,.52,.72)+beat(1.01,1.11,1.28)+beat(2.20,2.39,2.6)+beat(2.81,2.88,3.01)+beat(5.48,5.66,5.91)
+     const spring=v(b,c+3),pump=hit(c+7,d+6,d+12)+wave(6)
+     air=21*hop
+     dx=-12*spring+2*pump;dy=11*bend+7*land+7*crouch
+     rot=6*bend-6*spring+4*pump;hy=4*bend-3*hop
+     o.happy=v(b-3,c+3)
+     near(v(b-3,c+4),[92,159+15*pump],[69,118+21*pump-16*hop],-15-15*pump,knuckles,-24,1.02)
+     far(v(b+1,c+8),[265,159-16*pump],[301,120-25*pump-16*hop],13+20*pump,knuckles,13,1)
+     // Two party cannons fire from opposite edges, on staggered clocks.
+     for(let i=0;i<18;i++){
+       const side=i%2?1:-1
+       const u=cycle(i*.213,4)
+       const size=v(d+i%8,d+i%8+5)*grab(u,0,.13,.77,1)
+       const x=176+side*(148-102*u+8*sin(12*u+i))
+       const y=230+83*u-(197+i%5*9)*4*u*(1-u)
+       const bit=i%4===0?shine:i%3===0?path('M-8 -10L6 -7L9 9L-5 6Z',4.8):ink('M-4 -11L5 -8L5 11L-4 8Z')
+       if(size>.01)behind+=g(x,y,55*i+720*u,bit,size*.7)
+     }
+     tip=6*hop
+     stamp=hop*.72
+   }
+   if(name==='Facepalm'){
+     const wince=v(a,b),slap=v(b,c),sink=v(d,d+11),press=hit(c-3,c+1,c+8)
+     const sigh=beat(1,1.68,2.48)+beat(4.51,5.31,6.39)
+     const shake=sin(phase*12)*(beat(.25,.55,.81,1.13)+beat(3.03,3.26,3.96,4.35)+beat(6.44,6.7,7.25,7.72))
+     dx=-9*slap;dy=5*sink+4*sigh
+     hx=8*sink+4*shake-5*press;hy=8*sink+3*sigh
+     rot=-5*wince+21*sink-6*press+2*shake
+     o.lid=wince;o.raise=-2*wince;o.brow=-6*wince
+     o.small=true;o.mouth=.38*sigh;o.curl=-.3*wince
+     near(slap,[132+8*sink,180+17*sink],[166+hx+4*press,121+hy+8*sink],36+14*sink-5*press,cover,34,1.07)
+     if(press>.01)fx=g(153,60,-91,shout,.87*press)
+     if(sink>.02)fx+=g(98+dx,69+dy+5*sigh,5,line('M-17 -10V9 M-6 -18V15 M5 -15V0',4.9),sink)
+   }
+   const base=faultShirt(0,181,192,v(a,b+10)*(name==='Sleeping'?0:1))
+   const shirt=tip?base.replace('translate(205 167) rotate(0) scale(1 1)"><path fill="black"','translate(205 167) rotate('+round(tip)+') scale(1 1)"><path fill="black"'):base
+   // Alternate toe taps as he scrambles. Rotate each shoe about the
+   // ankle only, so the trouser cuff stays seated even in the air.
+   let feet=stance(cut(0),0,dx,dy,0)
+   if(stamp){
+     const toe=stamp>0?137:233,height=stamp>0?306:302
+     const pivot=stamp>0?162:207
+     const turn=14*stamp
+     const loc='translate('+toe+' '+height+') rotate(0)'
+     const step=proj(proj([pivot,293],turn,toe-pivot),90+turn,height-293)
+     feet=feet.replace(loc,'translate('+round(step[0])+' '+round(step[1])+') rotate('+round(turn)+')')
+   }
+   const head=part('head',at(189+hx,109+hy,rot,189,109,expression(t,o)))
+   const [e,w]=L,[h,q]=R
+   const armTurn=angle([131,164],e)-angle([131,164],L0)
+   const sleeveL=part('leftUpper',at(...e,armTurn,103,193,dist(e,L0)<2?cut(0).leftUpper:sleeve))
+   const foreL=part('leftFore',dist(w,W0)<3?at(...e,angle(e,w)-angle(L0,W0),103,193,cut(0).leftFore):forearm(e,w,17))
+   const sleeveR=part('rightUpper',g(...S,angle(S,h),coat+band,dist(S,h)/46,1))
+   const foreR=part('rightFore',dist(q,V0)<3?g(...h,angle(h,q),fore,dist(h,q)/29,1):forearm(h,q,16))
+   const left=glove('left',L),right=glove('right',R)
+   const lower=g(dx,dy,0,sleeveR+foreR+right)+feet
+   const upper=g(dx,dy,0,shirt+head+sleeveL+foreL+tool+left)
+   return behind+g(0,-air,0,lower+upper+over)+fx
+ }
+ return {timings,act}
+})()
+
+// Six-axis service unit. The visor and antenna are separate from the helmet.
+// Angle the scan optics in helmet coordinates and land the rays in world space.
+const robotSix=(()=>{
+ const timings={
+  Searching:[3,12,23,43],Sleeping:[3,13,26,40],Waking:[2,14,24,45],
+  Worried:[3,11,19,38],Panicking:[2,7,16,29],Relieved:[2,13,24,42],
+  Crying:[4,11,24,36],Confused:[2,10,24,38],Celebrating:[2,9,19,29],Facepalm:[3,11,26,38]
+ }
+ const c=typingCels
+ const contour=contours[6][0].match(/[MLC][^MLCZ]*/g)
+ const post=ink('M180 78'+contour.slice(31,37).join('')+'L209 85 L184 83Z')+drawWhite(D(6,17,18))
+ const shell=ink('M126.8 187.9'+contour.slice(27,31).join('')+'Q202 78 216.5 83.9'+contour.slice(38,44).join('')+'Q192 200 135.5 190.6Z')+drawWhite(D(6,14,15,16))+ink(D(6,21,24))+drawWhite(D(6,25))
+ const white=(d,w=5)=>line(d,w).replace('black','white')
+ const hand=path('M-13 9 Q-19 4 -21 -7 Q-24 -17 -17 -17 Q-13 -17 -9 -9 L-10 -26 C-11 -39 2 -39 2 -28 L3 -17 L6 -31 C8 -41 20 -38 18 -27 L15 -14 C20 -25 31 -21 26 -8 L20 7 Q17 14 7 16 Q-6 19 -13 9Z',5.2)+line('M-9 -9 Q-2 -4 -3 3',3.6)
+ const fist=path('M-16 8 Q-20 2 -19 -10 Q-18 -17 -12 -17 Q-6 -24 2 -19 Q11 -22 15 -14 Q22 -11 19 1 Q18 14 6 16 Q-11 20 -16 8Z',5.3)+line('M-12 -17L-11 -10 M2 -19V-13 M15 -14L14 -8 M-18 0Q2 -11 2 2L-3 5',3.8)
+ const spark=ink('M0 -16 Q3 -3 14 0 Q3 2 0 16 Q-3 2 -14 0 Q-3 -3 0 -16Z')
+ const question=line('M-14 -13C-12 -34 23 -31 16 -11 Q15 -5 5 -1Q-1 1 -1 9',8)+ink('M-6 21a5.4 5.4 0 1 0 10.8 0a5.4 5.4 0 1 0 -10.8 0')
+ const oil=ink('M0 -19C-3 -7 -13 1 -12 8 C-10 24 12 23 12 8 C12 -1 4 -8 0 -19Z')+white('M-6 6q-1 5 3 7',3)
+ const v=(a,b,k)=>[lerp(a[0],b[0],k),lerp(a[1],b[1],k)]
+ function link(key,a,b,r){
+  const len=hypot(b[0]-a[0],b[1]-a[1]),ang=atan2(b[1]-a[1],b[0]-a[0])/rad
+  const joint=path('M0 -'+r+' H'+len+' a'+r+' '+r+' 0 0 1 0 '+(r*2)+' H0 a'+r+' '+r+' 0 0 1 0 -'+(r*2)+'Z',5.5)
+  const cuff=len<=35?'':g(len*.54,0,0,line('M0 -'+r+' Q-5 0 0 '+r,4*between(len,35,43)))
+  return part(key,g(...a,ang,joint+cuff))
+ }
+ function act(name,f,t,cue){
+  if(f<=0)return robotIdle(t)
+  const [a,b,d,e]=Object.values(cue),s=(x,y)=>between(f,x,y),pop=(x,y,z)=>s(x,y)-s(y,z)
+  const T=((t%8)+8)%8,U=T*PI/4,run=s(41,60),cycle=(n,lag=0)=>((T+lag)%n)/n
+  const wave=(n,o=0)=>run*sin(U*n+o),pulse=(x,y,z)=>run*(between(T,x,y)-between(T,y,z))
+  const beat=s(a,b),settle=s(b,d),live=s(d,e)
+  const old=(t%6+6)%6,blink=z=>max(between(z,1.14,1.21)-between(z,1.24,1.32),between(z,4.62,4.7)-between(z,4.73,4.82))
+  const shut=lerp(blink(old),blink(T),beat)
+  let x=0,y=0,hx=0,hy=0,tilt=0,antenna=0,dx=0,dy=0,lid=shut,visor='',fx='',behind='',headFX='',inFront=false
+  let L,R,leftLift=0,rightLift=0
+  // Arm targets are elbow, wrist, wrist rotation, reach and glove.
+  if(name==='Searching'){
+   const scan=wave(2)+.14*wave(6),focus=pop(d,e,52)+pulse(.8,1.04,1.5)+pulse(4.8,5.06,5.64)
+   x=-6*settle;y=3*settle
+   hx=-11*settle+4*scan;hy=7*settle+3*focus
+   tilt=-18*settle+3.5*scan-3*focus;antenna=-19*settle+15*scan
+   dx=-4*beat+2*scan;dy=5*settle
+   // Instrument rings in place of normal pupils.
+   if(f>=b)for(const [u,w] of [[135,144],[176,147]]){
+    visor+=g(u,w,0,white('M-13 0a13 13 0 1 0 26 0a13 13 0 1 0 -26 0',4)+drawWhite('M-5 0a5 5 0 1 0 10 0a5 5 0 1 0 -10 0'),1-.18*focus)
+   }
+   L=[123,214,140,233,2,settle]
+   R=[243,218,210,232,94,settle]
+   if(f>d){
+    const target=[58+20*scan,300-14*scan]
+    const w=s(d,e)+.1*pop(e,47,53),width=(25-6*focus)*w
+    const anchors=[[-47,7],[-6,10]].map(([u,z])=>[182+x+hx+u*cos(tilt*rad)-z*sin(tilt*rad),137+y+hy+u*sin(tilt*rad)+z*cos(tilt*rad)])
+    const [cx,cy]=v(anchors[0],target,w)
+    const rays=anchors.map((p,j)=>'M'+p.map(round).join(' ')+'L'+v(p,[target[0]+(j?width:-width),target[1]],w).map(round).join(' ')).join('')
+    fx=part('scan-beams',white(rays,6)+line(rays,3)+g(cx,cy,0,'<ellipse rx="'+width+'" ry="'+8*w+'" fill="white" stroke="black" stroke-width="4"/>'+line('M-10 0H10M0 -4V4',2.8),w))
+   }
+  }
+  if(name==='Sleeping'){
+   const breath=wave(2),rest=settle
+   y=8*rest;hx=-7*rest;hy=14*rest+2.6*breath
+   tilt=-16*rest-3*breath;antenna=-78*rest-5*breath
+   lid=max(shut,beat-.48*pop(b,18,24))
+   L=[124,224,121,250,0,rest];R=[227,230,227,255,11,rest]
+   if(f>=d){
+    const charge=1+.18*wave(2)
+    visor=part('battery',g(156,145,4,white('M-22 -11H20V11H-22Z M25 -4V4',4)+g(-14,0,0,drawWhite('M-3 -6H4V6H-3Z'),charge),s(d,d+5)))
+   }
+   for(let i=0;i<3;i++){
+    const z=cycle(4,4*i/3+.32),scale=s(e+i*4,e+6+i*4)*(1-run+run*min(1,sin(PI*z)*2.9))
+    if(scale>0)fx+=part('sleep-z',g(274+34*z,114-84*z,-9+9*sin(z*PI*2),line('M-10 -11H10L-10 11H10',5.5),scale*(.65+.5*z)))
+   }
+  }
+  if(name==='Waking'){
+   const stretch=pop(b,d+7,53)+.6*pulse(.34,1.1,2.2)+.48*pulse(4.36,4.92,6.2)
+   const spring=pop(12,20,29),droop=pop(a,b,22)
+   y=6*droop;hy=10*droop-5*spring-6*stretch
+   tilt=-12*droop+6*spring+6*stretch+wave(2,1)
+   antenna=-69*droop+17*spring+6*wave(3)
+   lid=max(lid,droop,stretch*.78,pop(33,39,46))
+   if(f>=b&&f<d)visor=g(155,145,5,white('M-27 0 H27',4)+g(-26+51*s(b,d),0,0,white('M0 -8V8',7)))
+   L=[101-7*stretch,191-22*stretch,75-7*stretch,168-26*stretch,-18,settle,'fist']
+   R=[250+5*stretch,198-19*stretch,280+5*stretch,173-24*stretch,20,settle,'fist']
+   const rise=pop(14,21,31)+pulse(.27,.81,1.8)+pulse(4.35,4.82,5.94)
+   if(rise>0)fx=part('power-up',g(199,51,6,line('M-43 -5L-60 -13 M-37 -19L-45 -31 M36 -12L51 -26 M43 1L65 -6',5.5),rise))
+  }
+  if(name==='Worried'){
+   const fret=wave(11),check=pulse(.67,.9,1.7)+pulse(3.4,3.65,4.3)+pulse(6.7,7.05,7.6)
+   hy=8*settle+1.6*fret;tilt=-5*beat+7*check;antenna=-18*beat+5*wave(13)
+   dx=10*pop(b,d,31)+9*check
+   L=[109,221,141+3*fret,213+3*fret,-24,settle,'fist']
+   R=[214,231,174-3*fret,215-2*fret,18,s(b+3,d+5),'fist']
+   inFront=f>=16
+   if(f>=b)for(const [u,z,sign]of [[135,144,-1],[176,147,1]]){
+    visor+=g(u,z+1,sign*13,drawWhite('M-12 -12Q0 -17 12 -12 C17 9 8 16 0 16Q-13 16 -12 -12Z')+g(-4+dx,0,0,ink('M-4 0a4 7 0 1 0 8 0a4 7 0 1 0 -8 0')),1,1-.84*lid)
+   }
+   const drop=cycle(4,1),size=min(1,4*sin(PI*drop))*live
+   if(size>0)fx=part('stress',g(263+13*drop,107+104*drop**3,-12,path('M0 -14C-3 -4 -12 4 -7 11Q0 18 8 9Q11 2 0 -14Z',4.5)+line('M-3 6L-2 8',2.4),size))
+  }
+  if(name==='Panicking'||name==='Celebrating'){
+   const joy=name==='Celebrating',up=pop(b,d,d+12),w=joy?wave(4):wave(13),bounce=wave(6,1)
+   const launch=pop(a,b,d)-1.7*up
+   y=6*launch;x=joy?0:4*pop(a,6,15)
+   leftLift=(joy?11:7)*up;rightLift=(joy?11:7)*up
+   tilt=joy?6*w-6*up:5*w+7*pop(b,d,24)
+   hy=-4*up+(joy?2:3)*bounce
+   antenna=(joy?15:26)*w;hx=joy?0:2*wave(17)
+   const sweep=pop(b,d-2,d+5)
+   L=[99,193-(joy?13:4)+6*w,71-8*sweep,144+(joy?9:35)*w,-17+10*w,settle,joy?'fist':'open']
+   R=[249,196-(joy?8:5)-6*w,280+8*sweep,149-(joy?10:34)*w,14-12*w,s(b+2,d+2),joy?'fist':'open']
+   if(f>=b){
+    for(const [u,z] of [[135,144],[176,147]]){
+     if(joy)visor+=g(u,z,4,white('M-11 5Q0 -16 11 5',6))
+     else visor+=g(u,z,0,drawWhite('M-13 0a13 16 0 1 0 26 0a13 16 0 1 0 -26 0')+g(-1+4*w,4*bounce,0,ink('M-5 0a5 6 0 1 0 10 0a5 6 0 1 0 -10 0')))
+    }
+   }
+   if(!joy){
+    const popper=settle*(1+.14*wave(10))
+    if(popper>0)fx=part('alarm',g(72,61,-17,ink('M-6 -18Q-6 -25 0 -25Q7 -25 6 -18L4 7Q-1 12 -4 7Z M-5 20a5 5 0 1 0 10 0a5 5 0 1 0 -10 0'),popper)+g(291,73,13,line('M-13 0L-17 -13M-2 -4L4 -23M9 2L24 -8',5),popper))
+   }else if(f>=e){
+    for(let i=0;i<16;i++){
+     const side=i%2?1:-1,u=cycle(2,.911*i+.5),k=s(e+i*.97,e+i*.97+7)*min(1,5*sin(PI*u))
+     const x0=175+side*(65+61*sin(i*2.12)*.45+49*u)
+     const piece=i%4===0?spark:i%3===0?path('M-6 -7H6V7H-6Z',3.6):ink('M-3 -9H3V9H-3Z')
+     behind+=g(x0,25+u*235,(i*53+300*u)*side,piece,k)
+    }
+    behind=part('confetti',behind)
+   }
+  }
+  if(name==='Relieved'){
+   const ease=pop(2,13,30),sigh=pop(b,d,e)+pulse(.16,.66,1.67)+pulse(4.23,4.8,5.8)
+   hy=-5*ease+6*sigh;tilt=8*ease-6*sigh;antenna=-12*sigh+4*wave(2)
+   lid=max(lid,s(a,13))
+   L=[121,217,119,243,-12,settle];R=[226,231,180,223,100,settle]
+   if(f>=b)visor=g(155,145,4,white('M-31 -3 Q-21 11 -10 -3 M10 -3Q21 11 31 -3',5.2))
+   if(f>=d){
+    const u=cycle(4,.81),v=live*min(1,3*sin(PI*u))
+    fx=part('vent',g(64-22*u,181-42*u,3,line('M38 5Q26 6 15 0M34 13L19 13',4.5)+path('M10 16Q-2 26 -10 18C-32 21 -34 -7 -17 -10Q-15 -29 5 -19Q22 -21 21 -3L32 7L17 6Q17 12 10 16Z',4.4),v*(.6+.5*u)))
+   }
+  }
+  if(name==='Crying'){
+   const sob=wave(9),sniff=wave(4)
+   hy=9*settle+2.5*sob;tilt=-6*beat+2*sniff;antenna=-33*live+6*sob
+   L=[92,217,99,190+5*sniff,-51,settle,'fist']
+   R=[236,222,207,191+5*sniff,27,settle,'fist']
+   inFront=f>=18;lid=max(shut,beat)
+   if(f>=b)visor=g(155,145,4,white('M-31 5 L-11 -6 M10 -6 L30 5',6))
+   if(f>=b)for(const [j,[u,z]]of [[128,150],[186,154]].entries()){
+    const amount=s(b+3*j,d+3*j),grow=amount*(1+.1*sniff)
+    headFX+=g(u,z,0,ink('M-6 -2H6V16Q0 28 -6 16Z')+white('M-2 3L-2 11',2.7),grow)
+    const phase=cycle(1,.27+j*.53)
+    const drop=s(d+4*j,e+4*j)*min(1,6*sin(PI*phase))
+    if(drop>0)headFX+=g(u+phase*(j?19:-12),z+17+phase*phase*131,7,oil,drop*.87)
+   }
+  }
+  if(name==='Confused'){
+   const tap=pop(24,31,37)+pulse(.52,.67,.86)+pulse(.9,1.08,1.32)+pulse(4.23,4.43,4.69)+pulse(4.79,4.98,5.2)
+   tilt=17*settle+2*wave(2)+2*tap;antenna=25*settle+9*wave(4)
+   dy=-5*beat;hx=4*settle
+   L=[111,221,106,219,82,settle]
+   R=[259,215,271-9*tap,173+4*tap,30,s(b+4,d+7),'fist']
+   if(f>=d)fx=part('query',g(87,71-6*wave(2),-13+6*wave(3),question,live+.16*pop(e-7,e,e+5)))
+  }
+  if(name==='Facepalm'){
+   const lower=s(d,e+9),rub=wave(3)
+   tilt=-8*lower;hy=10*lower+2*wave(1);hx=-7*lower;antenna=-22*lower+6*rub
+   lid=max(shut,s(a,b))
+   if(f>=b)visor=g(155,146,4,white('M-31 0L-9 2 M10 3L29 4',5.4))
+   L=[119,216,112,240,4,lower];R=[234-7*lower,219+7*lower,168-10*lower+5*rub,148+17*lower+4*rub,-8-5*lower+6*rub,settle,'open']
+   if(f>=b&&f<d)R[2]+=34*sin(PI*settle)
+   const impact=pop(d-3,d+1,d+11)
+   if(impact>0)fx=part('impact',g(154,96,0,line('M-17 1L-25 -11M-1 -4L-2 -21M14 0L23 -14',5),impact))
+  }
+  const limb=(left,[ex,ey,wx,wy,rot,r,pose])=>{
+   const side=left?'left':'right',base=left?[141+x,198+y]:[213+x,205+y]
+   const home=proj(base,left?143:39,left?22:18)
+   const hinge=v(home,[ex+x,ey+y],r),rest=proj(home,left?111:58,left?21:18)
+   const wrist=v(rest,[wx+x,wy+y],r)
+   const shell=link(side+'Upper',base,hinge,left?11:12.5)+link(side+'Fore',hinge,wrist,left?10.5:12)
+   const glove=r>.52&&pose?g(...wrist,rot*r,pose==='fist'?fist:hand,left?-1:1,1):
+     at(...wrist,rot*r,left?111:236,235,c[side+'Hand'])
+   return [shell,part(side+'Hand',glove)]
+  }
+  const [far,lg]=limb(true,L),[near,rg]=limb(false,R)
+  let legs='',feet=''
+  for(const left of [true,false]){
+   const key=left?'left':'right',ankle=[left?150:203,289-(left?leftLift:rightLift)]
+   const hip=[(left?152:200)+x,251+y]
+   const h=hypot(hip[0]-ankle[0],hip[1]-ankle[1]),angle=atan2(hip[0]-ankle[0],ankle[1]-hip[1])/rad
+   legs+=part(key+'Leg',g(...ankle,angle,path('M-14 3 L-13 -'+h+' H13 L14 3Z',6.1)+line('M-12 -17 Q1 -13 12 -16',4)))
+   feet+=part(key+'Foot',at(...ankle,0,ankle[0],289,c[key+'Foot']))
+  }
+  const eye=(i,u,z)=>at(u+dx,z+dy,0,u,z,drawWhite(D(6,i)),1,1-.84*lid)
+  const display=visor||eye(22,176,147)+eye(23,135,144)
+  const base=Math.abs(antenna)<.0001?c.idle:part('antenna',at(198,79,antenna,198,79,post))+shell
+  const head=part('head',at(182+x+hx,137+y+hy,tilt,182,137,base+display))
+  const torso=part('body',at(173+x,220+y,0,173,220,c.body)+g(x,y,0,c.port))
+  return behind+legs+feet+(inFront?'':far)+torso+head+(inFront?far:'')+lg+near+rg+
+   (headFX?part('oil-tears',at(182+x+hx,137+y+hy,tilt,182,137,headFX)):'')+fx
+ }
+ return {timings,act}
+})()
+
+
+// The shared score defines the order of events. Each performer sets the timing.
 const actions=Object.freeze({
  Idle:['rest'],
  Orders:['look','prepare','point','emphasize'],
@@ -4561,7 +5836,17 @@ const actions=Object.freeze({
  Experiment:['lift','tilt','pour','react'],
  Approved:['smile','lift','show','celebrate'],
  Rejected:['frown','lift','turn','emphasize'],
- Error:['zap','second','third','smoke']
+ Error:['zap','second','third','smoke'],
+ Searching:['notice','equip','sweep','inspect'],
+ Sleeping:['droop','settle','doze','snore'],
+ Waking:['stir','open','stretch','focus'],
+ Worried:['sense','glance','tense','fret'],
+ Panicking:['alarm','recoil','flail','scramble'],
+ Relieved:['brace','release','exhale','recover'],
+ Crying:['wince','well','spill','sob'],
+ Confused:['pause','tilt','puzzle','question'],
+ Celebrating:['windup','spring','cheer','shower'],
+ Facepalm:['realize','raise','cover','sink']
 })
 for(const score of Object.values(actions))Object.freeze(score)
 const timings={
@@ -4587,6 +5872,9 @@ const timings={
 timings.ghost=ghostRig.timings
 timings.skeleton=skeletonRig.timings
 timings.alien=alienRig.timings
+Object.assign(timings.boss,bossSix.timings)
+Object.assign(timings.robot,robotSix.timings)
+Object.assign(timings.octo,octoSixTimings)
 const characters=Object.freeze(Object.keys(timings))
 const states=Object.freeze(Object.fromEntries(characters.map(k=>[k,Object.freeze(Object.keys(actions))])))
 // The original drawing tracks retain their native 60-frame clocks. Their cue
@@ -4626,6 +5914,8 @@ const players={
 players.ghost=Object.fromEntries(Object.keys(actions).map(name=>[name,(f,t,cue)=>ghostRig.act(name,f,t,cue)]))
 players.skeleton=Object.fromEntries(Object.keys(actions).map(name=>[name,(f,t,cue)=>skeletonRig.act(name,f,t,cue)]))
 players.alien=Object.fromEntries(Object.keys(actions).map(name=>[name,(f,t,cue)=>alienRig.act(name,f,t,cue)]))
+for(const name of Object.keys(bossSix.timings))players.boss[name]=(f,t,keys)=>bossSix.act(name,f,t,keys)
+for(const name of Object.keys(robotSix.timings))players.robot[name]=(f,t,keys)=>robotSix.act(name,f,t,keys)
 function bind(kind,name){
  const score=actions[name],frames=timings[kind][name],draw=players[kind][name]
  if(typeof draw!=='function'||score.length!==frames.length||frames.some((v,i)=>v<0||v>=60||!Number.isFinite(v)||(i&&v<=frames[i-1])))

@@ -33,6 +33,10 @@ const approval: number = cues('boss', 'Success').celebrate
 const beat: Beat<'Typing'> | 'rest' = beatAt('robot', 'Typing', onset / 60)
 const firstBeat: 'look' = api.actions.Orders[0]
 const idle: 'rest' = actions.Idle[0]
+const celebration: number = cues('octo', 'Celebrating').shower
+const newAction: Action = 'Facepalm'
+actor.set(newAction)
+actor.set('searching')
 actor.destroy()
 
 // @ts-expect-error Character IDs are lowercase.

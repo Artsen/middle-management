@@ -15,8 +15,9 @@ const distance=(a,b)=>{
 async function run(){
  let worst=0,count=0
  const jumps=[]
- for(const k of ['ghost','skeleton','alien']){
+ for(const k of M.characters){
   for(const n of M.states[k]){
+   if(M.characters.indexOf(k)<3 && M.states[k].indexOf(n)<14)continue
    const period=k==='skeleton'?(n==='Watch'?12:6):8
    const pictures=await Promise.all([0,period,period-1e-6,1e-6].map(t=>raster(now(k,n,t))))
    const delta=Math.max(...pictures.slice(1).map(b=>distance(pictures[0],b)))

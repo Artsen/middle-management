@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="light">
-<title>Middle Management · Full Cast</title>
+<title>Middle Management · Full Cast v6</title>
 <style>
 *{box-sizing:border-box}
 :root{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;color:#141413;background:#f5f5f2;--rule:#deded8;--gray:#62625c;--paper:#fff}
@@ -111,7 +111,7 @@ output{font-variant-numeric:tabular-nums;letter-spacing:.01em;min-width:88px;tex
 [data-mode=tour]{margin-left:auto;display:inline-flex;align-items:center;justify-content:center;gap:6px}
 [data-mode=tour] svg{width:14px;height:14px}
 #pad{padding:16px 24px 20px;border-top:1px solid var(--rule)}
-#bank{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:7px}
+#bank{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:7px}
 #bank button,.names select,.tempo select,.transport button{border-color:var(--rule);min-height:38px}
 #bank button{padding:9px 3px;font-size:14px}
 #bank button[aria-pressed=true],.transport button.solid{border-color:#171715}
@@ -133,7 +133,7 @@ output{font-variant-numeric:tabular-nums;letter-spacing:.01em;min-width:88px;tex
 @media(max-width:780px){
  .names{gap:6px}
  #pad{padding:14px}
- #bank{grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
+ #bank{grid-template-columns:repeat(6,minmax(0,1fr));gap:5px}
  .names select{font-size:13px}
  #stage.solo .figure{max-width:min(40svh,395px)}
 }
@@ -149,7 +149,6 @@ output{font-variant-numeric:tabular-nums;letter-spacing:.01em;min-width:88px;tex
  #pad .mono{font-size:10px;margin:0 0 7px}
  #bank{grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
  #bank button{font-size:clamp(10px,2.83vw,12px);min-height:35px;padding:6px 0;letter-spacing:-.01em}
- #bank button:nth-child(13),#bank button:nth-child(14){grid-column:span 2}
  #stage{padding-bottom:6px}
  [data-mode=tour]{gap:3px}
  [data-mode=tour] svg{width:11px}
@@ -160,7 +159,6 @@ output{font-variant-numeric:tabular-nums;letter-spacing:.01em;min-width:88px;tex
  #stage:not(.solo) .names select{max-width:85px}
  #stage:not(.solo) h2{font-size:13px}
  #bank{grid-template-columns:repeat(3,minmax(0,1fr))}
- #bank button:nth-child(13){grid-column:auto}
  .tempo select{padding:4px}
 }
 
@@ -220,6 +218,26 @@ output{font-variant-numeric:tabular-nums;letter-spacing:.01em;min-width:88px;tex
  #stage.full .names select{font-size:11px;padding:2px;max-width:96%}
  #roster select{width:92px;font-size:11px}
 }
+/* Keep all actions one tap away. Tour the ten new ones independently. */
+.sectionTitle{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:9px}
+#pad .sectionTitle .mono{margin:0}
+#newTour{display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:6px 10px;font-size:12px;border:1px solid var(--rule);border-radius:18px}
+#newTour svg{width:12px;height:12px}
+#newTour[aria-pressed=true]{background:#171715;color:white}
+@media(min-width:781px){
+ #stage.full .figure{max-width:clamp(155px,calc(50svh - 257px),266px)}
+ #stage.full:not(.live) .figure{max-width:clamp(140px,calc(50svh - 293px),238px)}
+}
+@media(max-width:900px) and (min-width:536px){
+ #bank{grid-template-columns:repeat(6,minmax(0,1fr))}
+ #bank button{font-size:clamp(11px,1.8vw,13px);padding-inline:1px}
+ #stage.duo .names{flex-direction:column}
+}
+@media(max-width:535px){
+ #stage.duo .names{flex-direction:column}
+ .sectionTitle{margin-bottom:7px}
+ #newTour{min-height:31px;font-size:11px}
+}
 </style></head>
 <body>
 <main>
@@ -245,7 +263,8 @@ output{font-variant-numeric:tabular-nums;letter-spacing:.01em;min-width:88px;tex
 <output id="count" for="frame">000 / 480</output>
 </div>
 <section id="pad" aria-labelledby="bankLabel">
-<span class="mono" id="bankLabel">All six</span>
+<div class="sectionTitle"><span class="mono" id="bankLabel">All six</span>
+<button id="newTour" aria-pressed="false"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M2 1L15 8L2 15Z"/></svg>New in v6</button></div>
 <div id="bank"></div>
 </section>
 <div class="lower">
@@ -266,22 +285,24 @@ const groups={all:M.characters,classic:M.characters.slice(0,3),new:M.characters.
 const showing=()=>groups[$('lineup').value]
 const choices=new Map()
 const facing={...M.defaultFacing}
-let swapCast=['boss','robot']
+let swapCast=['boss','robot'],swapRoles=['Typing','Orders']
 const actions=Object.keys(M.actions)
+const additions=actions.slice(actions.indexOf('Searching'))
+let tour=actions
 let selected='Typing',solo='octo'
 const scenes={
  live:()=>showing().map(k=>[k]),
  compare:()=>showing().map(k=>[k,selected,22]),
  solo:()=>[[solo,selected,selected==='Typing'&&solo==='octo'?276:22]],
- swap:()=>[[swapCast[0],'Typing',73],[swapCast[1],'Orders',12]],
+ swap:()=>swapCast.map((kind,i)=>[kind,swapRoles[i],i?12:73,i]),
  tour:()=>showing().map(k=>[k,selected,8])
 }
 const hints={
  live:'Choose an action for everyone, or use a character’s own menu. The button beside their name flips them left or right.',
  compare:'Choose an action, then select a beat under any character to see what the others are doing at that frame.',
  solo:'Choose a character and an action. Select a beat to pause there, then step through the motion with the arrows.',
- swap:'Choose who types on the left and who gives orders on the right.',
- tour:'All 14 actions play in sequence. Choose any action to jump ahead.'
+ swap:'Pick a character and action for each side. The right side starts first. Use the flip buttons to turn them toward each other.',
+ tour:'All 24 actions play in sequence. Choose any action to jump ahead.'
 }
 const icons={
  flip:'<svg aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M12 2v3m0 5v4m0 5v3M8 5v14H2Z"/><path fill="currentColor" d="M16 5v14h6Z"/></svg>',
@@ -292,7 +313,7 @@ const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches
 let crew=[],view='live',paused=reduce,frame=0,last=null,id=0
 let end=480
 const el=(tag,cls,label)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(label)e.textContent=label;return e}
-function actor(kind,action,start){
+function actor(kind,action,start,slot){
  const card=el('article','actor'),host=el('div','figure'),label=el('div','names'),controls=el('div','beats')
  const identity=el('div','identity'),flip=el('button','flip')
  let api
@@ -324,14 +345,13 @@ function actor(kind,action,start){
    who.className='character'
    identity.append(who)
  }else if(view==='swap'){
-   const slot=action==='Typing'?0:1
-   const who=menu(M.characters,k=>names[k],kind,slot?'Give orders':'Type',v=>{
+   const who=menu(M.characters,k=>names[k],kind,slot?'Right character':'Left character',v=>{
      if(v===swapCast[1-slot])swapCast[1-slot]=kind
      swapCast[slot]=v
      const before=frame
      enter('swap',!paused,true)
      frame=before;draw()
-     $('stage').querySelectorAll('select')[slot].focus({preventScroll:true})
+     $('stage').querySelectorAll('.character')[slot].focus({preventScroll:true})
    })
    who.className='character'
    identity.append(who)
@@ -348,7 +368,17 @@ function actor(kind,action,start){
    label.append(list)
    return {kind,api,list}
  }
- label.append(el('span','mono',action))
+ if(view==='swap'){
+   const role=menu(actions,n=>n,action,slot?'Right action':'Left action',v=>{
+     const before=frame
+     swapRoles[slot]=v
+     enter('swap',!paused,true)
+     frame=before;draw()
+     $('stage').querySelectorAll('.role')[slot].focus({preventScroll:true})
+   })
+   role.className='role'
+   label.append(role)
+ }else label.append(el('span','mono',action))
  controls.setAttribute('role','group')
  controls.setAttribute('aria-label',names[kind]+' '+action+' beats')
  card.append(controls)
@@ -393,7 +423,7 @@ function loop(now){
    frame+=Math.min(100,now-last)*.06*Number($('speed').value)
    if(frame>=end+1){
      if(view==='tour'){
-       selected=actions[(actions.indexOf(selected)+1)%actions.length]
+       selected=tour[(tour.indexOf(selected)+1)%tour.length]
        enter(view,true,true)
        return
      }
@@ -423,6 +453,7 @@ const bank=actions.map(n=>{
      for(const c of crew){choices.set(c.kind,n);c.api.set(n);c.list.value=n}
      mark()
    }else{
+     if(view==='tour'&&!tour.includes(n))tour=actions
      selected=n
      enter(view,!paused,true)
    }
@@ -431,14 +462,14 @@ const bank=actions.map(n=>{
  return b
 })
 function mark(){
- const label=view==='live'?(crew.length===6?'All six':'All three'):view==='tour'?'Playing '+String(actions.indexOf(selected)+1).padStart(2,'0')+' / 14':'Action'
+ const label=view==='live'?(crew.length===6?'All six':'All three'):view==='tour'?'Playing '+String(tour.indexOf(selected)+1).padStart(2,'0')+' / '+tour.length:'Action'
  $('bankLabel').textContent=label
  for(const b of bank)b.setAttribute('aria-pressed',String(view==='live'?crew.every(c=>c.api.state===b.textContent):selected===b.textContent))
 }
 function enter(mode,run=!reduce,keep=false){
  cancelAnimationFrame(id)
  for(const c of crew)c.api?.destroy()
- if(mode==='tour'&&!keep)selected='Idle'
+ if(mode==='tour'&&!keep)selected=tour[0]
  if(mode==='solo'&&!keep){selected='Typing';solo=$('lineup').value==='new'?'alien':'octo'}
  if(mode==='compare'&&view==='live'&&crew.length&&crew.every(c=>c.api.state===crew[0].api.state)&&crew[0].api.state!=='Idle')selected=crew[0].api.state
  view=mode;frame=0
@@ -454,7 +485,9 @@ function enter(mode,run=!reduce,keep=false){
  $('stage').replaceChildren()
  $('stage').classList.toggle('duo',scenes[view]().length===2)
  $('scrub').hidden=view==='live'
- $('hint').textContent=hints[view]
+ const preview=view==='tour'&&tour===additions
+ $('newTour').setAttribute('aria-pressed',String(preview))
+ $('hint').textContent=preview?'Playing the ten new actions. Pick an earlier action or press Play all to return to the full cast sequence.':hints[view]
  $('reset').lastElementChild.textContent=view==='live'?'Reset':'Replay'
  $('pad').hidden=view==='swap'
  crew=scenes[view]().map(spec=>actor(...spec))
@@ -465,7 +498,14 @@ function enter(mode,run=!reduce,keep=false){
  }
  pause(!run)
 }
-document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>enter(b.dataset.mode,b.dataset.mode==='tour'||!reduce))
+document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{
+ tour=actions
+ enter(b.dataset.mode,b.dataset.mode==='tour'||!reduce)
+})
+$('newTour').onclick=()=>{
+ tour=view==='tour'&&tour===additions?actions:additions
+ enter('tour',true)
+}
 $('toggle').onclick=()=>pause(!paused)
 $('reset').onclick=()=>{
  if(view==='live')for(const c of crew){
@@ -490,7 +530,9 @@ document.addEventListener('keydown',e=>{
 })
 const hash=location.hash.slice(1)
 if(Object.hasOwn(groups,hash))$('lineup').value=hash
-if(M.characters.includes(hash)){
+if(hash==='v6'){
+ tour=additions;enter('tour',!reduce)
+}else if(M.characters.includes(hash)){
  solo=hash
  enter('solo',!reduce,true)
 }else{

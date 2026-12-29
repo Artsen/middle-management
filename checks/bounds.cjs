@@ -4,10 +4,11 @@ const sharp=require('sharp'),assert=require('node:assert/strict')
 require('../middle.js')
 const M=globalThis.MiddleManagement,args=process.argv.slice(2)
 const which=args.filter(a=>M.characters.includes(a))
-const names=which.length?which:['ghost','skeleton','alien']
+const names=which.length?which:M.characters
 const dense=args.includes('--full'),step=dense?1:6
 function* frames(kind){
  for(const n of M.states[kind]){
+  if(!which.length && M.characters.indexOf(kind)<3 && M.states[kind].indexOf(n)<14)continue
   for(let f=0;f<=480;f+=step)yield {label:n+' loop '+f,svg:M.frameSVG(kind,n,f/60)}
   if(n==='Idle')continue
   for(const a of ['Rejected','Error'].includes(n)?['Idle','Approved']:['Idle']){

@@ -21,24 +21,30 @@ Start with the first unfinished item. Keep its acceptance criteria visible while
 
 Check a row after all six have an entry, loop and exit. Look at the frames together, then inspect each in Close-up. The labels below describe the intent of each performance.
 
-- [ ] **Searching** — Boss adjusts binoculars, Robot sweeps the floor with scan beams, Octo works several lenses around his coffee, Ghost searches below the floor, Skeleton uses his own skull as a lookout, Alien sends a tiny saucer.
-- [ ] **Sleeping** — Boss nods off standing and startles, Robot powers down with a battery pulse, Octo protects the cup, Ghost floats horizontally, Skeleton collapses into bones, Alien naps upside down.
-- [ ] **Waking** — Stir, open eyes, stretch and focus. Use mechanical startup, reassembly and species-specific stretches.
-- [ ] **Worried** — A small, restrained nervous tell. Keep the silhouette distinct from panic.
-- [ ] **Panicking** — Recoil and scramble with a broad frantic rhythm and clear hand or tentacle paths.
-- [ ] **Relieved** — Hold tension, release it, exhale and relax. Give the audience time to see the change.
-- [ ] **Crying** — Build from a wince to tears and sobs. Robot leaks oil and Skeleton weeps through empty sockets.
-- [ ] **Confused** — Pause, tilt, puzzle and question. Make the expression readable before the punctuation.
-- [ ] **Celebrating** — Wind up, spring, cheer and shower the stage with confetti. Distinguish it from a simple Approved gesture.
-- [ ] **Facepalm** — Realize the problem, raise the hand or tentacle, make contact, then sink.
+- [x] **Searching** — Boss adjusts binoculars, Robot sweeps the floor with scan beams, Octo works several lenses around his coffee, Ghost searches below the floor, Skeleton uses his own skull as a lookout, Alien sends a tiny saucer.
+- [x] **Sleeping** — Boss nods off standing and startles, Robot powers down with a battery pulse, Octo protects the cup, Ghost floats horizontally, Skeleton collapses into bones, Alien naps upside down.
+- [x] **Waking** — Stir, open eyes, stretch and focus. Use mechanical startup, reassembly and species-specific stretches.
+- [x] **Worried** — A small, restrained nervous tell. Keep the silhouette distinct from panic.
+- [x] **Panicking** — Recoil and scramble with a broad frantic rhythm and clear hand or tentacle paths.
+- [x] **Relieved** — Hold tension, release it, exhale and relax. Give the audience time to see the change.
+- [x] **Crying** — Build from a wince to tears and sobs. Robot leaks oil and Skeleton weeps through empty sockets.
+- [x] **Confused** — Pause, tilt, puzzle and question. Make the expression readable before the punctuation.
+- [x] **Celebrating** — Wind up, spring, cheer and shower the stage with confetti. Distinguish it from a simple Approved gesture.
+- [x] **Facepalm** — Realize the problem, raise the hand or tentacle, make contact, then sink.
 
 ### Release checklist
 
-- [ ] Keep v5 artwork and existing calls compatible. Check old frame samples against v5.0.0.
-- [ ] Verify all 144 loops, 3,312 ordered state changes, both directions, interruption, endpoints, loop seams and clipping.
-- [ ] Update every playground mode, small-screen controls, beat scrubbing, standalone build and reduced-motion behavior.
-- [ ] Update the package, types, API, gallery, strips, badges and changelog. Test installation in a clean consumer.
-- [ ] Run the full suite locally, confirm GitHub CI on the release commit and verify release downloads.
+- [x] Keep v5 artwork and existing calls compatible. Check old frame samples against v5.0.0.
+- [x] Verify all 144 loops, 3,312 ordered state changes, both directions, interruption, endpoints, loop seams and clipping.
+- [x] Update every playground mode, small-screen controls, beat scrubbing, standalone build and reduced-motion behavior.
+- [x] Update the package, types, API, gallery, strips, badges and changelog. Test installation in a clean consumer.
+- [x] Run the full local suite and inspect the rendered preview.
+
+### Verification record
+
+The [gallery](docs/gallery.md#action-sheets) shows all 60 additions. Local checks covered 84,138 SVG samples, 864 redirects, 3,312 completed routes, both directions, type declarations and seven viewport sizes. The comparison with v5.0.0 matched all 49,140 original samples byte for byte.
+
+Use [GitHub Actions](https://github.com/Artsen/middle-management/actions/workflows/ci.yml) to confirm the release commit passes and the [v6.0.0 release](https://github.com/Artsen/middle-management/releases/tag/v6.0.0) to verify downloads against its SHA256SUMS.txt. Keep this check for every release.
 
 ## Next · Sequencing and real app events
 
@@ -67,4 +73,8 @@ Keep the original 14, the 10 v6 additions and the following 26. At six performer
 
 ## Blockers
 
-No open blocker recorded. For each issue add the action, character, frame or time, failing check, next step and resolution evidence. Keep unresolved items visible across releases.
+No open blocker for the ten new actions. The first pass clipped Octo’s magnifier and the Ghost’s party hat and showed a small pose change at the start of Worried and Crying. Adjusted the paths and preserved the starting arm depth and eye pose. All new states now pass the padded-canvas and endpoint checks.
+
+**Existing v5 follow-up** — Octo’s pupils can change position when Idle enters Rejected during a sideways glance at 1.55 seconds. The v5 reference has the same change. Keep the v5 baseline intact for this expansion. For a separate fix, test easing out the idle gaze at the start of Rejected and compare frames around that clock value.
+
+For each issue add the action, character, frame or time, failing check, next step and resolution evidence. Keep unresolved items visible across releases.

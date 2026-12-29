@@ -5,7 +5,7 @@ const sharp=require('sharp'),assert=require('node:assert/strict')
 require('../middle.js')
 const M=globalThis.MiddleManagement
 const selected=process.argv.slice(2)
-const actors=selected.length?selected:['ghost','skeleton','alien']
+const actors=selected.length?selected:M.characters
 const clocks=[0,.77,1.55,2.24,3.17,4.8,5.74,7.51]
 let count=0,bad=0,worst=0
 const raster=s=>sharp(Buffer.from(s)).flatten({background:'#fff'}).greyscale().raw().toBuffer()
@@ -27,7 +27,8 @@ async function test(k,a,b,end){
 }
 async function run(){
  for(const k of actors){
-  const direct=M.states[k].slice(1).map(n=>['Idle',n]).concat([['Approved','Rejected'],['Approved','Error']])
+  const legacy=M.characters.indexOf(k)<3 && !selected.length
+  const direct=M.states[k].slice(legacy?14:1).map(n=>['Idle',n]).concat(legacy?[]:[['Approved','Rejected'],['Approved','Error']])
   for(let i=0;i<direct.length;i+=3)
    await Promise.all(direct.slice(i,i+3).flatMap(([a,b])=>[0,1].map(end=>test(k,a,b,end))))
  }

@@ -1,20 +1,28 @@
 # Middle Management
 
 [![CI](https://github.com/Artsen/middle-management/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Artsen/middle-management/actions/workflows/ci.yml)
-[![Version 5.0.0](docs/badges/version.svg)](CHANGELOG.md)
-[![84 SVG loops](docs/badges/loops.svg)](docs/gallery.md)
+[![Version 6.0.0](docs/badges/version.svg)](CHANGELOG.md)
+[![144 SVG loops](docs/badges/loops.svg)](docs/gallery.md)
 [![TypeScript declarations included](docs/badges/types.svg)](index.d.ts)
 [![Zero runtime dependencies](docs/badges/deps.svg)](package.json)
 
-**Give an AI request a cast of characters.** The Boss barks orders, the Robot breaks a sweat, and the Alien opens a third eye to speed-read. Your app supplies the events. Middle Management animates the handoffs in black-and-white SVG.
+**Give your loading screens a little character.** The Boss scans the horizon with binoculars. Octo peers through three magnifying glasses without spilling his coffee. The Skeleton picks up his own skull for a better look.
 
-[![The six characters work, celebrate in sequence, then return to their tasks.](docs/images/cast.gif)](docs/gallery.md)
+Middle Management turns application events into animated black-and-white SVG. Choose one of six performers and any of 24 actions. Use it for a search, a file transfer, an AI request or any other wait.
 
-**[Download ZIP](https://github.com/Artsen/middle-management/archive/refs/heads/main.zip)** · [Gallery](docs/gallery.md) · [API reference](docs/api.md) · [Connect app events](docs/api.md#connect-app-events) · [Contributing](CONTRIBUTING.md)
+[![All six characters search, celebrate in sequence and start looking again.](docs/images/personality.gif)](docs/gallery.md)
+
+**[Download the playground](https://github.com/Artsen/middle-management/releases/download/v6.0.0/middle-management.html)** · [Roadmap](ROADMAP.md) · [Download ZIP](https://github.com/Artsen/middle-management/archive/refs/heads/main.zip) · [Gallery](docs/gallery.md) · [API reference](docs/api.md) · [Connect app events](docs/api.md#connect-app-events) · [Contributing](CONTRIBUTING.md)
+
+## New in v6
+
+**60 new performances** bring the cast to 144 loops. Choose **New in v6** in the playground to tour Searching, Sleeping, Waking, Worried, Panicking, Relieved, Crying, Confused, Celebrating and Facepalm. In **Role swap** you can now choose both the performer and the action on each side.
+
+[Watch all ten actions](https://github.com/Artsen/middle-management/releases/download/v6.0.0/v6-preview.mp4) · [See the pose sheets](docs/gallery.md#action-sheets) · [Get the package](https://github.com/Artsen/middle-management/releases/tag/v6.0.0)
 
 ## Try it offline
 
-Unzip the repository and open **[index.html](index.html)** in a browser. Keep `middle.js` beside it. All six start in Idle. Choose an action for everyone, direct one character from its menu, or turn them around with the direction button. **Compare** lets you step through the same beat across the cast.
+Open the standalone HTML from the release, or unzip the repository and open **[index.html](index.html)** in a browser. When running from source, keep `middle.js` beside it. All six start in Idle. Choose an action for everyone, direct one character from its menu, or turn them around with the direction button. **Compare** lets you step through the same beat across the cast.
 
 [![The playground in Live mode with six independent actions and the shared controls.](docs/images/live.png)](docs/gallery.md#player-screenshots)
 
@@ -45,13 +53,13 @@ Change the action whenever the underlying task changes. A second call to `set()`
 
 ## Use it as a package
 
-With SSH access to the private repository, install directly from GitHub. Pin a full commit SHA in place of `main` for a reproducible build.
+With SSH access to the private repository, install directly from GitHub. The tag selects this release.
 
 ```sh
-npm install git+ssh://git@github.com/Artsen/middle-management.git#main
+npm install git+ssh://git@github.com/Artsen/middle-management.git#v6.0.0
 ```
 
-For a local install, run `npm pack` in the repository, then run `npm install /path/to/artsen-middle-management-5.0.0.tgz` in your app. The package has no runtime dependencies and includes [TypeScript declarations](index.d.ts).
+For a local install, run `npm pack` in the repository, then run `npm install /path/to/artsen-middle-management-6.0.0.tgz` in your app. The package has no runtime dependencies and includes [TypeScript declarations](index.d.ts).
 
 ```js
 import { mount } from '@artsen/middle-management'
@@ -95,16 +103,17 @@ Direction is independent of action. The whole drawing mirrors, including props a
 | [`skeleton`](idle/Skeleton.svg) | Taps his skull while thinking. |
 | [`alien`](idle/Alien.svg) | Runs four laptops at once. |
 
-Every character performs all 14 actions. `Success` is an alias for `Approved`.
+Every character performs all 24 actions. `Success` is an alias for `Approved`.
 
 | Purpose | Actions |
 | --- | --- |
-| Stand by | Idle, Waiting, Watch |
+| Stand by | Idle, Waiting, Watch, Sleeping, Waking |
 | Communicate | Orders, Talking, Listening |
-| Work | Thinking, Reading, Writing, Typing, Experiment |
+| Work | Searching, Thinking, Reading, Writing, Typing, Experiment |
 | Respond | Approved, Rejected, Error |
+| React | Worried, Panicking, Relieved, Crying, Confused, Celebrating, Facepalm |
 
-[All 84 poses](docs/gallery.md#action-sheets) · [14 frame strips](docs/gallery.md#frame-strips) · [Beat timing](docs/api.md#routes-and-cue-timing) · [Mobile layout](docs/gallery.md#mobile)
+[All 144 poses](docs/gallery.md#action-sheets) · [24 frame strips](docs/gallery.md#frame-strips) · [Beat timing](docs/api.md#routes-and-cue-timing) · [Mobile layout](docs/gallery.md#mobile)
 
 ## Run the checks
 
@@ -116,6 +125,6 @@ npx playwright install chromium
 npm run check
 ```
 
-`npm run build` creates two standalone HTML files in `dist/`. [CI](https://github.com/Artsen/middle-management/actions/workflows/ci.yml) checks the library and uploads the demos and npm tarball as a workflow artifact. The package is private and unpublished.
+`npm run build` creates two standalone HTML files in `dist/`. [CI](https://github.com/Artsen/middle-management/actions/workflows/ci.yml) checks the library and uploads the demos and npm tarball as a workflow artifact. The package is private and available from GitHub. It is unpublished on the npm registry.
 
 [Development guide](CONTRIBUTING.md) · [Changes](CHANGELOG.md) · [Security](SECURITY.md) · [Rights and usage](NOTICE.md)

@@ -12,7 +12,8 @@ const raster = process.argv.includes('--clip')
 const sharp = raster ? require('sharp') : null
 const cast = ['boss', 'robot', 'octo','ghost','skeleton','alien']
 const actions = ['Idle','Orders','Waiting','Watch','Talking','Listening','Thinking','Reading',
-                 'Writing','Typing','Experiment','Approved','Rejected','Error']
+                 'Writing','Typing','Experiment','Approved','Rejected','Error',
+                 'Searching','Sleeping','Waking','Worried','Panicking','Relieved','Crying','Confused','Celebrating','Facepalm']
 const clips = []
 let loops = 0, routes = 0, direct = 0, checked = 0
 function check(svg, kind, label, clip) {
@@ -40,11 +41,15 @@ function test(kind) {
       prior = frame
     }
     const start = m.frameSVG(kind,a)
-    // Keep feet planted and the body drawing rigid. Octo can tilt the mantle
-    // independently, but its outline and the eighth arm stay intact.
-    const fixed = cast.indexOf(kind)>=3 ? [] : (kind==='octo' ? ['tentacle8'] : ['leftFoot','rightFoot','body']).map(part=>{
+    // Preserve v5 anchors. On the two toe-tapping loops the Boss pivots
+    // a shoe about its ankle. Check the rigid path, allowing rotation.
+    // Octo can raise the coffee arm in v6. The mantle and eight individually
+    // identified tentacles are still required on every sample.
+    const tap = kind==='boss' && ['Panicking','Celebrating'].includes(a)
+    const fixed = cast.indexOf(kind)>=3 ? [] : (kind==='octo' ? (actions.indexOf(a)<14 ? ['tentacle8'] : []) : ['leftFoot','rightFoot','body']).map(part=>{
       const i = start.indexOf('data-part="'+part+'"')
       assert(i>=0, id+' missing '+part)
+      if(tap && part.endsWith('Foot'))return start.slice(i).match(/<path [^>]+>/)[0]
       return start.slice(i,start.indexOf('</g>',i)+4)
     })
     if (kind==='octo') fixed.push(start.match(/data-part="mantle".*?(<path [^>]+>)/)[1])
@@ -102,7 +107,7 @@ async function bounds({svg,label}) {
 async function run() {
   assert.deepEqual([...m.characters].sort(), [...cast].sort())
   for (const kind of cast) test(kind)
-  assert(loops===84 && routes===1092 && direct===180)
+  assert(loops===144 && routes===3312 && direct===300)
   console.log(loops+' loops, '+routes+' routes, '+direct+' direct moves including reverses, '+checked+' SVG samples passed.')
   for (let n=0; n<clips.length; n+=6) await Promise.all(clips.slice(n,n+6).map(bounds))
   if (raster) console.log(clips.length+' padded raster samples stayed inside 352 × 352.')

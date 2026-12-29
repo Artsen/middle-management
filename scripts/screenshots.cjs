@@ -22,12 +22,12 @@ const canvas = (w, h, content) => Buffer.from(
      <rect width="100%" height="100%"/>${content}</svg>`)
 function actor(svg, x, y, size) {
   // Scope Octo's internal clip path when multiple frames share a document.
-  const body = svg.replace(/^<svg[^>]*>/, '').replace('</svg>', '')
+  const body = svg.replace(/^<svg[^>]*>/, '').slice(0, -6)
     .replaceAll('mm-octo-cap', `mm-octo-cap-${x}-${y}`)
   return `<g transform="translate(${x} ${y}) scale(${size / 352})">${body}</g>`
 }
 
-async function banner() {
+async function banner(expansion = false) {
   // Start at work so a still first frame also introduces all six silhouettes.
   // A wave of approvals runs across the cast, then everyone resumes work.
   const fps = 20, seconds = 6, n = fps * seconds
@@ -37,14 +37,16 @@ async function banner() {
   for (let i = 0; i < n; i++) {
     const time = i / fps
     const row = actors.map((k, j) => {
-      const t = ([6, 6, 8, 8, 6, 8][j] * i / n) + [0.2, 3.4, 1.8, 0.4, 0.2, 1][j]
+      const t = expansion ? (k === 'skeleton' ? 6 : 8) * i / n + 0.23 :
+        ([6, 6, 8, 8, 6, 8][j] * i / n) + [0.2, 3.4, 1.8, 0.4, 0.2, 1][j]
       const phase = time - 1.7 - j * 0.14
-      const work = signatures[j]
+      const work = expansion ? 'Searching' : signatures[j]
+      const result = expansion ? 'Celebrating' : 'Approved'
       let frame
       if (phase < 0) frame = M.frameSVG(k, work, t, 3.4 + time)
-      else if (phase < 1) frame = M.transitionSVG(k, work, 'Approved', phase, t)
-      else if (phase < 2) frame = M.frameSVG(k, 'Approved', t)
-      else if (phase < 3) frame = M.transitionSVG(k, 'Approved', work, phase - 2, t)
+      else if (phase < 1) frame = M.transitionSVG(k, work, result, phase, t)
+      else if (phase < 2) frame = M.frameSVG(k, result, t)
+      else if (phase < 3) frame = M.transitionSVG(k, result, work, phase - 2, t)
       else frame = M.frameSVG(k, work, t, time - 2.6)
       return actor(frame, 12 + j * cell, 12, cell)
     }).join('')
@@ -52,19 +54,19 @@ async function banner() {
     assert.equal(buf.length, stack.length / n)
     buf.copy(stack, i * buf.length)
   }
-  const file = out('cast.gif')
+  const file = out(expansion ? 'personality.gif' : 'cast.gif')
   await sharp(stack, { raw })
     .gif({ loop: 0, delay: Array(n).fill(1000 / fps), colours: 16, dither: 0, effort: 7, interFrameMaxError: 3 })
     .toFile(file)
   const meta = await sharp(file, { animated: true }).metadata()
   assert.equal(meta.pageHeight, pageHeight)
   assert.equal(meta.delay.reduce((a, b) => a + b, 0), 1000 * seconds)
-  console.log('cast.gif', meta.pages, 'frames,', fs.statSync(file).size, 'bytes')
+  console.log(path.basename(file), meta.pages, 'frames,', fs.statSync(file).size, 'bytes')
 }
 
 async function sheets() {
   const side = 182, cell = 210, row = 218
-  const w = side + cell * actors.length + 24, h = 82 + 7 * row + 18
+  const w = side + cell * actors.length + 24
   function label(x, y, text, anchor = 'middle') {
     return `<text x="${x}" y="${y}" text-anchor="${anchor}"
         font-family="DejaVu Sans, Arial, sans-serif" font-weight="bold"
@@ -79,15 +81,21 @@ async function sheets() {
     return label(40, y + row / 2 + 9, i ? 'Right' : 'Left', 'start') + pics
   }).join('')
   await sharp(canvas(w, row * 2 + 20, facing)).png(png).toFile(out('facing.png'))
-  for (const page of [0, 1]) {
-    const list = actions.slice(7 * page, 7 * (page + 1))
+  const groups = [actions.slice(0, 7), actions.slice(7, 14), actions.slice(14, 19), actions.slice(19)]
+  for (const [page, list] of groups.entries()) {
+    const h = 82 + list.length * row + 18
     const header = actors.map((k, i) =>
       label(side + cell * (i + 0.5), 50, k[0].toUpperCase() + k.slice(1))).join('')
     const content = list.map((name, i) => {
       const y = 82 + row * i
       const rule = `<path d="M26 ${y}H${w - 26}" stroke="${i ? '#e1e1dc' : '#181816'}" stroke-width="2"/>`
       const pics = actors.map((k, j) => {
-        const time = { Orders: 0.76, Typing: 3.48, Reading: 1.02, Experiment: 1.84, Error: 1.3 }[name] ?? 0.22
+        const time = {
+          Orders: .76, Typing: 3.48, Reading: 1.02, Experiment: 1.84, Error: 1.3,
+          Searching: k === 'boss' ? 2.14 : .43, Sleeping: .88, Waking: 1.6,
+          Worried: .66, Panicking: .75, Relieved: 1.06, Crying: k === 'robot' ? .49 : 1.23,
+          Confused: 1.1, Celebrating: .77, Facepalm: 1.8
+        }[name] ?? .22
         return actor(M.frameSVG(k, name, time), side + j * cell, y + 4, cell)
       }).join('')
       return rule + label(26, y + row / 2 + 9, name, 'start') + pics
@@ -126,6 +134,9 @@ async function screenshots() {
     await page.setViewportSize({ width: 390, height: 844 })
     await snap('mobile')
     await page.setViewportSize({ width: 1156, height: 982 })
+    await page.goto(pathToFileURL(path.join(__dirname, '../index.html')).href + '#v6')
+    await page.reload()
+    await snap('new-in-v6', 145)
     await mode('compare')
     await pick('Typing')
     await snap('compare', 198)
@@ -135,6 +146,11 @@ async function screenshots() {
     await snap('close-up', 114)
     await mode('swap')
     await snap('role-swap', 162)
+    await page.selectOption('[aria-label="Left character"]', 'skeleton')
+    await page.selectOption('[aria-label="Left action"]', 'Facepalm')
+    await page.selectOption('[aria-label="Right character"]', 'alien')
+    await page.selectOption('[aria-label="Right action"]', 'Sleeping')
+    await snap('pair', 154)
     await mode('tour')
     await page.selectOption('#lineup', 'classic')
     await pick('Experiment')
@@ -156,5 +172,6 @@ async function run() {
   await sheets()
   await screenshots()
   await banner()
+  await banner(true)
 }
 run().catch(error => { console.error(error); process.exitCode = 1 })

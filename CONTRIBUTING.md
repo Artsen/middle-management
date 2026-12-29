@@ -48,6 +48,10 @@ Set `CHROMIUM_PATH` to use an existing compatible Chromium executable. On a fres
 
 To update the [gallery](docs/gallery.md), run `npm run gallery` and review the regenerated files in `idle/`, `strips/` and `docs/images/`. For metadata changes run `node scripts/badges.cjs`. The optional historical comparison in `checks/preserve.cjs` needs a trusted Full Cast v4 script as its first argument and runs outside CI.
 
+For v6, compare against a trusted `middle.js` from [v5.0.0](https://github.com/Artsen/middle-management/releases/tag/v5.0.0) with `node checks/compare-v5.cjs /path/to/v5/middle.js`. This checks the original cues and 49,140 samples. Run `node scripts/preview.cjs` to rebuild the silent v6 showcase if FFmpeg with libx264 is available.
+
+Follow the [roadmap](ROADMAP.md) when picking the next milestone or recording an unresolved issue.
+
 ## Pull requests
 
 Work on a branch and keep each change focused. Describe the behavior, provide steps to reproduce it and list the checks you ran. Commit the lockfile with dependency changes. Keep generated `dist/` files, local credentials, real prompts and private model output out of Git.

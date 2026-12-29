@@ -7,7 +7,7 @@ const before=globalThis.MiddleManagement
 require('../middle.js')
 const after=globalThis.MiddleManagement
 assert.deepEqual(after.characters,before.characters)
-assert.deepEqual(after.actions,before.actions)
+for(const [key,score] of Object.entries(before.actions))assert.deepEqual(after.actions[key],score)
 const changed={
  boss:[],robot:['Orders','Rejected'],octo:['Writing'],
  ghost:['Thinking','Listening','Writing','Typing','Approved','Rejected'],
@@ -17,7 +17,7 @@ const changed={
 let holds=0,moves=0,same=0,edits=0,routes=0
 const step=process.argv.includes('--full')?1:10
 for(const k of before.characters){
- assert.deepEqual(after.states[k],before.states[k])
+ assert.deepEqual(after.states[k].slice(0,before.states[k].length),before.states[k])
  for(const name of before.states[k]){
   assert.deepEqual(after.cues(k,name),before.cues(k,name))
   const change=changed[k].includes(name)

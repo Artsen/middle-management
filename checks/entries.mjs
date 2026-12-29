@@ -13,7 +13,7 @@ const source = readFileSync(new URL('../middle.js', import.meta.url), 'utf8')
 const classic = {}
 vm.runInNewContext(source, classic)
 assert.equal(M.characters.length, 6)
-assert.equal(Object.keys(M.actions).length, 14)
+assert.equal(Object.keys(M.actions).length, 24)
 assert.equal(M.duration, 1)
 let frames = 0
 for (const k of M.characters) {
@@ -24,7 +24,7 @@ for (const k of M.characters) {
     }
   }
 }
-assert.equal(frames, 252)
+assert.equal(frames, 432)
 assert.throws(() => M.route('boss', 'Idle', 'Unknown'), RangeError)
 assert.equal(M.cues('dragon','Idle'), null)
 assert(!Object.keys(require('../package.json').dependencies || {}).length)

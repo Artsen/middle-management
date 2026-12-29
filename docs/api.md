@@ -130,7 +130,7 @@ These functions do not mount an actor or start playback. A single frame cannot r
 
 ## Cast and actions
 
-`M.characters` lists the case-sensitive IDs `boss`, `robot`, `octo`, `ghost`, `skeleton`, `alien`. `M.states[kind]` lists that character's canonical actions. Each performs all 14. Action inputs are case-insensitive. `Success` resolves to `Approved`. Use canonical spelling when indexing `M.actions`.
+`M.characters` lists the case-sensitive IDs `boss`, `robot`, `octo`, `ghost`, `skeleton`, `alien`. `M.states[kind]` lists that character's canonical actions. Each performs all 24. Action inputs are case-insensitive. `Success` resolves to `Approved`. Use canonical spelling when indexing `M.actions`.
 
 | Action | Entry beats in playback order |
 | --- | --- |
@@ -148,6 +148,54 @@ These functions do not mount an actor or start playback. A single frame cannot r
 | Approved | smile → lift → show → celebrate |
 | Rejected | frown → lift → turn → emphasize |
 | Error | zap → second → third → smoke |
+| Searching | notice → equip → sweep → inspect |
+| Sleeping | droop → settle → doze → snore |
+| Waking | stir → open → stretch → focus |
+| Worried | sense → glance → tense → fret |
+| Panicking | alarm → recoil → flail → scramble |
+| Relieved | brace → release → exhale → recover |
+| Crying | wince → well → spill → sob |
+| Confused | pause → tilt → puzzle → question |
+| Celebrating | windup → spring → cheer → shower |
+| Facepalm | realize → raise → cover → sink |
+
+## Using the new actions for status
+
+Let the application choose the next action. This example uses elapsed time to signal a long wait. Only the latest search controls the character.
+
+```js
+const agent = M.mount(document.querySelector('#agent'), 'ghost')
+const statusText = document.querySelector('#status') // An element with role="status"
+let latest = 0
+
+async function search(request) {
+  const id = ++latest
+  agent.set('Searching')
+  statusText.textContent = 'Searching'
+  const timer = setTimeout(() => {
+    if (id === latest) agent.set('Worried')
+  }, 5000)
+  try {
+    const results = await request()
+    if (id === latest) {
+      agent.set(results.length ? 'Celebrating' : 'Confused')
+      statusText.textContent = results.length ? 'Results ready' : 'No results'
+    }
+    return results
+  } catch (error) {
+    if (id === latest) {
+      const cancelled = error?.name === 'AbortError'
+      agent.set(cancelled ? 'Idle' : 'Error')
+      statusText.textContent = cancelled ? 'Cancelled' : 'Search failed'
+    }
+    throw error
+  } finally {
+    clearTimeout(timer)
+  }
+}
+```
+
+Treat `Sleeping` and `Waking` as distinct actions. To play the wake-up gesture, call `set('Waking')`. The normal route passes through Idle. All ten additions are interruptible and use the same facing, speed and reduced-motion options as the original cast.
 
 ## Routes and cue timing
 
