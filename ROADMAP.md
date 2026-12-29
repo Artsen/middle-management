@@ -84,7 +84,7 @@ Start in [Configure](docs/gallery.md#configure) and choose the smallest build th
 - [x] Preserve transparent surroundings. Add configurable stroke and fill, dark mode and contrast examples.
 - [x] Provide a Web Component and React and Vue bindings using the same clock and teardown behavior.
 - [x] Build an interactive configurator with copyable snippets and accessible static fallbacks.
-- [ ] Decide licensing, public visibility, package name and distribution with the owner before public npm or CDN publication.
+- [x] Decide licensing, public visibility, package name and distribution with the owner before public npm or CDN publication.
 
 ### Verification record
 
@@ -93,9 +93,24 @@ Start in [Configure](docs/gallery.md#configure) and choose the smallest build th
 - [x] Mount each binding, change the props during a task, honor reduced motion and release resources on unmount. Exercise server rendering and hydration in React and Vue.
 - [x] Compare all 300 paused previews with static exports. Run the [six actual snippets](checks/snippets.mjs) in Chromium and verify their appearance, label, direction and size. Test a clean offline install with no frameworks.
 
-### Owner decision
+## v8.1 · Public launch
 
-Keep `@artsen/middle-management` private and `UNLICENSED` until the owner decides on rights, visibility, naming and a distribution channel. Private release files support local installation today. Public npm and CDN publication remain open.
+**Decision** — John Crafts approved MIT for both code and artwork, public GitHub distribution, the unscoped `middle-management` npm name, jsDelivr, a hosted playground and a portfolio entry. The [GitHub release](https://github.com/Artsen/middle-management/releases/tag/v8.1.0) provides a downloadable package independently of registry availability.
+
+- [x] Audit repository history, release contents, pull requests and workflow logs for sensitive data.
+- [x] Review [artwork provenance and third-party usage](NOTICE.md). The renderer ships no external art or runtime dependencies.
+- [x] Include [MIT](LICENSE) in the code, artwork distribution and package metadata.
+- [ ] Establish ownership of `middle-management` on npm. A registry lookup alone does not reserve a name.
+- [x] Update the public README, contribution guide and security policy.
+- [ ] Confirm anonymous access to the repository, release and documentation.
+- [ ] Verify secret scanning, push protection and the required main-branch CI check.
+- [ ] Publish the versioned package and validate the [trusted publishing workflow](.github/workflows/publish.yml) with npm.
+- [ ] Test version-pinned jsDelivr browser imports from GitHub and npm.
+- [ ] Verify the [live playground](https://middle-management.johncrafts.com/) and documentation on desktop and mobile.
+- [x] Install the tarball into an independent consumer. Exercise both module formats and the three bindings.
+- [ ] Verify the project on [JohnCrafts.com](https://johncrafts.com/).
+
+**Compatibility** — The six single-character distributions matched the full renderer on 20,088 samples. The default drawings and transitions matched v8.0.0 on 261,900 samples. To repeat the historical check, run `node checks/compare-v6.cjs /path/to/v8.0.0/middle.js --v8`.
 
 ## Blockers
 

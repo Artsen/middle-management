@@ -1,11 +1,11 @@
 // Every entry coexists with the full cast without redeclaring its global.
-import M, { type Character, type Actor } from '@artsen/middle-management'
-import boss from '@artsen/middle-management/boss'
-import robot, { mount, type Character as Robot } from '@artsen/middle-management/robot'
-import octo from '@artsen/middle-management/octo'
-import ghost from '@artsen/middle-management/ghost'
-import skeleton from '@artsen/middle-management/skeleton'
-import alien from '@artsen/middle-management/alien'
+import M, { type Character, type Actor } from 'middle-management'
+import boss from 'middle-management/boss'
+import robot, { mount, type Character as Robot } from 'middle-management/robot'
+import octo from 'middle-management/octo'
+import ghost from 'middle-management/ghost'
+import skeleton from 'middle-management/skeleton'
+import alien from 'middle-management/alien'
 
 const ids: readonly ['boss', 'robot', 'octo', 'ghost', 'skeleton', 'alien'] = [
   boss.characters[0], robot.characters[0], octo.characters[0],

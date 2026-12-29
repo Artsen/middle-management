@@ -1,14 +1,14 @@
 // Compile consumer code against both the full cast and a single-character import.
 import { createElement, createRef } from 'react'
 import { h, ref } from 'vue'
-import { type Actor } from '@artsen/middle-management'
-import robot from '@artsen/middle-management/robot'
-import { defineStatusActor } from '@artsen/middle-management/element'
-import { defineStatusActor as defineRobot } from '@artsen/middle-management/element/factory'
-import { StatusActor as ReactActor } from '@artsen/middle-management/react'
-import { createStatusActor as createReact } from '@artsen/middle-management/react/factory'
-import { StatusActor as VueActor, type StatusActorRef } from '@artsen/middle-management/vue'
-import { createStatusActor as createVue } from '@artsen/middle-management/vue/factory'
+import { type Actor } from 'middle-management'
+import robot from 'middle-management/robot'
+import { defineStatusActor } from 'middle-management/element'
+import { defineStatusActor as defineRobot } from 'middle-management/element/factory'
+import { StatusActor as ReactActor } from 'middle-management/react'
+import { createStatusActor as createReact } from 'middle-management/react/factory'
+import { StatusActor as VueActor, type StatusActorRef } from 'middle-management/vue'
+import { createStatusActor as createVue } from 'middle-management/vue/factory'
 
 const props = {
   character:'robot', action:'Typing', speed:1.2, paused:true,

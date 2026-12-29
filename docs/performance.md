@@ -4,17 +4,17 @@ Use [one character](api.md#single-character-imports) for a fixed status indicato
 
 ## Script sizes
 
-These are v8 classic browser files, measured in bytes without a bundler. Gzip uses Node’s level 9. ESM and CommonJS have slightly different wrappers. The package archive includes every prebuilt format and is about 1.2 MB compressed. Only the scripts the app uses need to reach the browser.
+These are v8.1 classic browser files, measured in bytes without a bundler. Gzip uses Node’s level 9. ESM and CommonJS have slightly different wrappers. The package archive includes every prebuilt format and is about 1.2 MB compressed. Only the scripts the app uses need to reach the browser.
 
 | Script | Raw bytes | Gzip bytes | Reduction from full cast |
 | --- | ---: | ---: | ---: |
-| `middle.js` | 666,390 | 257,325 | — |
-| `characters/boss.js` | 260,242 | 96,798 | 62% |
-| `characters/robot.js` | 225,717 | 84,968 | 67% |
-| `characters/octo.js` | 122,221 | 47,240 | 82% |
-| `characters/ghost.js` | 67,095 | 26,809 | 90% |
-| `characters/skeleton.js` | 73,725 | 29,141 | 89% |
-| `characters/alien.js` | 74,783 | 29,740 | 88% |
+| `middle.js` | 667,462 | 258,426 | — |
+| `characters/boss.js` | 261,317 | 97,852 | 62% |
+| `characters/robot.js` | 226,792 | 85,998 | 67% |
+| `characters/octo.js` | 123,296 | 47,946 | 81% |
+| `characters/ghost.js` | 68,170 | 27,522 | 89% |
+| `characters/skeleton.js` | 74,800 | 29,879 | 88% |
+| `characters/alien.js` | 75,858 | 30,545 | 88% |
 
 ## Multiple actors
 
@@ -24,7 +24,7 @@ Run `npm ci`, `npx playwright install chromium`, then `npm run benchmark`. Set `
 
 The time columns measure the frame callback plus a forced layout. Frames per second use the interval between browser callbacks, including missed refreshes. These are diagnostic measurements on a single host. Rendering cost varies with the drawing, device and page load. A smaller transfer alone does not make the same Robot cheaper to draw.
 
-### Local results
+### Local results for the v8.0 renderer
 
 Three runs in headless Chromium 143 on a shared Linux x64 host with Node 24.24.0 gave the following results. The time columns are medians across runs. The last column shows the lowest and highest average frame rate observed. Other checks were running on the host, so treat the range as a guide and profile the actual app on its target hardware.
 

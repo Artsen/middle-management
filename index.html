@@ -4,7 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="light">
-<title>Middle Management · Full Cast v8</title>
+<title>Middle Management · Animated SVG status indicators</title>
+<meta name="description" content="Try six animated characters and 50 actions for loading screens, progress and app events. Customize a character, copy the code or save a static SVG.">
+<meta name="theme-color" content="#f5f5f2">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48' fill='white' stroke='%23171715' stroke-width='4' stroke-linejoin='round'%3E%3Cpath d='M5 20H43V42H5ZM5 20L3 12L40 4L42 12ZM10 18L14 10M22 16L26 8M33 14L37 5'/%3E%3Cpath d='M20 26L30 31L20 36Z' fill='%23171715' stroke-width='2'/%3E%3C/svg%3E">
 <style>
 *{box-sizing:border-box}
 :root{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;color:#141413;background:#f5f5f2;--rule:#deded8;--gray:#62625c;--paper:#fff}
@@ -427,6 +430,7 @@ nav [data-mode=configure] svg{width:15px;height:15px}
 .exportBar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
 #copyResult{margin-left:auto;font-size:12px;color:var(--gray)}
 #snippet{display:block;margin:12px 0 0;border:0;border-radius:10px;width:100%;resize:vertical;min-height:120px;height:234px;padding:12px 15px;white-space:pre;overflow:auto;color:#171715;background:#f6f6f3;font:13px/1.6 ui-monospace,Consolas,monospace;tab-size:2}
+#installHelp{display:inline-block;margin-top:6px;font-size:13px;font-weight:600}
 #snippetHint{font-size:13px;line-height:1.5;color:var(--gray);padding-top:10px}
 @media(max-width:940px){
  .designer{gap:16px;padding:16px;grid-template-columns:minmax(0,1fr) minmax(385px,1.12fr)}
@@ -475,12 +479,90 @@ nav [data-mode=configure] svg{width:15px;height:15px}
  .fields .palettes{gap:3px}
  .fields label,.fields .subhead{font-size:12px}
 }
+/* Keep the cast in view. Examples use the same event controls as App events. */
+header{display:grid;grid-template-columns:minmax(0,1fr) auto auto;column-gap:22px;row-gap:6px}
+header .brand{grid-column:1;grid-row:1}
+#roster,#size{grid-column:3;grid-row:1/3}
+.tagline{grid-column:1;grid-row:2;line-height:1.4;font-size:15px;color:var(--gray);letter-spacing:-.012em}
+.projectLinks{display:flex;gap:17px;align-items:center;grid-column:2;grid-row:1/3}
+a,summary{color:inherit;text-underline-offset:.22em}
+a:focus-visible,summary:focus-visible,textarea:focus-visible{outline:3px solid #171715;outline-offset:3px;border-radius:4px}
+.projectLinks a,footer a,footer summary{font-weight:600;text-decoration:none}
+.projectLinks a{display:inline-flex;align-items:center;gap:4px;font-size:14px;min-height:36px}
+.projectLinks svg{height:12px;width:12px}
+.projectLinks a:hover,footer a:hover,footer summary:hover{text-decoration:underline}
+#examples{margin:23px 3px 0}
+.exampleTitle{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+#useInApp{min-height:36px;padding:8px 13px;font-size:13px;display:inline-flex;align-items:center;gap:7px}
+.exampleList{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.exampleList button{display:flex;align-items:center;gap:7px;padding:9px 13px 9px 5px;text-align:left;background:white;border:1px solid var(--rule);border-radius:13px;font-size:14px}
+.exampleList button:hover{border-color:#171715}
+.exampleList button svg{width:68px;height:68px}
+.exampleList button::after{content:"";margin-left:auto;width:0;height:0;border:5px solid transparent;border-left:8px solid currentColor;border-right:0}
+.exampleList small{display:block;color:var(--gray);font-weight:400;font-size:12px;margin-top:4px;line-height:1.25}
+footer{border-top:1px solid var(--rule);padding:18px 0 0;margin:25px 3px 0;display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:12px;color:var(--gray);font-size:13px;line-height:1.5}
+footer details{flex:1;min-width:0}
+footer summary{cursor:pointer;text-align:right;list-style-position:inside}
+footer details[open]{flex-basis:100%}
+footer details[open] summary{text-align:left}
+#license{white-space:pre-wrap;overflow-wrap:anywhere;font:12px/1.55 ui-monospace,Consolas,monospace;color:#171715}
+#scriptChoice{display:flex;gap:9px;align-items:center;flex-wrap:wrap;margin-top:12px;font-size:12px;font-weight:600}
+#scriptChoice .mono{font-size:10px}
+#scriptChoice small{font-size:12px;line-height:1.5;font-weight:400;color:var(--gray)}
+@media(min-width:781px){
+ header{margin-bottom:12px}
+ #stage.full.live:not(.studioStage) .figure{max-width:clamp(159px,calc(50svh - 234px),258px)}
+}
+@media(max-width:945px){
+ .exampleList{gap:7px}
+ .exampleList button{padding:7px 10px 7px 4px;gap:3px;font-size:13px}
+ .exampleList button svg{width:56px;height:56px}
+ .exampleList small{font-size:11px}
+}
+@media(max-width:780px){
+ header{grid-template-columns:1fr auto;gap:3px 8px;margin-bottom:9px}
+ #roster,#size{grid-row:1;grid-column:2;justify-self:end}
+ .projectLinks{grid-row:2;grid-column:2;justify-self:end;gap:13px}
+ .projectLinks a{font-size:13px;min-height:30px}
+ .tagline{font-size:14px}
+ .exampleList{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .exampleList button{gap:6px}
+}
+@media(max-width:535px){
+ header{grid-template-columns:minmax(0,1fr) auto;column-gap:2px;margin-bottom:5px}
+ .tagline{font-size:12px;letter-spacing:-.01em}
+ .projectLinks{gap:13px}
+ .projectLinks a{font-size:12px;gap:3px}
+ .projectLinks svg{width:10px;height:10px}
+ #examples{margin-top:17px}
+ .exampleTitle h2{font-size:16px}
+ #useInApp{font-size:12px;padding:7px 9px}
+ .exampleList button{gap:1px;font-size:12px;padding:6px 7px 6px 2px}
+ .exampleList button svg{width:47px;height:47px}
+ .exampleList button::after{border-width:4px 0 4px 6px}
+ footer{font-size:12px;gap:7px;padding-top:13px}
+}
+@media(max-width:380px){
+ .projectLinks{gap:10px}
+ .tagline span{display:none}
+ .projectLinks a,.tagline{font-size:11px}
+ .exampleList button::after{display:none}
+ .exampleList small{font-size:10px}
+ .exampleList button svg{width:43px;height:43px}
+ footer{font-size:11px;gap:4px}
+}
 </style></head>
 <body>
 <main>
 <header>
 <div class="row brand"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="3.5" aria-hidden="true"><path d="M5 20H43V39Q43 43 39 43H9Q5 43 5 39Z" fill="white"/><path d="M5 20L3 12L40 4L42 12Z" fill="white"/><path d="M10 18L14 10M22 16L26 8M33 14L37 5"/><path d="M20 26L30 31L20 37Z" fill="currentColor" stroke-width="2.5"/></svg>
-<h1>Middle Management</h1></div><label id="roster"><span class="mono">Cast</span><select id="lineup" aria-label="Cast to display">
+<h1>Middle Management</h1></div>
+<p class="tagline">Give your loading screens <span>a little </span>character.</p>
+<div class="projectLinks">
+ <a href="https://github.com/Artsen/middle-management/blob/main/docs/api.md" target="_blank" rel="noopener noreferrer">Docs<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M2 10L10 2M2 2H10V10"/></svg></a>
+ <a href="https://github.com/Artsen/middle-management" target="_blank" rel="noopener noreferrer">GitHub<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M2 10L10 2M2 2H10V10"/></svg></a>
+</div>
+<label id="roster"><span class="mono">Cast</span><select id="lineup" aria-label="Cast to display">
 <option value="all">All six</option><option value="new">New trio</option><option value="classic">Original trio</option></select></label>
 <span id="size" class="mono" hidden>6 characters</span>
 </header>
@@ -606,8 +688,18 @@ nav [data-mode=configure] svg{width:15px;height:15px}
     <button id="copySnippet" class="solid"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M7 7H17V18H7ZM13 7V2H2V13H7"/></svg>Copy code</button>
    </div>
   </div>
+  <div id="scriptChoice" hidden>
+   <span class="mono" id="sourceLabel">Script source</span>
+   <div class="switches" id="scriptSources" role="group" aria-labelledby="sourceLabel">
+    <button data-source="local" aria-pressed="true">Local file</button>
+    <button data-source="github" aria-pressed="false">GitHub CDN</button>
+    <button data-source="npm" aria-pressed="false">npm CDN</button>
+   </div>
+   <small id="sourceHint"></small>
+  </div>
   <textarea id="snippet" aria-label="Integration code" readonly spellcheck="false" wrap="off"></textarea>
   <p id="snippetHint"></p>
+  <a id="installHelp" href="https://github.com/Artsen/middle-management#readme" target="_blank" rel="noopener noreferrer">Installation guide</a>
  </div>
 </section>
 <div class="lower" id="playerControls">
@@ -618,6 +710,42 @@ nav [data-mode=configure] svg{width:15px;height:15px}
 <label class="tempo"><span class="mono">Speed</span><select id="speed" aria-label="Playback speed"><option value=".25">0.25×</option><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="1.5">1.5×</option></select></label>
 </div>
 </div><p id="hint"></p>
+<section id="examples" aria-labelledby="examplesTitle" hidden>
+ <div class="exampleTitle">
+  <h2 id="examplesTitle">Try an app event</h2>
+  <button id="useInApp" class="solid"><span id="getCodeLabel">Get the code</span><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 9H16M10 3L16 9L10 15"/></svg></button>
+ </div>
+ <div class="exampleList">
+  <button data-demo="ai"><span>AI request<small>Wait for a reply</small></span></button>
+  <button data-demo="upload"><span>Stalled upload<small>Resume at 64%</small></span></button>
+  <button data-demo="search"><span>Slow search<small>Watch them panic</small></span></button>
+  <button data-demo="404"><span>Missing page<small>Try a 404</small></span></button>
+ </div>
+</section>
+<footer>
+ <span>v8.1.0 · By <a href="https://johncrafts.com/" target="_blank" rel="noopener noreferrer">John Crafts</a></span>
+ <details><summary>MIT license · Code &amp; art</summary><pre id="license">MIT License
+
+Copyright (c) 2026 John Crafts
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.</pre></details>
+</footer>
 </main>
 <script src="middle.js"></script>
 <script>
@@ -627,6 +755,7 @@ const names=Object.fromEntries(M.characters.map(k=>[k,k.charAt(0).toUpperCase()+
 const groups={all:M.characters,classic:M.characters.slice(0,3),new:M.characters.slice(3)}
 const showing=()=>groups[$('lineup').value]
 const choices=new Map()
+let lastLive=null
 const facing={...M.defaultFacing}
 let swapCast=['boss','robot'],swapRoles=['Typing','Orders']
 const actions=Object.keys(M.actions)
@@ -694,6 +823,7 @@ function actor(kind,action,start,slot){
  flip.onclick=()=>{
    facing[kind]=facing[kind]==='left'?'right':'left'
    showFacing()
+   if(view==='live'){lastLive=kind;markCode()}
    if(api)api.face(facing[kind])
    else draw()
    if(studioMode()&&crew[0]?.kind===kind){
@@ -736,7 +866,7 @@ function actor(kind,action,start,slot){
    api=M.mount(host,kind,initial,{facing:facing[kind]})
    api.speed(Number($('speed').value))
    if(studioMode())return studioActor(kind,api,host,label)
-   const list=menu(actions,n=>n,initial,names[kind]+' action',n=>{api.set(n);choices.set(kind,n);mark()})
+   const list=menu(actions,n=>n,initial,names[kind]+' action',n=>{api.set(n);choices.set(kind,n);lastLive=kind;mark()})
    label.append(list)
    return {kind,api,list}
  }
@@ -842,6 +972,7 @@ const bank=actions.map(n=>{
  b.dataset.category=sections.find(section=>section.items.includes(n)).key
  b.onclick=()=>{
    if(view==='live'){
+     if(!showing().includes(lastLive))lastLive=showing().includes('robot')?'robot':crew[0].kind
      for(const c of crew){choices.set(c.kind,n);c.api.set(n);c.list.value=n}
      mark()
    }else{
@@ -853,7 +984,11 @@ const bank=actions.map(n=>{
  $('bank').append(b)
  return b
 })
+function markCode(){
+ $('getCodeLabel').textContent=showing().includes(lastLive)?'Get '+names[lastLive]+' code':'Get the code'
+}
 function mark(){
+ if(view==='live')markCode()
  const label=view==='live'?(crew.length===6?'All six':'All three'):view==='tour'?'Playing '+String(tour.indexOf(selected)+1).padStart(2,'0')+' / '+tour.length:'Action'
  $('bankLabel').textContent=label
  let next=category
@@ -876,6 +1011,7 @@ function enter(mode,run=!reduce,keep=false){
  end=mode==='tour'?(selected==='Idle'?149:selected==='Typing'?359:selected==='Reading'||selected==='Experiment'?305:269):mode==='solo'&&solo==='octo'&&selected==='Typing'?959:479; $('frame').max=end
  const configuring=mode==='configure'
  const group=mode!=='solo'&&mode!=='swap'&&!configuring
+ $('examples').hidden=mode!=='live'
  $('roster').hidden=!group
  $('size').hidden=group||configuring
  $('configure').hidden=!configuring
@@ -919,6 +1055,7 @@ $('v6Tour').onclick=()=>versionTour(previousAdditions)
 $('toggle').onclick=()=>pause(!paused)
 $('reset').onclick=()=>{
  if(view==='live')for(const c of crew){
+   lastLive=null
    choices.delete(c.kind)
    facing[c.kind]=M.defaultFacing[c.kind]
  }
@@ -1239,7 +1376,7 @@ const designer=(()=>{
  const surface=$('previewSurface'),host=$('previewActor'),editor=$('snippet'),result=$('copyResult')
  const system=matchMedia('(prefers-color-scheme: dark)'),motion=matchMedia('(prefers-reduced-motion: reduce)')
  const props=['stroke','fill','backdrop'],colors={}
- let theme='dark',format='js',instance,stopped=motion.matches
+ let theme='dark',format='js',scriptSource='local',instance,stopped=motion.matches
  let overrides={}
  for(const k of M.characters)character.append(new Option(names[k],k))
  actionMenu(action)
@@ -1322,7 +1459,8 @@ const designer=(()=>{
  }
  function staticImage(){
    const svg=M.frameSVG(character.value,action.value,0,0,options())
-   return svg.replace('<svg ','<svg width="'+size.value+'" height="'+size.value+'" ')
+   return svg.replace('<svg ','<svg width="'+size.value+'" height="'+size.value+'" ')+
+     '\n<!--\n'+$('license').textContent+'\n-->'
  }
  // Escape attributes as HTML and string literals as JavaScript. Protect an
  // inline script or a Vue SFC even when a label contains closing markup.
@@ -1330,7 +1468,7 @@ const designer=(()=>{
  const literal=s=>JSON.stringify(s).replace(/[<>&\u2028\u2029]/g,ch=>'\\u'+ch.charCodeAt(0).toString(16).padStart(4,'0'))
  function snippet(){
    const k=character.value,a=action.value,opts=options(),w=size.value+'px',rate=Number(speed.value)
-   const base='@artsen/middle-management/'
+   const base='middle-management/'
    const paused=stopped&&!motion.matches
    const settings={character:k,action:a,...opts}
    if(rate!==1)settings.speed=rate
@@ -1349,9 +1487,12 @@ const designer=(()=>{
     case 'html': {
      const host='<div id="status-actor">'+attr(opts.label).replace(/[\u2028\u2029]/g,' ')+'</div>'
      const html=format==='html'
+     const src=scriptSource==='local'?'./'+k+'.js':
+       'https://cdn.jsdelivr.net/'+(scriptSource==='github'
+         ?'gh/Artsen/middle-management@v8.1.0':'npm/middle-management@8.1.0')+'/characters/'+k+'.js'
      return [
       ...(html
-        ?[host,'<script src="./'+k+'.js"><\/script>','<script>']
+        ?[host,'<script src="'+src+'"><\/script>','<script>']
         :['// HTML: '+host,"import { mount } from '"+base+k+"'"]),
       "const host = document.getElementById('status-actor')",
       'Object.assign(host.style, '+css+')',
@@ -1384,10 +1525,20 @@ const designer=(()=>{
    editor.value=snippet()
    editor.scrollTop=editor.scrollLeft=0
    result.textContent=''
+   $('installHelp').hidden=format==='svg'||(format==='html'&&scriptSource!=='local')
+   $('installHelp').textContent=format==='html'?'Download character scripts':'Installation guide'
+   $('installHelp').href='https://github.com/Artsen/middle-management'+(format==='html'?'/releases/download/v8.1.0/characters-v8.1.zip':'#readme')
+   $('scriptChoice').hidden=format!=='html'
+   for(const b of $('scriptSources').children)b.setAttribute('aria-pressed',String(scriptSource===b.dataset.source))
+   $('sourceHint').textContent=scriptSource==='npm'
+     ?'Requires v8.1.0 on npm. Until then, choose GitHub CDN.'
+     :scriptSource==='github'?'jsDelivr · GitHub release v8.1.0':'Works offline'
    $('snippetHint').textContent=format==='svg'
      ?'This is the first settled frame at the selected size. It needs no JavaScript. When using an image file, set alt text on the image.'
      :format==='html'
-       ?'Place '+character.value+'.js next to your HTML file and paste this into the body. No bundler needed.'
+       ?scriptSource==='local'
+         ?'Place '+character.value+'.js next to your HTML file and paste this into the body. No bundler needed.'
+         :'Paste this into the body. The page loads only '+character.value+'.js from jsDelivr and needs an internet connection.'
      :format==='js'
        ?'Use the HTML host in your page and the import in your module. Only the selected character loads.'
        :format==='element'
@@ -1446,6 +1597,7 @@ const designer=(()=>{
  }
  $('clearPalette').onclick=()=>{overrides={};refresh()}
  for(const b of $('codeFormats').children)b.onclick=()=>{format=b.dataset.format;refresh()}
+ for(const b of $('scriptSources').children)b.onclick=()=>{scriptSource=b.dataset.source;updateSnippet()}
  system.addEventListener('change',()=>{if(theme==='auto')refresh()})
  motion.addEventListener('change',()=>{
    stopped=motion.matches
@@ -1469,12 +1621,49 @@ const designer=(()=>{
    link.click()
    setTimeout(()=>URL.revokeObjectURL(url),30000)
  }
- return {open,close}
+ function useActor(k,pose,direction){
+   character.value=k
+   action.value=pose
+   side.value=direction
+   speed.value=$('speed').value
+ }
+ return {open,close,useActor}
 })()
+
+// Launch local examples with real task handles. The host app supplies the outcome.
+const examples={
+ ai:['robot','Thinking'],upload:['ghost','Worried'],search:['boss','Searching'],'404':['skeleton','Confused']
+}
+function launchDemo(key){
+ $('preset').value=key
+ enter('events',!paused)
+ begin()
+ if(key==='upload'){
+   broadcast(jobs,'progress',64)
+   broadcast(jobs,'stall')
+ }
+}
+function showPanel(mode){
+ document.querySelector('[data-mode="'+mode+'"]').focus({preventScroll:true})
+ document.querySelector('nav').scrollIntoView({block:'start'})
+}
+for(const b of document.querySelectorAll('[data-demo]')){
+ const key=b.dataset.demo,[kind,action]=examples[key]
+ b.insertAdjacentHTML('afterbegin',M.frameSVG(kind,action,.5,.5,{label:''}))
+ b.onclick=()=>{launchDemo(key);showPanel('events')}
+}
+$('useInApp').onclick=()=>{
+ const actor=crew.find(c=>c.kind===lastLive)
+ if(actor)designer.useActor(actor.kind,actor.api.state,facing[actor.kind])
+ enter('configure')
+ showPanel('configure')
+}
 
 const hash=location.hash.slice(1)
 if(Object.hasOwn(groups,hash))$('lineup').value=hash
-if(hash==='v7'||hash==='v6'){
+if(hash.startsWith('demo-')&&Object.hasOwn(examples,hash.slice(5))){
+ launchDemo(hash.slice(5))
+}else if(hash==='v7'||hash==='v6'){
  tour=hash==='v7'?additions:previousAdditions;enter('tour',!reduce)
 }else if(M.characters.includes(hash)){
  solo=hash

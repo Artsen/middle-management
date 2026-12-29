@@ -6,7 +6,7 @@ import M, {
   type SequenceOptions, type SequenceStep, type StepEvent, type TimedStep,
   type Task, type TaskOptions, type TaskStatus,
   type Action, type Actor, type API, type Beat, type Character, type Facing, defaultFacing
-} from '@artsen/middle-management'
+} from 'middle-management'
 
 const api: API = globalThis.MiddleManagement
 const kind: Character = characters[0]
@@ -121,7 +121,7 @@ cues('alien', 'Typing').scan
 // @ts-expect-error The active target is read-only.
 actor.state = 'Waiting'
 
-const themed: import('@artsen/middle-management').AppearanceOptions = {
+const themed: import('middle-management').AppearanceOptions = {
   theme: 'auto', stroke: '#311', fill: '#fff', label: 'Checking your draft'
 }
 actor.appearance(themed)

@@ -57,7 +57,7 @@ To update the [gallery](docs/gallery.md), run `npm run gallery` and review the r
 
 For v6, compare against a trusted `middle.js` from [v5.0.0](https://github.com/Artsen/middle-management/releases/tag/v5.0.0) with `node checks/compare-v5.cjs /path/to/v5/middle.js`. This checks the original cues and 49,140 samples. For v7, run `node checks/compare-v6.cjs /path/to/v6.1/middle.js` with a trusted copy from [v6.1.0](https://github.com/Artsen/middle-management/releases/tag/v6.1.0). It checks each prior cue, every 60 Hz frame through eight seconds and eight samples of each previous route. Run `node scripts/preview.cjs` to rebuild the silent v7 showcase with FFmpeg and libx264.
 
-For v8, run `node checks/compare-v6.cjs /path/to/v7/middle.js --v7` with the [v7.0.0 renderer](https://github.com/Artsen/middle-management/releases/download/v7.0.0/middle.js). This checks 261,900 default SVGs. When changing the core or its types, run `npm run build` before `npm run check`. Commit regenerated character files. To package the classic scripts for an internal release, run `(cd characters && zip -j ../dist/characters-v8.zip *.js ../NOTICE.md)` after building.
+For v8, run `node checks/compare-v6.cjs /path/to/v7/middle.js --v7` with the [v7.0.0 renderer](https://github.com/Artsen/middle-management/releases/download/v7.0.0/middle.js). This checks 261,900 default SVGs. When changing the core or its types, run `npm run build` before `npm run check`. Commit regenerated character files. To package the classic scripts for an internal release, run `(cd characters && zip -j ../dist/characters-v8.1.zip *.js ../LICENSE ../NOTICE.md)` after building.
 
 Follow the [roadmap](ROADMAP.md) when picking the next milestone or recording an unresolved issue.
 
@@ -71,4 +71,18 @@ Run `node scripts/screenshots.cjs --player` to refresh the playground screenshot
 
 Work on a branch and keep each change focused. Describe the behavior, provide steps to reproduce it and list the checks you ran. Commit the lockfile with dependency changes. Keep generated `dist/` files, local credentials, real prompts and private model output out of Git.
 
-Before sharing an internal build, check `npm pack --dry-run`. See the [usage notice](NOTICE.md) and [security guidance](SECURITY.md).
+Before sharing a build, check `npm pack --dry-run`. See the [usage notice](NOTICE.md) and [security guidance](SECURITY.md).
+
+
+## Public contributions
+
+Open an [issue](https://github.com/Artsen/middle-management/issues/new/choose) for an animation defect or propose a new action. Include an offline example and the browser version if applicable. For a security issue follow [private reporting instructions](SECURITY.md).
+
+Fork the repository, branch from main and run `npm run build` and `npm run check`. Include only the intended changes. For code or art you did not create entirely yourself, identify the source, license and any AI-assisted steps. Submit only material you can contribute under this project’s [MIT license](LICENSE). Keep third-party marks and proprietary artwork out of the examples.
+
+## Release checks
+
+1. Review the tag, license, provenance and [launch checklist](ROADMAP.md#v81--public-launch). Run `npm run check`, regenerate the strips and check for unintended changes.
+2. Pack with `npm pack --ignore-scripts --pack-destination dist`. Test the archive in an empty project. Include the browser scripts, standalone HTML files, package and SHA-256 checksums in the GitHub release.
+3. After initial npm ownership is established, configure GitHub Actions as trusted publisher for `Artsen/middle-management`, workflow `publish.yml`, environment `npm`. Use the protected main branch and a stable release tag pointing to the same commit. Run **Publish to npm** manually with that tag. A newly configured connection must complete its first successful use within two days. See [npm trusted publishing](https://docs.npmjs.com/trusted-publishers/).
+4. Verify the public registry version, integrity and a clean consumer install. Test both jsDelivr origins against the released scripts and check the live playground on desktop and mobile. Record the verified result in the roadmap. Never republish an existing version.

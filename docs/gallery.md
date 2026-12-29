@@ -2,7 +2,7 @@
 
 [Overview](../README.md) · [Action sheets](#action-sheets) · [Frame strips](#frame-strips) · [Player screenshots](#player-screenshots)
 
-Open [index.html](../index.html) in a local copy and choose [Configure](#configure) to try a character in your app. Choose **New in v7** to tour the 26 most recent actions. Use **Compare** to pause all six characters on a beat. The left and right arrows move one frame at a time.
+Try the [live playground](https://middle-management.johncrafts.com/) or open [index.html](../index.html) in a local copy and choose [Configure](#configure) to try a character in your app. Choose **New in v7** to tour the 26 most recent actions. Use **Compare** to pause all six characters on a beat. The left and right arrows move one frame at a time.
 
 [![The Boss builds, the Robot sorts, Octo drinks coffee, the Ghost paints, the Skeleton digs and the Alien scans. Each takes a different break.](images/workshop.gif)](images/workshop.gif)
 
@@ -109,7 +109,7 @@ Each SVG has five frames per character. The frame numbers above each column use 
 
 ### Configure
 
-Choose **Configure** or open the playground with `#configure`. Pick a character and action, try both directions, then match the preview background to your app. The drawing keeps its transparent surroundings. **Copy code** supports JavaScript, HTML, Web Component, React, Vue and static SVG. **Save SVG** downloads the settled pose with your colors and accessible label.
+Choose **Configure** or open the playground with `#configure`. Pick a character and action, try both directions, then match the preview background to your app. The drawing keeps its transparent surroundings. For HTML, use **Local file** or a pinned jsDelivr script. **Copy code** supports JavaScript, HTML, Web Component, React, Vue and static SVG. **Save SVG** downloads the settled pose with your colors and accessible label.
 
 [![Configure showing Robot Typing on a dark surface, the contrast checks and the JavaScript import.](images/configure.png)](images/configure.png)
 
