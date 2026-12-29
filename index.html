@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="light">
-<title>Middle Management · Full Cast v7</title>
+<title>Middle Management · Full Cast v8</title>
 <style>
 *{box-sizing:border-box}
 :root{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;color:#141413;background:#f5f5f2;--rule:#deded8;--gray:#62625c;--paper:#fff}
@@ -374,6 +374,107 @@ nav [data-mode=sequence]{margin-left:8px}
  #trail{font-size:10px}
  #trail span+span:before{margin-right:2px}
 }
+/* Configure runs one real mount, independent of Live and the two editors. */
+nav [data-mode=configure]{display:inline-flex;align-items:center;justify-content:center;gap:6px}
+nav [data-mode=configure] svg{width:15px;height:15px}
+#configure{font-size:14px}
+.designer{display:grid;grid-template-columns:1fr 1.13fr;gap:26px;padding:22px 24px}
+.designer *{min-width:0}
+#configure button,#configure select{border-color:var(--rule);font-size:13px;padding:7px 11px;min-height:36px}
+#configure button.solid,#configure button[aria-pressed=true]{border-color:#171715}
+#configure select{width:100%;background:white}
+.sample{display:flex;flex-direction:column;gap:12px}
+#previewSurface{border-radius:12px;position:relative;display:flex;flex:1;min-height:330px;align-items:center;justify-content:center;flex-direction:column;padding:12px 10px 38px}
+#previewActor{max-width:100%;aspect-ratio:1}
+#previewActor svg{display:block;width:100%;height:100%}
+#previewCaption{position:absolute;bottom:17px;max-width:93%;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;font-size:14px;font-weight:600;letter-spacing:-.01em}
+.sample .transport{justify-content:space-between;flex-wrap:wrap}
+#configure #previewSpeed{width:auto;min-width:68px}
+#previewToggle{min-width:86px}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:13px 16px;align-content:space-between}
+.fields .wide{grid-column:1/-1}
+.fields label,.sizeField,.colorPanel>div{display:grid;gap:6px;align-content:start}
+.fields label,.fields .subhead{font-size:13px;font-weight:650;letter-spacing:-.01em}
+.fields .mono{font-size:11px}
+.fields input[type=text]{background:white;min-height:36px;color:inherit;border:1px solid var(--rule);border-radius:8px;padding:8px 11px;font:inherit;font-size:14px;width:100%}
+.fields input[type=text][aria-invalid=true]{border:2px solid #9b251c}
+.fields input[type=text]:disabled{background:#f6f6f3;color:var(--gray)}
+.fields input[type=checkbox]{accent-color:#171715;width:15px;height:15px}
+.fields .sectionHead,.fields .sectionHead label,.fields .rangeRow{display:flex;align-items:center;gap:5px}
+.fields .sectionHead{justify-content:space-between;min-height:20px}
+.fields .sectionHead label{font-weight:500;color:var(--gray)}
+.fields .rangeRow{min-height:36px;gap:10px}
+.fields output{min-width:47px;text-align:right;font-size:12px;text-transform:none}
+.fields .colorPanel{display:grid;gap:12px;grid-template-columns:repeat(3,minmax(0,1fr))}
+.fields .swatch{display:flex;align-items:center;border-radius:8px;border:1px solid var(--rule);gap:2px;padding:3px 5px}
+.swatch input[type=color]{height:28px;flex:none;width:28px;cursor:pointer;appearance:none;background:transparent;border:0;padding:0}
+.swatch input[type=color]::-webkit-color-swatch-wrapper{padding:2px}
+.swatch input[type=color]::-webkit-color-swatch{border:1px solid #0003;border-radius:5px}
+.swatch input[type=color]::-moz-color-swatch{border:1px solid #0003;border-radius:5px}
+.fields .swatch input[type=text]{padding:4px;font:500 13px/1.2 ui-monospace,monospace;min-height:25px;border-color:transparent;text-transform:uppercase}
+.fields .swatch input:focus-visible{outline:2px solid #111;outline-offset:1px;border-radius:5px}
+.fields .swatch:has([aria-invalid=true]){outline:2px solid #9b251c}
+.fields .palettes{display:flex;align-items:center;justify-content:space-between;gap:8px;border-top:1px solid var(--rule);padding-top:12px}
+.switches{display:flex;align-items:center;padding:3px;border-radius:10px;gap:1px;background:#f4f4f1}
+#configure .switches button{color:var(--gray);flex:1 1 auto;padding:6px 11px;min-height:30px;font-size:12px;border-radius:7px;white-space:nowrap;border-color:transparent}
+#configure .switches button[aria-pressed=true]{color:inherit;background:white;border-color:#dddcd6;box-shadow:0 1px 2px #1818140d}
+#configure .switches button:focus-visible{z-index:1}
+#configure #clearPalette{padding:3px 0;border:0;background:transparent;line-height:1.2;font-weight:600;text-decoration:underline;text-underline-offset:3px;min-height:30px;font-size:12px}
+#clearPalette:disabled{color:var(--gray);opacity:.8;cursor:default}
+#contrast{font-size:12px;line-height:1.55;letter-spacing:.005em;font-variant-numeric:tabular-nums;color:var(--gray)}
+#contrast[data-warning=true]{color:#8a3210;font-weight:600}
+.export{border-top:1px solid var(--rule);padding:16px 24px 20px}
+.exportBar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+#copyResult{margin-left:auto;font-size:12px;color:var(--gray)}
+#snippet{display:block;margin:12px 0 0;border:0;border-radius:10px;width:100%;resize:vertical;min-height:120px;height:234px;padding:12px 15px;white-space:pre;overflow:auto;color:#171715;background:#f6f6f3;font:13px/1.6 ui-monospace,Consolas,monospace;tab-size:2}
+#snippetHint{font-size:13px;line-height:1.5;color:var(--gray);padding-top:10px}
+@media(max-width:940px){
+ .designer{gap:16px;padding:16px;grid-template-columns:minmax(0,1fr) minmax(385px,1.12fr)}
+ .fields{gap:11px}
+ .fields .colorPanel{gap:6px}
+ .export{padding:14px 16px}
+ nav button{padding-inline:9px;font-size:13px}
+}
+@media(max-width:780px){
+ nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px}
+ nav button,nav button:nth-child(n+5){grid-column:auto;margin-left:0;padding:6px 1px;font-size:12px}
+ nav [data-mode=tour]{margin-left:0}
+ .designer{grid-template-columns:minmax(0,1fr)}
+ .sample{gap:9px}
+ #previewSurface{min-height:230px;padding-block:6px 33px}
+ #previewCaption{bottom:12px;font-size:13px}
+ #codeFormats{width:100%}
+ #copyResult{margin-left:0}
+ .exportBar .transport{margin-left:auto}
+ .fields .palettes{flex-wrap:wrap}
+ #snippet{font-size:12px}
+}
+@media(max-width:535px){
+ nav button,nav button:nth-child(n+5){font-size:clamp(11px,3vw,12px)}
+ nav [data-mode=configure] svg{display:none}
+ .designer,.export{padding:12px}
+ .fields{gap:10px}
+ .fields .colorPanel{gap:5px}
+ #configure button,#configure select{font-size:12px;padding:7px}
+ #configure .switches button{font-size:12px;padding:6px 7px}
+ #codeFormats{display:grid;grid-template-columns:1fr 1fr auto}
+ #configure #codeFormats button{padding-inline:6px;font-size:clamp(11px,3.3vw,12px)}
+ .fields .swatch{padding:3px}
+ .fields .swatch input[type=text]{font-size:clamp(11px,3.3vw,13px);padding-inline:1px}
+ .swatch input[type=color]{width:24px}
+ #snippet{padding:9px}
+}
+@media(max-width:370px){
+ .designer,.export{padding:10px}
+ .fields .swatch{gap:0;padding-inline:2px}
+ .fields .colorPanel{gap:4px}
+ .swatch input[type=color]{width:21px}
+ .fields .swatch input[type=text]{font-size:10px}
+ #configure .switches button{padding-inline:5px}
+ #configure #clearPalette{font-size:11px}
+ .fields .palettes{gap:3px}
+ .fields label,.fields .subhead{font-size:12px}
+}
 </style></head>
 <body>
 <main>
@@ -390,6 +491,7 @@ nav [data-mode=sequence]{margin-left:8px}
 <button data-mode="swap">Role swap</button>
 <button data-mode="sequence">Sequence</button>
 <button data-mode="events">App events</button>
+<button data-mode="configure"><svg viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 6L1 10L5 14M15 6L19 10L15 14M12 3L8 17"/></svg>Configure</button>
 <button data-mode="tour"><svg viewBox="0 0 20 20" aria-hidden="true"><path fill="currentColor" d="M3 3L14 10L3 17ZM15 3H18V17H15Z"/></svg>Play all</button>
 </nav>
 <div class="board">
@@ -461,7 +563,54 @@ nav [data-mode=sequence]{margin-left:8px}
  <details><summary>JavaScript</summary><pre>&lt;div id="agent"&gt;&lt;/div&gt;
 &lt;script src="./middle.js"&gt;&lt;/script&gt;</pre><pre id="sequenceCode"></pre></details>
 </section>
-<div class="lower">
+<section id="configure" aria-label="Configure a status indicator" hidden>
+ <div class="designer">
+  <div class="sample">
+   <div id="previewSurface">
+    <div id="previewActor"></div>
+    <span id="previewCaption" aria-hidden="true"></span>
+   </div>
+   <div class="transport">
+    <button id="previewToggle" class="solid">Pause</button>
+    <label class="row"><span class="mono">Speed</span><select id="previewSpeed" aria-label="Preview speed"></select></label>
+   </div>
+  </div>
+  <div class="fields">
+   <label>Character<select id="cfgCharacter"></select></label>
+   <label>Action<select id="cfgAction"></select></label>
+   <label>Facing<select id="cfgFacing"><option value="left">Left</option><option value="right">Right</option></select></label>
+   <div class="sizeField"><label for="cfgSize">Size</label><div class="rangeRow"><input id="cfgSize" type="range" min="24" max="320" step="4" value="224"><output aria-hidden="true" for="cfgSize" id="sizeValue"></output></div></div>
+   <div class="wide">
+    <div class="sectionHead"><label for="cfgLabel">Accessible label</label><label><input id="cfgDecorative" type="checkbox">Decorative</label></div>
+    <input type="text" id="cfgLabel" maxlength="128" autocomplete="off">
+   </div>
+   <div class="palettes wide">
+    <div class="switches" role="group" aria-label="Theme" id="cfgTheme">
+     <button data-theme="light">Light</button><button data-theme="dark">Dark</button><button data-theme="auto">System</button>
+    </div>
+    <button id="clearPalette">Reset colors</button>
+   </div>
+   <div class="colorPanel wide" id="cfgColors"></div>
+   <p id="contrast" role="status" class="wide"></p>
+  </div>
+ </div>
+ <div class="export">
+  <div class="exportBar">
+   <div class="switches" id="codeFormats" role="group" aria-label="Code format">
+    <button data-format="js">JavaScript</button><button data-format="html">HTML</button><button data-format="element">Web Component</button>
+    <button data-format="react">React</button><button data-format="vue">Vue</button><button data-format="svg">Static SVG</button>
+   </div>
+   <span id="copyResult" role="status"></span>
+   <div class="transport">
+    <button id="saveSVG"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M10 2V13M6 9L10 13L14 9M3 13V17H17V13"/></svg>Save SVG</button>
+    <button id="copySnippet" class="solid"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M7 7H17V18H7ZM13 7V2H2V13H7"/></svg>Copy code</button>
+   </div>
+  </div>
+  <textarea id="snippet" aria-label="Integration code" readonly spellcheck="false" wrap="off"></textarea>
+  <p id="snippetHint"></p>
+ </div>
+</section>
+<div class="lower" id="playerControls">
 <div class="transport">
 <button id="toggle" class="solid">Pause</button>
 <button id="reset"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5V11H9M4 10A8.5 8.5 0 1 1 6 18"/></svg><span>Reset</span></button>
@@ -502,6 +651,7 @@ function actionMenu(select){
 let tour=actions
 let selected='Typing',solo='octo'
 const scenes={
+ configure:()=>[],
  sequence:()=>showing().map(k=>[k]),
  events:()=>showing().map(k=>[k]),
  live:()=>showing().map(k=>[k]),
@@ -511,6 +661,7 @@ const scenes={
  tour:()=>showing().map(k=>[k,selected,8])
 }
 const hints={
+ configure:'The background and caption are for preview only. The SVG has transparent surroundings. Use a decorative image when nearby text already describes the status.',
  sequence:'Set each duration in seconds, including the move into the pose. Run again to interrupt the current sequence. The final pose holds until you change it.',
  events:'Start a preset to send events yourself. Retry, then send a late success to test an old reply. Find runs a real search on this device. Pausing the animation leaves the operation running.',
  live:'Choose an action for everyone, or use a character’s own menu. The button beside their name flips them left or right.',
@@ -715,6 +866,7 @@ function mark(){
 }
 function enter(mode,run=!reduce,keep=false){
  cancelAnimationFrame(id)
+ designer.close()
  leaveStudio()
  for(const c of crew)c.api?.destroy()
  if(mode==='tour'&&!keep)selected=tour[0]
@@ -722,9 +874,12 @@ function enter(mode,run=!reduce,keep=false){
  if(mode==='compare'&&view==='live'&&crew.length&&crew.every(c=>c.api.state===crew[0].api.state)&&crew[0].api.state!=='Idle')selected=crew[0].api.state
  view=mode;frame=0
  end=mode==='tour'?(selected==='Idle'?149:selected==='Typing'?359:selected==='Reading'||selected==='Experiment'?305:269):mode==='solo'&&solo==='octo'&&selected==='Typing'?959:479; $('frame').max=end
- const group=mode!=='solo'&&mode!=='swap'
+ const configuring=mode==='configure'
+ const group=mode!=='solo'&&mode!=='swap'&&!configuring
  $('roster').hidden=!group
- $('size').hidden=group
+ $('size').hidden=group||configuring
+ $('configure').hidden=!configuring
+ $('stage').hidden=$('playerControls').hidden=configuring
  $('size').textContent=mode==='solo'?'Close-up':'Role swap'
  $('stage').classList.toggle('full',group&&showing().length===6)
  $('stage').classList.toggle('live',mode==='live'||studioMode())
@@ -733,15 +888,16 @@ function enter(mode,run=!reduce,keep=false){
  document.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===view)))
  $('stage').replaceChildren()
  $('stage').classList.toggle('duo',scenes[view]().length===2)
- $('scrub').hidden=view==='live'||studioMode()
+ $('scrub').hidden=view==='live'||studioMode()||configuring
  const preview=view==='tour'&&tour!==actions
  $('newTour').setAttribute('aria-pressed',String(preview&&tour===additions))
  $('v6Tour').setAttribute('aria-pressed',String(preview&&tour===previousAdditions))
  $('hint').textContent=preview?'Playing the '+tour.length+' actions added in '+(tour===additions?'v7':'v6')+'. Pick an action outside this tour or press Play all for the full sequence.':hints[view]
  $('reset').lastElementChild.textContent=view==='live'||studioMode()?'Reset':'Replay'
- $('pad').hidden=view==='swap'||studioMode()
+ $('pad').hidden=view==='swap'||studioMode()||configuring
  crew=scenes[view]().map(spec=>actor(...spec))
  setStudio()
+ if(configuring){designer.open();return}
  mark()
  if(view!=='live'&&!studioMode()){
    if(!run&&view!=='swap')frame=crew[0].start+60
@@ -781,6 +937,10 @@ $('frame').oninput=e=>seek(Number(e.target.value))
 $('speed').onchange=e=>crew.forEach(c=>c.api?.speed(Number(e.target.value)))
 document.addEventListener('keydown',e=>{
  if(e.altKey||e.ctrlKey||e.metaKey||/BUTTON|INPUT|SELECT|SUMMARY/.test(e.target.tagName))return
+ if(view==='configure'){
+   if(e.code==='Space'&&e.target.tagName!=='TEXTAREA'){e.preventDefault();$('previewToggle').click()}
+   return
+ }
  if(e.code==='Space'){e.preventDefault();pause(!paused)}
  if(view!=='live'&&!studioMode()&&['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();seek(frame+(e.key==='ArrowRight'?1:-1))}
 })
@@ -1070,6 +1230,247 @@ $('localSearch').onsubmit=e=>{
  $('preset').value='search'
  begin(false,term)
 }
+
+// Generate examples from the same options used in the live preview. Keep
+// strings for the code editor separate from the rendered SVG and the DOM.
+const designer=(()=>{
+ const character=$('cfgCharacter'),action=$('cfgAction'),side=$('cfgFacing'),size=$('cfgSize')
+ const speed=$('previewSpeed'),label=$('cfgLabel'),decorative=$('cfgDecorative')
+ const surface=$('previewSurface'),host=$('previewActor'),editor=$('snippet'),result=$('copyResult')
+ const system=matchMedia('(prefers-color-scheme: dark)'),motion=matchMedia('(prefers-reduced-motion: reduce)')
+ const props=['stroke','fill','backdrop'],colors={}
+ let theme='dark',format='js',instance,stopped=motion.matches
+ let overrides={}
+ for(const k of M.characters)character.append(new Option(names[k],k))
+ actionMenu(action)
+ character.value='robot';action.value='Typing';side.value=M.defaultFacing[character.value]
+ speed.replaceChildren(...[...$('speed').options].map(option=>option.cloneNode(true)))
+
+ const hex=s=>/^#?([\da-f]{3}|[\da-f]{6})$/i.test(s.trim())
+ const normalize=s=>{
+   const value=s.trim().toLowerCase().replace(/^#/,'')
+   return '#'+(value.length===3?[...value].map(ch=>ch+ch).join(''):value)
+ }
+ function lum(hex){
+   const [r,g,b]=hex.slice(1).match(/../g).map(pair=>{
+     const v=parseInt(pair,16)/255
+     return v<=.04045?v/12.92:((v+.055)/1.055)**2.4
+   })
+   return .2126*r+.7152*g+.0722*b
+ }
+ function ratio(a,b){
+   const x=lum(a)+.05,y=lum(b)+.05
+   return Math.max(x,y)/Math.min(x,y)
+ }
+ function palette(){
+   const dark=theme==='dark'||(theme==='auto'&&system.matches)
+   return {stroke:dark?'#ffffff':'#000000',fill:dark?'#000000':'#ffffff',
+     backdrop:dark?'#171715':'#f6f6f3',...overrides}
+ }
+ function contrast(){
+   const field=$('contrast'),{stroke,fill,backdrop}=palette()
+   const invalid=props.find(p=>colors[p].text.getAttribute('aria-invalid')==='true')
+   if(invalid){
+     field.dataset.warning='true'
+     field.textContent='Enter three or six hex digits, such as #123 or #112233.'
+     return
+   }
+   const inner=ratio(stroke,fill),outer=ratio(stroke,backdrop)
+   const low=Math.min(inner,outer)<3
+   const show=value=>(Math.floor(value*10)/10).toFixed(1)+':1'
+   field.dataset.warning=String(low)
+   const message='Stroke to fill '+show(inner)+' · Stroke to background '+show(outer)+
+     (low?' · Low contrast. Aim for 3:1 or higher.':'')
+   if(field.textContent!==message)field.textContent=message
+ }
+ for(const [i,p] of props.entries()){
+   const text=el('input'),picker=el('input'),wrap=el('div'),box=el('div','swatch')
+   const title=['Stroke','Fill','Background'][i],caption=el('label','',title)
+   text.type='text';text.id='cfg'+p[0].toUpperCase()+p.slice(1)
+   text.autocomplete='off';text.spellcheck=false;text.maxLength=7
+   text.setAttribute('aria-describedby','contrast')
+   caption.htmlFor=text.id
+   picker.type='color';picker.setAttribute('aria-label','Pick '+title.toLowerCase())
+   box.append(picker,text);wrap.append(caption,box);$('cfgColors').append(wrap)
+   colors[p]={text,picker}
+   picker.oninput=()=>{
+     overrides[p]=picker.value
+     text.removeAttribute('aria-invalid')
+     text.value=picker.value
+     refresh()
+   }
+   text.oninput=()=>{
+     if(!hex(text.value)){text.setAttribute('aria-invalid','true');contrast();return}
+     text.removeAttribute('aria-invalid')
+     overrides[p]=normalize(text.value)
+     picker.value=overrides[p]
+     refresh()
+   }
+   text.onblur=()=>{
+     text.removeAttribute('aria-invalid')
+     text.value=palette()[p]
+     contrast()
+   }
+ }
+ function status(){
+   return decorative.checked?'':label.value.trim()||names[character.value]+' '+action.value.toLowerCase()
+ }
+ function options(){
+   const opts={facing:side.value,theme,label:status()}
+   for(const p of ['stroke','fill'])if(overrides[p])opts[p]=overrides[p]
+   return opts
+ }
+ function staticImage(){
+   const svg=M.frameSVG(character.value,action.value,0,0,options())
+   return svg.replace('<svg ','<svg width="'+size.value+'" height="'+size.value+'" ')
+ }
+ // Escape attributes as HTML and string literals as JavaScript. Protect an
+ // inline script or a Vue SFC even when a label contains closing markup.
+ const attr=s=>s.replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;').replaceAll('>','&gt;')
+ const literal=s=>JSON.stringify(s).replace(/[<>&\u2028\u2029]/g,ch=>'\\u'+ch.charCodeAt(0).toString(16).padStart(4,'0'))
+ function snippet(){
+   const k=character.value,a=action.value,opts=options(),w=size.value+'px',rate=Number(speed.value)
+   const base='@artsen/middle-management/'
+   const paused=stopped&&!motion.matches
+   const settings={character:k,action:a,...opts}
+   if(rate!==1)settings.speed=rate
+   if(paused)settings.paused=true
+   const style='display:block;width:'+w+';max-width:100%'
+   const css="{ display: 'block', width: '"+w+"', maxWidth: '100%' }"
+   const load="import "+k+" from '"+base+k+"'"
+   const defaults=Object.entries(opts).map(([key,value])=>'  '+key+': '+literal(value))
+   const opening=load+'\n'+"import { createStatusActor } from '"+base+format+"/factory'\n"
+   const widget=opening+'\nconst StatusActor = createStatusActor('+k+')'
+   const tag='mm-'+k
+   const escapeAttrs=Object.entries(settings).map(([key,value])=>value===true?key:key+'="'+attr(String(value))+'"')
+   const attrs=Object.entries(settings).map(([key,value])=>key+'={'+literal(value)+'}')
+   switch(format){
+    case 'js':
+    case 'html': {
+     const host='<div id="status-actor">'+attr(opts.label).replace(/[\u2028\u2029]/g,' ')+'</div>'
+     const html=format==='html'
+     return [
+      ...(html
+        ?[host,'<script src="./'+k+'.js"><\/script>','<script>']
+        :['// HTML: '+host,"import { mount } from '"+base+k+"'"]),
+      "const host = document.getElementById('status-actor')",
+      'Object.assign(host.style, '+css+')',
+      "const actor = "+(html?'MiddleManagement.':'')+"mount(host, '"+k+"', '"+a+"', {",
+      defaults.join(',\n'), '})',
+      ...(rate===1?[]:['actor.speed('+rate+')']),
+      ...(paused?['actor.pause()']:[]),
+      '// Call actor.destroy() when removing this view.',
+      ...(html?['<\/script>']:[])
+     ].join('\n')
+    }
+    case 'element':
+     return [
+      '<'+tag+' style="'+style+'"',...escapeAttrs.map(s=>'  '+s),
+      '>'+attr(opts.label)+'</'+tag+'>','<script type="module">',load,
+      "import { defineStatusActor } from '"+base+"element/factory'",
+      "defineStatusActor("+k+", '"+tag+"')",'<\/script>'
+     ].join('\n')
+    case 'react':
+     return [widget,'','export default function Indicator() {',
+       '  return <StatusActor style={'+css+'}',...attrs.map(s=>'    '+s),'  />','}'].join('\n')
+    case 'vue':
+     return ['<script setup>',widget,'const settings = '+literal(settings),'<\/script>','',
+       '<template>','  <StatusActor v-bind="settings" style="'+style+'" />','</template>'].join('\n')
+    case 'svg':
+     return staticImage()
+   }
+ }
+ function updateSnippet(){
+   editor.value=snippet()
+   editor.scrollTop=editor.scrollLeft=0
+   result.textContent=''
+   $('snippetHint').textContent=format==='svg'
+     ?'This is the first settled frame at the selected size. It needs no JavaScript. When using an image file, set alt text on the image.'
+     :format==='html'
+       ?'Place '+character.value+'.js next to your HTML file and paste this into the body. No bundler needed.'
+     :format==='js'
+       ?'Use the HTML host in your page and the import in your module. Only the selected character loads.'
+       :format==='element'
+         ?'Use a bundler or import map for package imports. The text inside the element remains available until it loads.'
+         :format==='vue'?'Paste into a Vue 3 single-file component. The binding releases its actor on unmount.'
+         :'Paste into a React JSX module. The binding releases its actor on unmount.'
+ }
+ function refresh(){
+   if(view!=='configure')return
+   const {backdrop}=palette(),k=character.value
+   for(const p of props){
+     colors[p].picker.value=palette()[p]
+     if(document.activeElement!==colors[p].text)colors[p].text.value=palette()[p]
+   }
+   for(const b of $('cfgTheme').children)b.setAttribute('aria-pressed',String(theme===b.dataset.theme))
+   for(const b of $('codeFormats').children)b.setAttribute('aria-pressed',String(format===b.dataset.format))
+   $('clearPalette').disabled=!Object.keys(overrides).length
+   $('sizeValue').textContent=size.value+' px'
+   size.setAttribute('aria-valuetext',size.value+' pixels')
+   $('previewToggle').innerHTML=icons[stopped?'play':'pause']
+   label.disabled=decorative.checked
+   label.placeholder=decorative.checked?'Hidden from screen readers':names[k]+' '+action.value.toLowerCase()
+   $('previewCaption').textContent=status()
+   surface.style.background=backdrop
+   surface.style.color=lum(backdrop)>.179?'black':'white'
+   host.style.width=size.value+'px'
+   if(!instance)instance=M.mount(host,k,action.value,options())
+   else{
+     instance.face(side.value)
+     instance.appearance(options())
+     if(instance.state!==action.value)instance.set(action.value)
+   }
+   instance.speed(Number(speed.value))
+   contrast();updateSnippet()
+ }
+ function open(){
+   refresh()
+   instance.pause(stopped)
+ }
+ function close(){
+   instance?.destroy()
+   instance=null
+ }
+ function toggle(){
+   stopped=!stopped
+   instance.pause(stopped)
+   $('previewToggle').innerHTML=icons[stopped?'play':'pause']
+   updateSnippet()
+ }
+ character.onchange=()=>{close();open()}
+ for(const field of [side,speed,action,decorative])field.onchange=refresh
+ size.oninput=label.oninput=refresh
+ $('previewToggle').onclick=toggle
+ for(const b of $('cfgTheme').children)b.onclick=()=>{
+   if(theme!==b.dataset.theme){theme=b.dataset.theme;overrides={};refresh()}
+ }
+ $('clearPalette').onclick=()=>{overrides={};refresh()}
+ for(const b of $('codeFormats').children)b.onclick=()=>{format=b.dataset.format;refresh()}
+ system.addEventListener('change',()=>{if(theme==='auto')refresh()})
+ motion.addEventListener('change',()=>{
+   stopped=motion.matches
+   if(instance){instance.pause(stopped);refresh()}
+ })
+ $('copySnippet').onclick=async()=>{
+   const code=editor.value
+   try{
+     await navigator.clipboard.writeText(code)
+     if(code===editor.value)result.textContent='Copied'
+   }catch{
+     if(code!==editor.value)return
+     editor.focus();editor.select()
+     result.textContent='Code selected. Use Copy.'
+   }
+ }
+ $('saveSVG').onclick=()=>{
+   const link=el('a'),url=URL.createObjectURL(new Blob([staticImage()],{type:'image/svg+xml'}))
+   link.download=character.value+'-'+action.value.toLowerCase()+'.svg'
+   link.href=url
+   link.click()
+   setTimeout(()=>URL.revokeObjectURL(url),30000)
+ }
+ return {open,close}
+})()
 
 const hash=location.hash.slice(1)
 if(Object.hasOwn(groups,hash))$('lineup').value=hash

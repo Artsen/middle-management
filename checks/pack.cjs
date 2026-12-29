@@ -11,7 +11,14 @@ try {
   const [pkg] = JSON.parse(npm('pack','--json','--ignore-scripts','--pack-destination',dir))
   const files = pkg.files.map(f => f.path)
   for (const name of ['index.mjs','index.cjs','middle.js','index.d.ts','package.json']) assert(files.includes(name))
-  assert(!files.some(f => f.includes('/') || f.startsWith('.')), 'Unexpected package file')
+  const characters = ['boss','robot','octo','ghost','skeleton','alien']
+  const adapters = ['react','vue','element']
+  const allowed = ['index.mjs','index.cjs','middle.js','index.d.ts','package.json','README.md','NOTICE.md']
+  for(const k of characters) for(const ext of ['js','cjs','mjs','d.ts']) allowed.push('characters/'+k+'.'+ext)
+  for(const file of ['controller',...adapters,...adapters.map(n=>n+'-factory')]){
+    for(const ext of ['mjs','d.ts']) allowed.push('bindings/'+file+'.'+ext)
+  }
+  assert.deepEqual(files.sort(),allowed.sort(), 'Check all distributable files')
   writeFileSync(path.join(dir,'package.json'), '{"private":true}')
   npm('install','--no-audit','--no-fund','--ignore-scripts','--offline','--prefix',dir,path.join(dir,pkg.filename))
   const run = (format, load) => execFileSync(process.execPath,['--input-type='+format,'-e',load+
@@ -26,7 +33,35 @@ try {
     }`],{cwd:dir})
   run('module', "import api from '@artsen/middle-management'")
   run('commonjs', "const api = require('@artsen/middle-management')")
-  console.log('Clean install passed.', pkg.filename, pkg.size, 'bytes.', files)
+  // No React or Vue in this clean install. Only their opt-in paths may
+  // reference peers. Each subpath must also resolve outside this checkout.
+  const spec = '@artsen/middle-management'
+  run('module', `
+    import api from '${spec}'
+    import { defineStatusActor } from '${spec}/element'
+    if(defineStatusActor() !== undefined) throw Error('Not SSR-safe')
+    for(const k of api.characters){
+      const mod = await import('${spec}/'+k)
+      if(String(mod.characters)!==k || mod.frameSVG(k,'Typing',1)!==api.frameSVG(k,'Typing',1)) throw Error(k)
+    }
+    for(const name of ['element','react','vue']){
+      import.meta.resolve('${spec}/'+name)
+      import.meta.resolve('${spec}/'+name+'/factory')
+    }
+    if(globalThis.MiddleManagement!==api) throw Error('A character replaced the full runtime')
+  `)
+  run('commonjs', `
+    const api=require('${spec}')
+    for(const k of api.characters){
+      const mod = require('${spec}/'+k)
+      if(String(mod.characters)!==k || mod.frameSVG(k,'Fixing',1)!==api.frameSVG(k,'Fixing',1)) throw Error(k)
+      require.resolve('${spec}/characters/'+k+'.js')
+    }
+    for(const name of ['react','vue']){
+      if(require('fs').existsSync('./node_modules/'+name)) throw Error('Unexpected runtime dependency '+name)
+    }
+  `)
+  console.log('Clean install passed.', pkg.filename, pkg.size, 'bytes.', files.length, 'files')
 } finally {
   rmSync(dir, {recursive:true,force:true})
 }

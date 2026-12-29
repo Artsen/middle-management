@@ -1,5 +1,13 @@
 # Changelog
 
+## 8.0.0
+
+- Added [one-character imports](docs/api.md#single-character-imports) in ESM, CommonJS and classic browser formats with TypeScript declarations. Each one includes all 50 actions and 14 event presets.
+- Added optional [Web Component, React and Vue bindings](docs/bindings.md) with shared playback, automatic teardown and reduced-motion handling. React and Vue support server rendering and hydration.
+- Added [Configure](docs/gallery.md#configure) to the offline playground with six code formats, an SVG download and contrast checks. Configure the ink, fill, theme and accessible name in live or static output.
+- Actors in one runtime now share a browser frame request. They keep independent animation clocks. Default frame output matches v7.0.0. Existing imports and playback calls still work.
+- The [single-character scripts](docs/performance.md) reduce transfer size. The install archive grows because it includes every prebuilt format.
+
 ## 7.0.0
 
 - Added 11 work actions, 5 reactions and 10 downtime actions to every character. The cast now has 300 loops with [50 shared beat sequences](docs/api.md#cast-and-actions).

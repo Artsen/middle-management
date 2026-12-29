@@ -12,6 +12,20 @@ import M, { mount, frameSVG, presets } from './index.mjs'
 
 If your project has installed this repository as a package, import from `@artsen/middle-management` instead. The default export and `globalThis.MiddleManagement` expose the same API. The package includes TypeScript declarations for the named exports, default export and global. For TypeScript, import types such as `Actor`, `SequenceStep`, `Playback`, `Task`, `Preset` and `TaskStatus` with `import type`. See the [declarations](../index.d.ts) for the full list.
 
+### Single-character imports
+
+Use one of `boss`, `robot`, `octo`, `ghost`, `skeleton` or `alien` as the package subpath. [Install the package](../README.md#use-it-as-a-package) first.
+
+```js
+import { mount, frameSVG } from '@artsen/middle-management/ghost'
+
+const still = frameSVG('ghost', 'Scanning', 0, 0, { label: 'Checking files' })
+const actor = mount(document.querySelector('#agent'), 'ghost', 'Scanning')
+actor.set('Inspecting')
+```
+
+CommonJS supports `require('@artsen/middle-management/ghost')`. Single-character modules are self-contained. Their `characters` array has one entry, and their declarations narrow the character ID to that entry. All playback, timing and task methods work the same way. To use a classic script, load `characters/ghost.js` on its own. Each classic build sets the same `MiddleManagement` global, so load only one classic script on a page. See the [binding guide](bindings.md) for framework factories and [measurements](performance.md) for choosing a build.
+
 ## Connect app events
 
 Use [a task](#tasks) when an operation has a real outcome, [a sequence](#sequences) when you know the timing, or [manual control](#manual-control) when your app already supplies every action. One actor follows one operation at a time.
@@ -246,7 +260,7 @@ Send a phase change when the underlying work changes. A fast tool may finish bef
 
 ### `mount(element, kind, initial = 'Idle', options = {}) → Actor`
 
-Use a dedicated HTML container. Mount replaces its contents with a single inline SVG with a `352 × 352` viewBox. Size the container with CSS. Each mount owns its animation clock. A live mount uses the browser DOM and `requestAnimationFrame`. In a server-rendered app, mount on the client after the host element exists.
+Use a dedicated HTML container. Mount replaces its contents with a single inline SVG with a `352 × 352` viewBox. Size the container with CSS. Each mount owns its animation clock. Actors loaded from the same runtime share one browser frame request. The last pause or teardown releases that request. A live mount uses the browser DOM and `requestAnimationFrame`. In a server-rendered app, mount on the client after the host element exists.
 
 | Handle member | Behavior |
 | --- | --- |
@@ -254,6 +268,7 @@ Use a dedicated HTML container. Mount replaces its contents with a single inline
 | `actor.task(preset, options?)` | Starts [an event-driven task](#tasks) and returns its handle. |
 | `actor.set(action)` | Interrupts any sequence or task and requests a destination synchronously. Repeating the current target during playback preserves its motion. While paused, selecting a target shows its settled pose immediately. |
 | `actor.face(direction)` | Mirrors the current sample in place. Accepts `'left'` or `'right'`. |
+| `actor.appearance(options?)` | Replaces the [theme, paints and label](#appearance) in place, including while paused. |
 | `actor.facing` | Read-only current direction. |
 | `actor.state` | Read-only canonical name of the requested destination. It updates at the start of the move. |
 | `actor.pause()` or `actor.pause(true)` | Stops the clock and keeps the current frame on screen. |
@@ -261,7 +276,7 @@ Use a dedicated HTML container. Mount replaces its contents with a single inline
 | `actor.speed(rate)` | Sets a positive finite multiplier for transitions and loops. The default is `1`. Use `0.5` for half speed. Zero, negative and nonfinite rates are ignored. |
 | `actor.destroy()` | Cancels scheduled playback and removes the SVG. Destroy the old handle before replacing or remounting a view. |
 
-The manual methods `set`, `face`, `pause`, `speed` and `destroy` return `undefined`. An uninterrupted move between different settled actions takes `M.duration` seconds of animation time, currently one second at normal speed. A redirect can take a different amount of time. A single animation tick advances at most 100 ms before the speed multiplier, so a background tab can fall behind wall time.
+The manual methods `set`, `face`, `appearance`, `pause`, `speed` and `destroy` return `undefined`. An uninterrupted move between different settled actions takes `M.duration` seconds of animation time, currently one second at normal speed. A redirect can take a different amount of time. A single animation tick advances at most 100 ms before the speed multiplier, so a background tab can fall behind wall time.
 
 ### Direction
 
@@ -282,11 +297,31 @@ A turn is an immediate horizontal reflection around the center of the viewBox. I
 
 `M.defaultFacing` records each original orientation. The Boss, Ghost and Skeleton face right. The Robot, Octo and Alien face left. To restore the original orientation, call `robot.face(M.defaultFacing.robot)`. Invalid direction strings throw `RangeError`.
 
+### Appearance
+
+Pass these options to `mount`, `frameSVG` or `transitionSVG`. On a mounted character, `actor.appearance(options)` replaces the entire appearance. Omitted fields return to their defaults. Calling it without arguments restores the original look. It preserves direction, pose, animation time and any active task or sequence.
+
+```js
+actor.appearance({ theme: 'dark', label: 'Checking files' })
+actor.appearance({ theme: 'auto', label: '' })  // Next to a text status
+actor.appearance({ stroke: '#132842', fill: '#fff9e6', label: 'Checking files' })
+actor.appearance()
+```
+
+| Option | Behavior |
+| --- | --- |
+| `theme` | `'light'` uses black outlines and white interiors. `'dark'` reverses the paints. `'auto'` follows the system color scheme on a mounted actor. A static SVG records the scheme at render time and falls back to light without a browser. |
+| `stroke` | Overrides the ink, including solid details such as pupils. Use an opaque hex string like `'#123'` or `'#112233'`. |
+| `fill` | Overrides white interiors and overlapping layers with a solid hex color. The space around the drawing stays transparent. |
+| `label` | Names the image. An empty string sets `aria-hidden="true"`. An omitted label gives a mounted actor its character and action, and leaves a raw frame unnamed. |
+
+In [Configure](gallery.md#configure), try white ink on black fill against `#171715` for a dark panel, or `#132842` on `#fff9e6` against white for a light panel. Check both ratios. The preview warns when either drops below 3:1. Match the real page background and test both system themes when overriding one paint. The background and preview caption stay outside the exported SVG. **Save SVG** uses the first settled frame of the selected action, independent of preview playback.
+
 ### Accessibility
 
 At mount time, `prefers-reduced-motion: reduce` starts the actor paused. A sequence displays its first step until playback resumes. Application events still update a paused character and its text status. Success and failure show static Approved and Error poses respectively. To follow later preference changes, listen to the media query's `change` event and call `actor.pause(event.matches)`. Remove that listener on teardown. Keep any explicit user pause in effect when the preference changes.
 
-The mounted SVG has `role="img"` and a label such as `robot Typing`. If the animation accompanies a textual status, hide the decorative container from assistive technology as shown above. Announce meaningful status changes once, independently of frames. A raw SVG string has an image role and needs an accessible name or a decorative wrapper when embedded.
+The [bindings](bindings.md) follow reduced-motion changes automatically. Announce meaningful status changes once, independently of frames. Use `label: ''` when a textual status already describes the image. For a standalone inline SVG, supply a meaningful `label`. For an external SVG in an `<img>`, set the HTML `alt` attribute, using `alt=""` for decoration.
 
 ## Render individual frames
 

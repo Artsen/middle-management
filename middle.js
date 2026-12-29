@@ -1,4 +1,4 @@
-// Middle Management v7 · 50 shared actions, six independent SVG rigs.
+// Middle Management v8 · 50 shared actions, six independent SVG rigs.
 globalThis.MiddleManagement=(()=>{
 'use strict'
 const pairs={boss:['Idle','Orders'],robot:['Approved','Error'],octo:['Idle','Typing'],ghost:['Idle','Talking'],skeleton:['Idle','Error'],alien:['Idle','Experiment']}
@@ -8007,10 +8007,41 @@ function direction(side){
 function orient(kind,body,facing){
  return facing===defaultFacing[kind]?body:'<g transform="translate(352 0) scale(-1 1)">'+body+'</g>'
 }
-function frameSVG(kind,name,seconds=0,heldSeconds=seconds,{facing=defaultFacing[kind]}={}){
+// Recolor the two source paints at the renderer boundary. Never touch
+// unpainted areas, clip geometry or the original paths and timings.
+function palette({theme='light',stroke,fill,label}={}){
+ if(!['light','dark','auto'].includes(theme))throw RangeError('Expected light, dark or auto.')
+ for(const color of [stroke,fill]){
+   if(color!==undefined&&(typeof color!=='string'||!/^#(?:[a-f0-9]{3}|[a-f0-9]{6})$/i.test(color)))
+     throw RangeError('Use an opaque hex color like #123 or #112233.')
+ }
+ if(label!==undefined&&typeof label!=='string')throw TypeError('Expected a string label.')
+ const media=theme==='auto'&&typeof matchMedia==='function'?matchMedia('(prefers-color-scheme: dark)'):null
+ const dark=theme==='dark'||!!media?.matches
+ return {theme,stroke,fill,label,media,ink:stroke??(dark?'#ffffff':'black'),paper:fill??(dark?'#000000':'white')}
+}
+function tint(markup,colors){
+ if(colors.ink==='black'&&colors.paper==='white')return markup
+ return markup.replace(/(fill|stroke)="(black|white)"/g,(_,key,paint)=>
+   key+'="'+(paint==='black'?colors.ink:colors.paper)+'"')
+}
+function frameMarkup(body,options){
+ if(options.theme===undefined&&options.stroke===undefined&&options.fill===undefined&&options.label===undefined)
+   return root+body+'</svg>'
+ const colors=palette(options)
+ let start=tint(root,colors)
+ if(colors.label!==undefined){
+   const text=colors.label.replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g,'')
+     .replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;').replaceAll('>','&gt;')
+   start=start.slice(0,-1)+(text?' aria-label="'+text+'">':' aria-hidden="true">')
+ }
+ return start+tint(body,colors)+'</svg>'
+}
+function frameSVG(kind,name,seconds=0,heldSeconds=seconds,options={}){
+ const {facing=defaultFacing[kind]}=options
  const n=getName(kind,name)
  const drop=kind==='robot'&&n==='Typing'?sweatAt(sweatFrame(heldSeconds)):''
- return root+orient(kind,hold(kind,n,seconds)+drop,direction(facing))+'</svg>'
+ return frameMarkup(orient(kind,hold(kind,n,seconds)+drop,direction(facing)),options)
 }
 // Compress quiet frames on either side of the Idle crossing. The timing is
 // strictly increasing, so an interrupted move can start from its exact sample.
@@ -8068,11 +8099,12 @@ function sample(path,elapsed){
 function paint(kind,cursor,t){
  return cursor.e?cursor.e.paint(stableFrame(60*cursor.x),t):hold(kind,cursor.n,t)
 }
-function transitionSVG(kind,from,to,p,seconds=p*duration,{facing=defaultFacing[kind]}={}){
+function transitionSVG(kind,from,to,p,seconds=p*duration,options={}){
+ const {facing=defaultFacing[kind]}=options
  const path=plan(kind,{n:getName(kind,from)},getName(kind,to))
  if(!path)throw RangeError('Unknown motion track.')
  const body=paint(kind,sample(path,clamp(p)*path.total),seconds)
- return root+orient(kind,body,direction(facing))+'</svg>'
+ return frameMarkup(orient(kind,body,direction(facing)),options)
 }
 // Elapsed time only changes the performance. Even 100% can still be awaiting
 // confirmation from the host. Only an explicit outcome plays the ending.
@@ -8340,19 +8372,82 @@ function conductor(kind,move,isPaused){
  return {tick,manual,destroy,sequence,task}
 }
 
-function mount(el,kind,initial='Idle',{facing=defaultFacing[kind]}={}){
+// All mounts of one runtime share a single outstanding browser request.
+// Snapshot the tickets: a callback may synchronously stop, resume or replace
+// a different actor, which should not receive this tick after resubscribing.
+const frames=(()=>{
+ const active=new Map()
+ let request=null
+ function tick(now){
+   request=null
+   for(const [fn,token] of [...active]){
+     if(active.get(fn)!==token)continue
+     try{fn(now)}
+     catch(error){
+       if(typeof reportError==='function')reportError(error)
+       else queueMicrotask(()=>{throw error})
+     }
+   }
+   if(active.size&&request===null)request=requestAnimationFrame(tick)
+ }
+ return {
+   start(fn){
+     active.set(fn,{})
+     if(request===null)request=requestAnimationFrame(tick)
+   },
+   stop(fn){
+     active.delete(fn)
+     if(!active.size&&request!==null){cancelAnimationFrame(request);request=null}
+   }
+ }
+})()
+function mount(el,kind,initial='Idle',options={}){
+ let {facing=defaultFacing[kind]}=options
+ let colors=palette(options)
  let state=getName(kind,initial),position={n:state},path=null,elapsed=0
  direction(facing)
- let t=0,prev=null,rate=1,dead=false,id=0,lastFrame=''
+ let t=0,prev=null,rate=1,dead=false,lastFrame=''
  let typed=0,tail=0,lastLabel=null
  let paused=typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches
- el.innerHTML=root+'</svg>'
+ el.innerHTML=tint(root,colors)+'</svg>'
  const svg=el.firstElementChild||el.firstChild
+ function redraw(){
+   svg.innerHTML=orient(kind,tint(lastFrame,colors),facing)
+ }
+ function label(){
+   const text=colors.label??(kind+' '+state)
+   if(text===lastLabel)return
+   lastLabel=text
+   if(text){
+     svg.removeAttribute?.('aria-hidden')
+     svg.setAttribute('aria-label',text)
+   }else{
+     svg.removeAttribute?.('aria-label')
+     svg.setAttribute('aria-hidden','true')
+   }
+ }
+ function updateTheme(){
+   if(dead)return
+   const dark=colors.media.matches
+   colors.ink=colors.stroke??(dark?'#ffffff':'black')
+   colors.paper=colors.fill??(dark?'#000000':'white')
+   svg.setAttribute('fill',colors.paper)
+   redraw()
+ }
+ function appearance(next={}){
+   if(dead)return
+   const fresh=palette(next)
+   colors.media?.removeEventListener?.('change',updateTheme)
+   colors=fresh
+   colors.media?.addEventListener?.('change',updateTheme)
+   svg.setAttribute('fill',colors.paper)
+   redraw();label()
+ }
  function render(){
    const body=paint(kind,position,stableFrame(t*60)/60)
    const output=kind==='robot'?body+sweatAt(tail||sweatFrame(typed)):body
-   if(output!==lastFrame){svg.innerHTML=orient(kind,output,facing);lastFrame=output}
-   if(state!==lastLabel){svg.setAttribute('aria-label',kind+' '+state);lastLabel=state}
+   if(output!==lastFrame){lastFrame=output;redraw()}
+   label()
  }
  const control=conductor(kind,move,()=>paused)
  function animate(dt){
@@ -8374,17 +8469,18 @@ function mount(el,kind,initial='Idle',{facing=defaultFacing[kind]}={}){
  }
  function loop(now){
    if(dead||paused)return
-   id=0
    const dt=prev===null?0:min(.10,max(0,now-prev)/1000)*rate
    prev=now
    try{control.tick(dt,animate)}
    finally{
-     if(!dead&&!paused&&!id){render();id=requestAnimationFrame(loop)}
+     if(!dead&&!paused)render()
    }
  }
  function pause(stop=true){
-   paused=!!stop;cancelAnimationFrame(id);prev=null
-   if(!paused&&!dead)id=requestAnimationFrame(loop)
+   if(dead)return
+   paused=!!stop;prev=null
+   if(paused)frames.stop(loop)
+   else frames.start(loop)
  }
  function move(next,manual=false){
    if(dead||(next===state&&(manual||!paused||!path)))return
@@ -8405,12 +8501,18 @@ function mount(el,kind,initial='Idle',{facing=defaultFacing[kind]}={}){
    if(dead||side===facing)return
    facing=direction(side)
    // Redraw the very same sample, even while paused. Leave both clocks alone.
-   svg.innerHTML=orient(kind,lastFrame,facing)
+   redraw()
  }
  function speed(v){if(Number.isFinite(v)&&v>0)rate=v}
- function destroy(){pause();dead=true;svg.remove();control.destroy()}
+ function destroy(){
+   if(dead)return
+   pause();dead=true
+   colors.media?.removeEventListener?.('change',updateTheme)
+   svg.remove();control.destroy()
+ }
+ colors.media?.addEventListener?.('change',updateTheme)
  render();pause(paused)
- return {set:control.manual,sequence:control.sequence,task:control.task,face,pause,speed,destroy,get state(){return state},get facing(){return facing}}
+ return {set:control.manual,sequence:control.sequence,task:control.task,face,appearance,pause,speed,destroy,get state(){return state},get facing(){return facing}}
 }
 return {mount,frameSVG,transitionSVG,route,canAnimate,duration,states,pairs,characters,actions,cues,beatAt,defaultFacing,presets}
 })()
