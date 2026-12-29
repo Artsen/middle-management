@@ -46,4 +46,4 @@ console.table(obs)
 for(const [k,o] of Object.entries(obs)){
  if(!Number.isFinite(o.min)||o.min<14)throw Error(k+' at '+o.t+' s, frame '+o.f+' has a narrow bend')
 }
-if(Object.keys(obs).length!==40)throw Error('Unexpected set of motions using the flexible arm rig')
+if(Object.keys(obs).length!==97)throw Error('Unexpected set of motions using the flexible arm rig')

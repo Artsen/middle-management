@@ -50,7 +50,7 @@ Set `CHROMIUM_PATH` to use an existing compatible Chromium executable. On a fres
 
 To update the [gallery](docs/gallery.md), run `npm run gallery` and review the regenerated files in `idle/`, `strips/` and `docs/images/`. For metadata changes run `node scripts/badges.cjs`. The optional historical comparison in `checks/preserve.cjs` needs a trusted Full Cast v4 script as its first argument and runs outside CI.
 
-For v6, compare against a trusted `middle.js` from [v5.0.0](https://github.com/Artsen/middle-management/releases/tag/v5.0.0) with `node checks/compare-v5.cjs /path/to/v5/middle.js`. This checks the original cues and 49,140 samples. Run `node scripts/preview.cjs` to rebuild the silent v6 showcase if FFmpeg with libx264 is available.
+For v6, compare against a trusted `middle.js` from [v5.0.0](https://github.com/Artsen/middle-management/releases/tag/v5.0.0) with `node checks/compare-v5.cjs /path/to/v5/middle.js`. This checks the original cues and 49,140 samples. For v7, run `node checks/compare-v6.cjs /path/to/v6.1/middle.js` with a trusted copy from [v6.1.0](https://github.com/Artsen/middle-management/releases/tag/v6.1.0). It checks each prior cue, every 60 Hz frame through eight seconds and eight samples of each previous route. Run `node scripts/preview.cjs` to rebuild the silent v7 showcase with FFmpeg and libx264.
 
 Follow the [roadmap](ROADMAP.md) when picking the next milestone or recording an unresolved issue.
 
@@ -58,7 +58,7 @@ Follow the [roadmap](ROADMAP.md) when picking the next milestone or recording an
 
 Keep one animation clock per actor. Test interruption at a step boundary, inside a move and from an observer. Verify teardown, cancellation and late progress or completion after a retry. For a new preset, update the frozen data, types, API table and playground selector together. Keep outcomes under application control, including at 100% progress.
 
-Run `node scripts/screenshots.cjs --player` to refresh the playground screenshots without rerendering the artwork sheets or GIFs.
+Run `node scripts/screenshots.cjs --player` to refresh the playground screenshots without rerendering the artwork sheets or GIFs. Use `--sheets` to update only the action sheets and direction reference.
 
 ## Pull requests
 

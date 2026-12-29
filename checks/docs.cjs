@@ -24,13 +24,21 @@ for (const doc of docs) {
     links++
   }
 }
+// A new action needs a documented purpose and a cue sequence.
+const catalogue = read(path.join(root, 'README.md')).split('| Playground group | Actions |')[1].split('\n\n')[0]
+const names = catalogue.trim().split('\n').slice(1).flatMap(row => row.split('|')[2].trim().split(', '))
+assert.deepEqual(names, Object.keys(M.actions), 'README action groups')
+const api = read(path.join(root, 'docs/api.md'))
+for (const [name, beats] of Object.entries(M.actions)) {
+  assert(api.includes('| ' + name + ' | ' + beats.join(' → ') + ' |'), 'Missing API cues for ' + name)
+}
 const svgs = dir => list(dir).filter(file => file.endsWith('.svg'))
 assert.equal(svgs('idle').length, M.characters.length)
 const sheets = svgs('strips')
 assert.equal(sheets.length, Object.keys(M.actions).length)
 const gallery = read(path.join(root, 'docs/gallery.md'))
 const images = list('docs/images')
-assert.equal(images.length, 18)
+assert.equal(images.length, 25)
 for (const file of [...sheets, ...images]) {
   if (!file.endsWith('.gif')) assert(gallery.includes(path.basename(file)), file)
 }

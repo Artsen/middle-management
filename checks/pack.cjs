@@ -15,7 +15,15 @@ try {
   writeFileSync(path.join(dir,'package.json'), '{"private":true}')
   npm('install','--no-audit','--no-fund','--ignore-scripts','--offline','--prefix',dir,path.join(dir,pkg.filename))
   const run = (format, load) => execFileSync(process.execPath,['--input-type='+format,'-e',load+
-    "\nif(Object.keys(api.presets).length!==14) throw Error('Missing task presets')\nif(!api.frameSVG('alien','Reading',2).includes('third-eye')) throw Error('Bad runtime')"],{cwd:dir})
+    `
+    if(Object.keys(api.presets).length!==14) throw Error('Missing task presets')
+    if(!api.frameSVG('alien','Reading',2).includes('third-eye')) throw Error('Bad runtime')
+    if(Object.keys(api.actions).length!==50) throw Error('Missing actions')
+    for(const kind of api.characters) {
+      for(const action of Object.keys(api.actions)) {
+        if(!api.frameSVG(kind,action,.75).includes('<path ')) throw Error(kind+' missing '+action)
+      }
+    }`],{cwd:dir})
   run('module', "import api from '@artsen/middle-management'")
   run('commonjs', "const api = require('@artsen/middle-management')")
   console.log('Clean install passed.', pkg.filename, pkg.size, 'bytes.', files)

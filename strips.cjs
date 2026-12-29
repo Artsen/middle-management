@@ -7,8 +7,21 @@ fs.mkdirSync(root,{recursive:true})
 const name=k=>k[0].toUpperCase()+k.slice(1)
 const label=(x,y,msg,size,anchor='start',weight=600)=>'<text x="'+x+'" y="'+y+'" text-anchor="'+anchor+'" font-size="'+size+'" font-weight="'+weight+'">'+msg+'</text>'
 const names=Object.keys(M.actions)
+function sampleFrames(action,index){
+ if(action==='Idle')return [0,84,146,244,362]
+ if(action==='Reading')return [0,30,49,52,60]
+ if(index<24)return [0,15,30,45,60]
+ // Sample the same instants across all six rigs. A short startle and a
+ // leisurely stretch need different samples to catch their middle poses.
+ const times=M.characters.map(k=>Object.values(M.cues(k,action)))
+ const middle=[1,2,3].map(beat=>{
+  const sorted=times.map(row=>row[beat]).sort((a,b)=>a-b)
+  return Math.round((sorted[2]+sorted[3])/2)
+ })
+ return [0,...middle,60]
+}
 for(const [i,action] of names.entries()){
- const frames=action==='Idle'?[0,84,146,244,362]:action==='Reading'?[0,30,49,52,60]:[0,15,30,45,60]
+ const frames=sampleFrames(action,i)
  let output='<svg xmlns="http://www.w3.org/2000/svg" width="1820" height="2416" viewBox="0 0 1820 2416" font-family="Arial,DejaVu Sans,sans-serif" stroke-linecap="round" stroke-linejoin="round">'
  output+='<rect width="100%" height="100%" fill="white"/>'
  output+=label(28,62,action,44)+label(1788,59,'MIDDLE MANAGEMENT   /   '+String(i+1).padStart(2,'0')+' OF '+names.length,21,'end')

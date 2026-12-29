@@ -13,7 +13,13 @@ const source = readFileSync(new URL('../middle.js', import.meta.url), 'utf8')
 const classic = {}
 vm.runInNewContext(source, classic)
 assert.equal(M.characters.length, 6)
-assert.equal(Object.keys(M.actions).length, 24)
+assert.equal(Object.keys(M.actions).length, 50)
+// Compare every public cue tuple to the runtime score, including beat order.
+const types = readFileSync(new URL('../index.d.ts', import.meta.url), 'utf8')
+const tuples = types.matchAll(/^  readonly (\w+): readonly \[([^\]]+)\]$/gm)
+const declared = Object.fromEntries(Array.from(tuples, ([, action, beats]) =>
+  [action, Array.from(beats.matchAll(/'([^']+)'/g), ([, beat]) => beat)]))
+assert.deepEqual(declared, M.actions)
 assert.equal(M.duration, 1)
 let frames = 0
 for (const k of M.characters) {
@@ -24,7 +30,7 @@ for (const k of M.characters) {
     }
   }
 }
-assert.equal(frames, 432)
+assert.equal(frames, 900)
 assert.throws(() => M.route('boss', 'Idle', 'Unknown'), RangeError)
 assert.equal(M.cues('dragon','Idle'), null)
 assert(!Object.keys(require('../package.json').dependencies || {}).length)

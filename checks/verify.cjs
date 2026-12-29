@@ -11,9 +11,16 @@ const dense = process.argv.includes('--full')
 const raster = process.argv.includes('--clip')
 const sharp = raster ? require('sharp') : null
 const cast = ['boss', 'robot', 'octo','ghost','skeleton','alien']
-const actions = ['Idle','Orders','Waiting','Watch','Talking','Listening','Thinking','Reading',
+const original = ['Idle','Orders','Waiting','Watch','Talking','Listening','Thinking','Reading',
                  'Writing','Typing','Experiment','Approved','Rejected','Error',
                  'Searching','Sleeping','Waking','Worried','Panicking','Relieved','Crying','Confused','Celebrating','Facepalm']
+const additions = [
+  'Scanning','Digging','Building','Fixing','Calculating','Sorting','Painting','Packing',
+  'Delivering','Inspecting','Cleaning','Suspicious','Surprised','Frustrated','Embarrassed',
+  'Amazed','Bored','Drinking','Pacing','Peeking','Hiding','Dancing','Meditating','Dizzy',
+  'Shrugging','Waving'
+]
+const actions = original.concat(additions)
 const clips = []
 let loops = 0, routes = 0, direct = 0, checked = 0
 function check(svg, kind, label, clip) {
@@ -31,6 +38,7 @@ function check(svg, kind, label, clip) {
 function test(kind) {
   assert.deepEqual([...m.states[kind]].sort(), [...actions].sort())
   assert(m.frameSVG(kind,'Success',.8) === m.frameSVG(kind,'Approved',.8), kind+' alias')
+  const signatures = new Map()
   for (const a of actions) {
     const id = kind+' '+a
     const keys = m.cues(kind,a)
@@ -41,23 +49,42 @@ function test(kind) {
       prior = frame
     }
     const start = m.frameSVG(kind,a)
+    const added = additions.includes(a)
+    if (added) {
+      assert.equal(Object.keys(keys).length, 4, id+' four cues')
+      assert.equal(m.frameSVG(kind,a.toLowerCase()), start, id+' canonical name')
+    }
+    // Reject duplicate performances, including any silent fallback to Idle.
+    const signature = start + m.frameSVG(kind,a,.71) + m.frameSVG(kind,a,2.18)
+    assert(!signatures.has(signature), id+' duplicates '+signatures.get(signature))
+    signatures.set(signature,a)
     // Preserve v5 anchors. On the two toe-tapping loops the Boss pivots
     // a shoe about its ankle. Check the rigid path, allowing rotation.
     // Octo can raise the coffee arm in v6. The mantle and eight individually
     // identified tentacles are still required on every sample.
     const tap = kind==='boss' && ['Panicking','Celebrating'].includes(a)
-    const fixed = cast.indexOf(kind)>=3 ? [] : (kind==='octo' ? (actions.indexOf(a)<14 ? ['tentacle8'] : []) : ['leftFoot','rightFoot','body']).map(part=>{
-      const i = start.indexOf('data-part="'+part+'"')
+    // New walks, kicks and jumps move the shoes and chest. Keep the same
+    // paths and scales, allowing translation and rotation at their joints.
+    const anchor = (svg,part) => {
+      const i = svg.indexOf('data-part="'+part+'"')
       assert(i>=0, id+' missing '+part)
-      if(tap && part.endsWith('Foot'))return start.slice(i).match(/<path [^>]+>/)[0]
-      return start.slice(i,start.indexOf('</g>',i)+4)
-    })
-    if (kind==='octo') fixed.push(start.match(/data-part="mantle".*?(<path [^>]+>)/)[1])
+      const fragment = svg.slice(i,svg.indexOf('</g>',i)+4)
+      if (added) {
+        assert(fragment.includes('<path '), id+' missing '+part+' drawing')
+        return fragment.replace(/(?:translate|rotate)\([^)]+\)/g,'')
+      }
+      if (tap && part.endsWith('Foot')) return fragment.match(/<path [^>]+>/)[0]
+      return fragment
+    }
+    const fixed = cast.indexOf(kind)>=3 ? [] : (kind==='octo' ? (actions.indexOf(a)<14 ? ['tentacle8'] : []) : ['leftFoot','rightFoot','body']).map(part=>[part,anchor(start,part)])
+    const mantle = kind==='octo' && start.match(/data-part="mantle".*?(<path [^>]+>)/)[1]
     let animated = false
     for (let f=0; f<=480; f+=dense?1:6) {
       const svg = m.frameSVG(kind,a,f/60)
       check(svg,kind,id+' loop '+f, f%42===0)
-      assert(fixed.every(fragment=>svg.includes(fragment)), id+' changed anchor at '+f)
+      for (const [part,fragment] of fixed)
+        assert(anchor(svg,part)===fragment, id+' changed '+part+' at '+f)
+      if (mantle) assert(svg.includes(mantle), id+' changed mantle at '+f)
       if (svg !== start) animated = true
       if (f%120===0) assert(svg === m.frameSVG(kind,a,f/60), id+' unstable replay')
     }
@@ -106,8 +133,14 @@ async function bounds({svg,label}) {
 }
 async function run() {
   assert.deepEqual([...m.characters].sort(), [...cast].sort())
+  for (const action of additions) {
+    const timing = cast.map(kind => Object.values(m.cues(kind,action)).join(','))
+    assert.equal(new Set(timing).size, cast.length, action+' reused another performer’s timing')
+  }
   for (const kind of cast) test(kind)
-  assert(loops===144 && routes===3312 && direct===300)
+  assert.equal(loops,300)
+  assert.equal(routes,14700)
+  assert.equal(direct,612)
   console.log(loops+' loops, '+routes+' routes, '+direct+' direct moves including reverses, '+checked+' SVG samples passed.')
   for (let n=0; n<clips.length; n+=6) await Promise.all(clips.slice(n,n+6).map(bounds))
   if (raster) console.log(clips.length+' padded raster samples stayed inside 352 × 352.')
