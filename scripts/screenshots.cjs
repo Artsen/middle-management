@@ -27,9 +27,9 @@ function actor(svg, x, y, size) {
   return `<g transform="translate(${x} ${y}) scale(${size / 352})">${body}</g>`
 }
 
-async function banner(expansion = false) {
-  // Start at work so a still first frame also introduces all six silhouettes.
-  // A wave of approvals runs across the cast, then everyone resumes work.
+// Start at work so a still first frame also introduces all six silhouettes.
+// Stagger the reactions across the cast before returning to the opening loop.
+async function banner(fileName, workActions, resultActions) {
   const fps = 20, seconds = 6, n = fps * seconds
   const cell = 176, width = cell * actors.length + 24, pageHeight = cell + 24
   const raw = { width, pageHeight, height: pageHeight * n, channels: 3 }
@@ -37,11 +37,11 @@ async function banner(expansion = false) {
   for (let i = 0; i < n; i++) {
     const time = i / fps
     const row = actors.map((k, j) => {
-      const t = expansion ? (k === 'skeleton' ? 6 : 8) * i / n + 0.23 :
+      const t = workActions ? (k === 'skeleton' ? 6 : 8) * i / n + 0.23 :
         ([6, 6, 8, 8, 6, 8][j] * i / n) + [0.2, 3.4, 1.8, 0.4, 0.2, 1][j]
       const phase = time - 1.7 - j * 0.14
-      const work = expansion ? 'Searching' : signatures[j]
-      const result = expansion ? 'Celebrating' : 'Approved'
+      const work = workActions?.[j] ?? signatures[j]
+      const result = resultActions?.[j] ?? 'Approved'
       let frame
       if (phase < 0) frame = M.frameSVG(k, work, t, 3.4 + time)
       else if (phase < 1) frame = M.transitionSVG(k, work, result, phase, t)
@@ -54,7 +54,7 @@ async function banner(expansion = false) {
     assert.equal(buf.length, stack.length / n)
     buf.copy(stack, i * buf.length)
   }
-  const file = out(expansion ? 'personality.gif' : 'cast.gif')
+  const file = out(fileName)
   await sharp(stack, { raw })
     .gif({ loop: 0, delay: Array(n).fill(1000 / fps), colours: 16, dither: 0, effort: 7, interFrameMaxError: 3 })
     .toFile(file)
@@ -81,26 +81,38 @@ async function sheets() {
     return label(40, y + row / 2 + 9, i ? 'Right' : 'Left', 'start') + pics
   }).join('')
   await sharp(canvas(w, row * 2 + 20, facing)).png(png).toFile(out('facing.png'))
-  const groups = [actions.slice(0, 7), actions.slice(7, 14), actions.slice(14, 19), actions.slice(19)]
-  for (const [page, list] of groups.entries()) {
+  // Preserve the first four sheets and give the longer new names more room.
+  const ends = [7, 14, 19, 24, 30, 35, 40, 45, 50]
+  assert.equal(actions.length, ends.at(-1), 'Assign every action to a gallery sheet')
+  for (const [page, end] of ends.entries()) {
+    const list = actions.slice(ends[page - 1] ?? 0, end)
+    const margin = page < 4 ? side : 222
+    const width = w + margin - side
     const h = 82 + list.length * row + 18
     const header = actors.map((k, i) =>
-      label(side + cell * (i + 0.5), 50, k[0].toUpperCase() + k.slice(1))).join('')
+      label(margin + cell * (i + 0.5), 50, k[0].toUpperCase() + k.slice(1))).join('')
     const content = list.map((name, i) => {
       const y = 82 + row * i
-      const rule = `<path d="M26 ${y}H${w - 26}" stroke="${i ? '#e1e1dc' : '#181816'}" stroke-width="2"/>`
+      const rule = `<path d="M26 ${y}H${width - 26}" stroke="${i ? '#e1e1dc' : '#181816'}" stroke-width="2"/>`
       const pics = actors.map((k, j) => {
         const time = {
           Orders: .76, Typing: 3.48, Reading: 1.02, Experiment: 1.84, Error: 1.3,
           Searching: k === 'boss' ? 2.14 : .43, Sleeping: .88, Waking: 1.6,
           Worried: .66, Panicking: .75, Relieved: 1.06, Crying: k === 'robot' ? .49 : 1.23,
-          Confused: 1.1, Celebrating: .77, Facepalm: 1.8
+          Confused: 1.1, Celebrating: .77, Facepalm: 1.8,
+          Scanning: 1.06, Digging: 1.47, Building: .83, Fixing: 1.14,
+          Calculating: 1.32, Sorting: .73, Painting: 1.19, Packing: 1.59,
+          Delivering: .32, Inspecting: .84, Cleaning: 1.47,
+          Suspicious: 1.26, Surprised: 1.04, Frustrated: .78, Embarrassed: 1.23,
+          Amazed: .92, Bored: 1.36, Drinking: 1.28, Pacing: .31, Peeking: 1.01,
+          Hiding: .91, Dancing: .39, Meditating: 1.89, Dizzy: .96,
+          Shrugging: .86, Waving: .82
         }[name] ?? .22
-        return actor(M.frameSVG(k, name, time), side + j * cell, y + 4, cell)
+        return actor(M.frameSVG(k, name, time), margin + j * cell, y + 4, cell)
       }).join('')
       return rule + label(26, y + row / 2 + 9, name, 'start') + pics
     }).join('')
-    await sharp(canvas(w, h, header + content)).png(png).toFile(out(`actions-${page + 1}.png`))
+    await sharp(canvas(width, h, header + content)).png(png).toFile(out(`actions-${page + 1}.png`))
   }
 }
 
@@ -115,7 +127,11 @@ async function screenshots() {
     page.on('request', r => { if (!r.url().startsWith('file:')) errors.push(r.url()) })
     await page.goto(pathToFileURL(path.join(__dirname, '../index.html')).href)
     const mode = id => page.click(`[data-mode="${id}"]`)
-    const pick = name => page.locator('#bank').getByText(name, { exact: true }).click()
+    const pick = async name => {
+      const action = page.locator('#bank').getByText(name, { exact: true })
+      if (!await action.isVisible()) await page.click('#categories [data-category="all"]')
+      await action.click()
+    }
     async function snap(name, frame) {
       if (frame !== undefined) {
         await page.locator('#frame').evaluate((bar, n) => {
@@ -134,9 +150,11 @@ async function screenshots() {
     await page.setViewportSize({ width: 390, height: 844 })
     await snap('mobile')
     await page.setViewportSize({ width: 1156, height: 982 })
-    await page.goto(pathToFileURL(path.join(__dirname, '../index.html')).href + '#v6')
-    await page.reload()
-    await snap('new-in-v6', 145)
+    for (const tour of ['v7', 'v6']) {
+      await page.goto(pathToFileURL(path.join(__dirname, '../index.html')).href + '#' + tour)
+      await page.reload()
+      await snap('new-in-' + tour, 145)
+    }
     await mode('compare')
     await pick('Typing')
     await snap('compare', 198)
@@ -184,9 +202,13 @@ async function screenshots() {
 
 async function run() {
   if (process.argv.includes('--player')) return screenshots()
+  if (process.argv.includes('--sheets')) return sheets()
   await sheets()
   await screenshots()
-  await banner()
-  await banner(true)
+  await banner('cast.gif')
+  await banner('personality.gif', actors.map(() => 'Searching'), actors.map(() => 'Celebrating'))
+  await banner('workshop.gif',
+    ['Building', 'Sorting', 'Drinking', 'Painting', 'Digging', 'Scanning'],
+    ['Amazed', 'Dizzy', 'Dancing', 'Surprised', 'Frustrated', 'Waving'])
 }
 run().catch(error => { console.error(error); process.exitCode = 1 })

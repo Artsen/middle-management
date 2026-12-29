@@ -61,13 +61,20 @@ Try [Sequence](docs/gallery.md#sequence) and [App events](docs/gallery.md#app-ev
 - [x] Exercise both modes on [source and standalone HTML](checks/studio.cjs). Test the local catalogue search, cancellation, retry and ignored replies, and check seven viewport widths.
 - [x] Keep the original artwork and existing playback API, add TypeScript examples, update [the README](README.md) and regenerate the [gallery](docs/gallery.md#player-screenshots).
 
-## Next · Expand to 50 actions
+## v7 · Expand to 50 actions
 
-Keep the original 14, the 10 v6 additions and the following 26. At six performers that makes 300 distinct loops, each usable in two directions.
+The [playground](index.html) now includes **New in v7**. The original 14 actions, the 10 from v6 and the following 26 give each performer 50 loops in both directions. See the [action sheets](docs/gallery.md#work) and [beat names](docs/api.md#cast-and-actions).
 
-- [ ] **Work** — Scanning, Digging, Building, Fixing, Calculating, Sorting, Painting, Packing, Delivering, Inspecting, Cleaning.
-- [ ] **Reactions** — Suspicious, Surprised, Frustrated, Embarrassed, Amazed.
-- [ ] **Idle and environmental** — Bored, Drinking, Pacing, Peeking, Hiding, Dancing, Meditating, Dizzy, Shrugging, Waving.
+- [x] **Work** — Scanning, Digging, Building, Fixing, Calculating, Sorting, Painting, Packing, Delivering, Inspecting, Cleaning.
+- [x] **Reactions** — Suspicious, Surprised, Frustrated, Embarrassed, Amazed.
+- [x] **Idle and environmental** — Bored, Drinking, Pacing, Peeking, Hiding, Dancing, Meditating, Dizzy, Shrugging, Waving.
+
+### Verification record
+
+- [x] Inspect each entry, hold and return across the six rigs. Keep Octo’s eight tentacles distinct and check the tool grips and prop layering.
+- [x] Compare all 144 prior performances with v6.1.0 using [the preservation check](checks/compare-v6.cjs). All 95,760 SVG samples matched byte for byte.
+- [x] Exercise all 300 loops, 14,700 ordered routes, 1,800 redirects and both directions. Check seams, clipping and contact geometry.
+- [x] Verify both offline pages, grouped controls, all 50 sequence choices, the 300-pose search, reduced motion, TypeScript and the installed package. Refresh the README, gallery, badges and strips.
 
 ## Make adoption easy
 
@@ -78,6 +85,8 @@ Keep the original 14, the 10 v6 additions and the following 26. At six performer
 - [ ] Decide licensing, public visibility, package name and distribution with the owner before public npm or CDN publication.
 
 ## Blockers
+
+**v7 resolved** — Six Octo bends were too narrow in Painting, Packing, Delivering, Meditating and Shrugging. The tightest was 10.66 units in Shrugging at frame 18, 7.50 s. Letting the wrist start turning before the tip brought all six above 16 units. [All 97 bend measurements](checks/width.cjs) meet the 14-unit minimum. The Ghost and Skeleton also moved beyond the frame while pacing. Shorter strides kept them within the canvas.
 
 **v6.1 resolved** — During a search interruption, a command issued by the interruption handler could be overwritten by the older command. An updated label for indeterminate work also reverted on the next waiting step. Each command now takes ownership before notifying the previous handle, and timed steps retain the latest label. Both cases have regression tests in [checks/events.cjs](checks/events.cjs).
 

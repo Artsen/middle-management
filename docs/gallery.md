@@ -2,13 +2,33 @@
 
 [Overview](../README.md) · [Action sheets](#action-sheets) · [Frame strips](#frame-strips) · [Player screenshots](#player-screenshots)
 
-Choose **New in v6** for the ten-action tour, or use the `#v6` fragment when opening the playground. In a local copy, open [index.html](../index.html) to play the animations. Choose **Compare** and pick a beat below any character to pause the whole cast at that instant. Press the left and right arrow buttons to move one frame at a time.
+Open [index.html](../index.html) in a local copy and choose **New in v7** to tour the 26 additions. Use **Compare** to pause all six characters on a beat. The left and right arrows move one frame at a time.
+
+[![The Boss builds, the Robot sorts, Octo drinks coffee, the Ghost paints, the Skeleton digs and the Alien scans. Each takes a different break.](images/workshop.gif)](images/workshop.gif)
 
 ## Action sheets
 
-Each column follows one character. Read across a row to see six takes on the same action. Select a sheet for the full-size image.
+Each column follows one character. Read across a row to see six takes on the same action. The nine sheets cover all 300 performances. Select a sheet for the full-size image.
+
+### Work
+
+[![Scanning, Digging, Building, Fixing, Calculating and Sorting across the full cast.](images/actions-5.png)](images/actions-5.png)
+
+[![Painting, Packing, Delivering, Inspecting and Cleaning across the full cast.](images/actions-6.png)](images/actions-6.png)
+
+### Reactions
+
+[![Suspicious, Surprised, Frustrated, Embarrassed and Amazed across the full cast.](images/actions-7.png)](images/actions-7.png)
+
+### Downtime
+
+[![Bored, Drinking, Pacing, Peeking and Hiding across the full cast.](images/actions-8.png)](images/actions-8.png)
+
+[![Dancing, Meditating, Dizzy, Shrugging and Waving across the full cast.](images/actions-9.png)](images/actions-9.png)
 
 ### Personality expansion
+
+[![All six characters go from Searching to Celebrating.](images/personality.gif)](images/personality.gif)
 
 [![All six characters performing Searching, Sleeping, Waking, Worried and Panicking.](images/actions-3.png)](images/actions-3.png)
 
@@ -58,12 +78,44 @@ Each SVG has five frames per character. The frame numbers above each column use 
 | [Confused](../strips/22-Confused.svg) | The Robot taps his ear while Octo checks his coffee. |
 | [Celebrating](../strips/23-Celebrating.svg) | The Ghost puts on a party hat and Octo raises his cup. |
 | [Facepalm](../strips/24-Facepalm.svg) | Octo crosses two tentacles over his eyes. The Alien covers all three eyes. |
+| [Scanning](../strips/25-Scanning.svg) | Octo aims at a barcode. The Alien scans with his third eye. |
+| [Digging](../strips/26-Digging.svg) | Octo uncovers a pearl. The Skeleton digs up a bone. |
+| [Building](../strips/27-Building.svg) | Compare the Skeleton’s bone mallet with the Alien’s floating blocks. |
+| [Fixing](../strips/28-Fixing.svg) | The Skeleton tightens his own elbow while the Alien works underneath a hovering scout. |
+| [Calculating](../strips/29-Calculating.svg) | The Skeleton counts on an abacus. The Alien checks two calculators. |
+| [Sorting](../strips/30-Sorting.svg) | The Robot uses an electromagnet. The Alien separates stars from planets. |
+| [Painting](../strips/31-Painting.svg) | The Ghost paints a tiny ghost. The Alien adds rings to a planet. |
+| [Packing](../strips/32-Packing.svg) | Look for a fish, a loose bone and a miniature saucer before the boxes close. |
+| [Delivering](../strips/33-Delivering.svg) | The Skeleton bends under the parcel. The Alien sends his on a shuttle. |
+| [Inspecting](../strips/34-Inspecting.svg) | Octo examines a shell. Look for the Skeleton’s enlarged eye socket. |
+| [Cleaning](../strips/35-Cleaning.svg) | The Ghost buffs his shadow. The Skeleton polishes his skull. |
+| [Suspicious](../strips/36-Suspicious.svg) | Watch the Robot’s antenna and Octo’s uneven squint. |
+| [Surprised](../strips/37-Surprised.svg) | The Skeleton tries to catch his falling jaw. Octo grabs his cheeks. |
+| [Frustrated](../strips/38-Frustrated.svg) | The Boss clenches his fists. Octo presses two tentacles to his temples. |
+| [Embarrassed](../strips/39-Embarrassed.svg) | The Ghost and Octo both try to peek through their blushes. |
+| [Amazed](../strips/40-Amazed.svg) | Compare the stars in the Robot’s visor, Octo’s eyes and the Skeleton’s sockets. |
+| [Bored](../strips/41-Bored.svg) | Notice the Robot’s drooping antenna and Octo’s impatient tapping. |
+| [Drinking](../strips/42-Drinking.svg) | Follow the liquid through the Ghost and between the Skeleton’s ribs. |
+| [Pacing](../strips/43-Pacing.svg) | The Boss plants one shoe at a time. The Alien banks into each turn. |
+| [Peeking](../strips/44-Peeking.svg) | The Boss peeks over his desk. The Skeleton peeks around a door. |
+| [Hiding](../strips/45-Hiding.svg) | Octo retreats behind a scallop shell. The Alien ducks into a saucer. |
+| [Dancing](../strips/46-Dancing.svg) | Watch the Boss’s tie and the wave of movement through Octo’s tentacles. |
+| [Meditating](../strips/47-Meditating.svg) | Octo folds six tentacles into curls. The Alien balances two planets. |
+| [Dizzy](../strips/48-Dizzy.svg) | Look above each head for stars, bones and orbiting planets. |
+| [Shrugging](../strips/49-Shrugging.svg) | Octo raises his coffee as the Boss turns his palms up. |
+| [Waving](../strips/50-Waving.svg) | The Skeleton swings his wrist. A tiny saucer joins the Alien’s greeting. |
 
 ## Player screenshots
 
+### New in v7
+
+Open the playground with `#v7` or press **New in v7**. Pick **Work**, **Reactions** or **Downtime** to jump to a specific action. **All 50** reveals the complete collection.
+
+[![The 26-action tour paused during Scanning.](images/new-in-v7.png)](images/new-in-v7.png)
+
 ### App events
 
-Open **App events** or use `#events`. Select **Search** and **Start**. The cast gets anxious as the wait grows. Press **Succeed** at any point. Try **Retry** followed by **Send late success** to see an outdated reply ignored. For actual progress, type a character or action into **Search 144 poses** and press **Find**.
+Open **App events** or use `#events`. Select **Search** and **Start**. The cast gets anxious as the wait grows. Press **Succeed** at any point. Try **Retry** followed by **Send late success** to see an outdated reply ignored. For actual progress, type a character or action into **Search 300 poses** and press **Find**.
 
 [![All six characters in the Worried stage of a search. The controls can report progress and send task outcomes.](images/events.png)](images/events.png)
 
@@ -74,6 +126,8 @@ Choose **Sequence** or use `#sequence`. Pick actions, adjust their duration in s
 [![The sequence editor with a two-pass sequence of Searching, Reading, Typing and Approved.](images/sequence.png)](images/sequence.png)
 
 ### New in v6
+
+Choose **New in v6** or open the playground with `#v6` to replay the ten earlier additions.
 
 [![The ten-action tour paused during Searching.](images/new-in-v6.png)](images/new-in-v6.png)
 
@@ -107,11 +161,11 @@ Start with the Boss typing and the Robot giving orders. Pick a character and an 
 
 Run the full sequence or jump to an action. The cast selector switches between all six characters and either trio.
 
-[![The original trio performing Experiment, action 11 of 24.](images/play-all.png)](images/play-all.png)
+[![The original trio performing Experiment, action 11 of 50.](images/play-all.png)](images/play-all.png)
 
 ### Mobile
 
-The Live view keeps all six individual controls and all 24 action buttons on a phone-sized stage.
+Live keeps all six individual controls on a phone-sized stage. Use the category buttons to browse the 50 actions in smaller groups.
 
 [![Live mode at 390 CSS pixels wide.](images/mobile.png)](images/mobile.png)
 
@@ -124,3 +178,5 @@ Open [examples/request.html](../examples/request.html) locally and run a simulat
 ---
 
 To regenerate the screenshots, action sheets and README animation, install the development dependencies and Chromium for Playwright. Run `node scripts/screenshots.cjs` from the repository root. Set `CHROMIUM_PATH` to use a local Chromium executable. Run `node strips.cjs` to regenerate the SVG frame strips.
+
+With FFmpeg and libx264 installed, run `node scripts/preview.cjs` to build a silent tour of the 26 new actions at `dist/v7-preview.mp4`.

@@ -40,6 +40,13 @@ const celebration: number = cues('octo', 'Celebrating').shower
 const newAction: Action = 'Facepalm'
 actor.set(newAction)
 actor.set('searching')
+const readout: number = cues('robot', 'sCaNnInG').detect
+const delivered: Beat<'Delivering'> | 'rest' = beatAt('octo', 'Delivering', 0.67)
+const lastBeat: 'greet' = actions.Waving[3]
+const inspection: readonly Action[] = route('skeleton', 'FIXING', 'Inspecting')
+actor.sequence(['Suspicious', 'Peeking', { action: 'Hiding', ms: 1200 }, 'Shrugging'])
+// @ts-expect-error Inspecting owns verify. Scanning owns detect.
+cues('ghost', 'Inspecting').detect
 
 const controller = new AbortController()
 const step: TimedStep = { action: 'Reading', ms: 1500 }

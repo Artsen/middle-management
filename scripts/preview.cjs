@@ -7,7 +7,7 @@ const {once} = require('node:events')
 const fs = require('node:fs')
 const path = require('node:path')
 const M = require('../index.cjs')
-const list = Object.keys(M.actions).slice(14,24)
+const list = Object.keys(M.actions).slice(24,50)
 const fps = 30, span = fps * 4, w = 900, h = 1360
 const dir = path.join(__dirname, '../dist')
 const text = (x,y,t,size=24,anchor='start') =>
@@ -18,12 +18,13 @@ async function frame(i) {
   const f = i%span, t = f/fps
   const last = (i+1 === span * list.length)
   const p = Math.min(1, t, (span-f-1)/fps)
-  const heading = text(42,51,'MIDDLE MANAGEMENT   /   V6',21) +
-    text(42,117,action,54) + text(w-42,106,String(index+1).padStart(2,'0')+' / 10',30,'end')
+  const heading = text(42,51,'MIDDLE MANAGEMENT   /   V7',21) +
+    text(42,117,action,54) + text(w-42,106,String(index+1).padStart(2,'0')+' / '+list.length,30,'end')
+  const spacing = (w-84+6)/list.length, bar = spacing-6
   const progress = list.map((_,j) => {
-    const x = 42+j*82
+    const x = 42+j*spacing
     const ratio = j < index || last ? 1 : j > index ? 0 : (f+1)/span
-    return `<path d="M${x} 150h74" stroke="#ddd" stroke-width="6"/><path d="M${x} 150h${ratio*74}" stroke="black" stroke-width="6"/>`
+    return `<path d="M${x} 150h${bar}" stroke="#ddd" stroke-width="6"/><path d="M${x} 150h${ratio*bar}" stroke="black" stroke-width="6"/>`
   }).join('')
   const cast = M.characters.map((k,j) => {
     const svg = p===1 ? M.frameSVG(k,action,t,t-1) : M.transitionSVG(k,'Idle',action,p,t)
@@ -40,7 +41,7 @@ async function run(){
   fs.mkdirSync(dir,{recursive:true})
   const ff = spawn('ffmpeg',['-hide_banner','-loglevel','error','-y','-f','rawvideo','-pix_fmt','gray',
     '-s',w+'x'+h,'-r',String(fps),'-i','-','-an','-c:v','libx264','-threads','3','-preset','fast',
-    '-crf','18','-pix_fmt','yuv420p','-movflags','+faststart',path.join(dir,'v6-preview.mp4')],
+    '-crf','18','-pix_fmt','yuv420p','-movflags','+faststart',path.join(dir,'v7-preview.mp4')],
     {stdio:['pipe','ignore','inherit']})
   const done = once(ff,'close')
   try{

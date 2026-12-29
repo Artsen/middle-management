@@ -64,6 +64,28 @@ test('steps use animation time, carry extra time into the next step and hold the
   assert.equal(actor.state, 'Typing')
 })
 
+test('every character can sequence all 26 additions on its own clock', async () => {
+  const additions = Object.keys(M.actions).slice(24)
+  assert.equal(additions.length, 26)
+  for (const kind of M.characters) {
+    const {actor, svg} = mount(kind)
+    const steps = additions.map(action => ({action, ms: 1250}))
+    const seen = []
+    const run = actor.sequence(steps, {onStep: event => seen.push(event.action)})
+    for (const [index, action] of additions.entries()) {
+      advance(1100)
+      assert.equal(actor.state, action)
+      const t = (index * 1250 + 1100) / 1000
+      const expected = M.frameSVG(kind, action, t, .1).split('role="img">')[1].slice(0, -6)
+      assert(svg.innerHTML === expected, kind+' sequence frame '+action)
+      advance(150)
+    }
+    assert.deepEqual(seen, additions)
+    assert.equal(await run.finished, 'completed')
+    actor.destroy()
+  }
+})
+
 test('manual changes and replacements interrupt from the current frame, even on the same target', async () => {
   const {actor, svg} = mount('octo')
   const run = actor.sequence(['Reading', 'Typing'], {loops: Infinity})

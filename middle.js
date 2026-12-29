@@ -1,4 +1,4 @@
-// Middle Management v6 · 24 shared actions, six independent SVG rigs.
+// Middle Management v7 · 50 shared actions, six independent SVG rigs.
 globalThis.MiddleManagement=(()=>{
 'use strict'
 const pairs={boss:['Idle','Orders'],robot:['Approved','Error'],octo:['Idle','Typing'],ghost:['Idle','Talking'],skeleton:['Idle','Error'],alien:['Idle','Experiment']}
@@ -2622,6 +2622,459 @@ const octoTyping=(()=>{
     const goal=[[hip+side*22,229],[hip+side*56,225],[hip+side*55,201],[hip+side*54,177],[x+side*34,y+9],[x,y]]
     fold(n,k,goal,[[88,245],[52,250],[37,231],[22,212],[29,186],[59,183]])
    }
+   // The free curl carries tools. The two arms below it can either cradle
+   // the work from opposite sides or reach in front of it independently.
+   // Both guides keep a continuous tangent through the rolling wrist.
+   function tool(k,x,y,angle,svg,scale=1){
+    const y0=max(172,y+22)
+    waveTo(k,[[67,208],[31,y0+26],[28,y0],[25,y0-26],[x-19,y-4],[x+7,y]])
+    if(scale>.001)near+=g(x,y,angle,svg,scale)
+   }
+   // Curl the tip after the wrist starts to turn, so the rounded
+   // cap keeps its width through a half-turn.
+   const rollIn=(u,base,target)=>base.map((q,i)=>i?pt(q,target[i-1],u*(1-.55*(1-u)*(1-u))):q)
+   function reach(n,k,x,y){
+    const flip=n===7
+    const tip=flip?334-x:x,m=max(25,min(67,tip-41)),h=max(259,y+10)
+    const p=[[96,239],[m-9,h-26],[m,h-6],[m+9,h+14],[tip-19,y+5],[tip,y]]
+    const guide=(u,base)=>{
+     // Turn the tip down before bringing it inward. Interpolating the
+     // end tangents directly here would collapse the rounded wrist.
+     const poses=[base.slice(1),...[
+      [[95,241],[67,242],[50,257],[33,272],[33,287],[44,298]],
+      [[90,246],[42,256],[43,280],[44,304],[69,301],[85,292]],p
+     ].map(row=>row.map(([a,b])=>[flip?334-a:a,b]))]
+     const step=3*u*(1-.48*(1-u)*(1-u)),i=min(2,Math.floor(step)),h=step-i
+     return [base[0],...poses[i].map((q,j)=>{
+      const r=poses[i+1][j],a=(poses[i-1]||poses[i])[j],b=(poses[i+2]||poses[i+1])[j]
+      return q.map((w,l)=>lerp(w,r[l],smooth(h))+.5*h*(1-h)*((r[l]-a[l])*(1-h)-(b[l]-w)*h))
+     })]
+    }
+    const svg=flexArm(n,loose[n-1],k,null,{guide,dots:[2,13,24]})
+    arms[n-1]='';front+=svg
+   }
+   const spark=(x,y,k,rate=5)=>crest(x,y,k*(1+.26*drift(rate)),18*drift(4))
+   const beat=(n,o=0)=>loop*(1-cos(phase*n+o))*.5
+   const card=(x,y,width,height,r=5,b=5)=>{
+    const w=width-2*r,h=height-2*r
+    return path('M'+(x+r)+' '+y+'h'+w+'q'+r+' 0 '+r+' '+r+'v'+h+'q0 '+r+' -'+r+' '+r+'h-'+w+'q-'+r+' 0 -'+r+' -'+r+'v-'+h+'q0 -'+r+' '+r+' -'+r+'Z',b)
+   }
+   if(name==='Scanning'){
+    // Sweep a parcel label. A third arm tilts it into the reader.
+    const lock=v(A,B+4),raise=v(B,C+3),see=v(C,D)+beat(5)*.65
+    const beep=bump(D,D+4,56)+tap(.9,1.04,1.3)+tap(3.99,4.24,4.5)+tap(7.1,7.27,7.56)
+    const x=52+3*drift(5),y=162+7*drift(5)
+    gazeAt(-6+6*see,5,lock);brow=5*beep;skew=3*lock;serve(3*drift(5))
+    const reader=card(-8,-24,16,46,6)+path('M-14 -18Q-22 -36 -5 -40H30V-11H-6Z')+line('M20 -38V-12 M-9 -29H-3',4)
+    tool(raise,x,y,48+4*drift(5),part('reader',reader),v(B+5,C+2))
+    let code=''
+    for(let i=0;i<11;i++)code+=line('M'+(-40+i*8)+' -18v36',[2.8,5,3,4.8][i%4])
+    const cy=253+4*drift(3),z=pop(A+5,13)
+    front+=g(157,cy,0,part('label',card(-59,-38,118,76)+code+line('M-38 26H16',3)),z)
+    reach(7,v(B,C+7),214,cy+4)
+    const sy=cy-20+38*v(C,D)-34*beat(5)
+    if(f>C)close+=part('beam',g(x+39,y+6,0,line('M0 0L'+(73-x)+' '+(sy-6-y)+'H'+(160-x)+'Z',3.4),v(C,C+8)))
+    fx+=accent(233,200,23,.8*beep)+g(65,57,-16,line('M-12 0l9 10 19 -21',7),beep)
+   }
+   if(name==='Digging'){
+    // One scoop, a backward flick and a shower of grit. The lower arms
+    // move the spoil away from the shovel to uncover a little pearl.
+    const grip=v(A,B+2),plant=bump(B,C,D),scoop=bump(C,D,54)
+    const dig=plant+beat(4),fling=scoop+loop*Math.pow(max(0,sin(4*phase-PI)),3)
+    const x=60+4*dig+5*fling,y=151+34*dig-12*fling
+    gazeAt(-2+8*fling,6-8*fling,grip);mad=.48*dig;brow=9*fling
+    const spade=path('M-6 -11Q-31 -42 -11 -42H11Q30 -42 6 -11V66H-6Z')+path('M-27 57H27Q30 92 0 101Q-30 92 -27 57Z')+line('M0 54V72 M-9 -29H9',4.5)
+    front+=g(143,291,0,part('sand',path('M-89 24Q-86 4 -63 1Q-45 -39 -5 -14Q32 -36 56 -4Q82 -4 92 24Z')+line('M9 -3l5 -4 M37 1l9 4 M-50 11l7 -5',4)),v(A,C))
+    arms[2]=swingArm(3,10*dig,4*fling)
+    // Expose the shovel blade in front of the legs. Re-ink just the
+    // curled tip over its handle to close the grasp.
+    const shaft={}
+    waveTo(grip,[[61,215],[28,212],[28,y+26],[28,y-5],[x-16,y-6],[x+7,y]],{shaft})
+    front+=g(x,y,-22-17*fling,part('spade',spade),v(A+4,B+5))+(shaft.tip||'')
+    arms[1]=swingArm(2,18*fling-8*dig,-10*fling)
+    reach(7,v(B,D),216,292-12*fling)
+    serve(-11*fling+4*dig);dy=4*dig-6*fling
+    for(let i=0;i<4;i++){
+     const u=(s*.5+.61-i*.06)%1,k=u<.5?sin(u*2*PI):0
+     const grit=(a,size)=>size>.001?g(126+145*a,245+(i-2)*7-(39-i*7)*sin(a*PI),0,ellipse(0,0,6-i*.7,5),size):''
+     const a=v(C,56)
+     close+=grit(a,(1-loop)*sin(PI*a))+grit(2*u,loop*k)
+    }
+    front+=g(196,286,0,ellipse(0,0,16,16,'white',5)+line('M-8 0q0 -6 6 -8'),pop(D))
+    fx+=spark(215,263,pop(D+7)*.75)
+   }
+   if(name==='Building'){
+    const aim=v(A,B+3),lift=v(B,C),knock=bump(C,C+6,D)+loop*Math.pow(beat(6),3)
+    const x=57-5*lift+13*knock,y=171-44*lift+48*knock
+    gazeAt(-1,6,aim);skew=4*aim;blink=max(blink,knock*.38)
+    const hammer=card(-32,-6,116,13,6)+path('M49 -9V-31H84V-13L77 -9V20H56V-9Z')+line('M51 -20H82 M-21 -4V5')
+    tool(v(A,C-3),x,y,-29*lift+47*knock,part('hammer',hammer),v(B-4,C-5))
+    let wall=''
+    for(let i=0;i<3;i++){
+     const cut=i===1?-23:19
+     wall+=card(-78,i*31,156,31,4)+line('M'+cut+' '+(i*31)+'v31',5)
+    }
+    const nail=8*knock
+    front+=g(168,231,0,part('bricks',wall+line('M-47 0v-'+(27-nail)+'m-10 0h20',6)),v(A,B+9))
+    reach(7,v(B,D),232,253)
+    arms[1]=swingArm(2,7*knock,-6*knock);serve(-4*knock)
+    close+=accent(127,197,18,.91*knock)
+    fx+=spark(270,266,bump(D,D+6,59))
+   }
+   if(name==='Fixing'){
+    const study=v(A,B),grip=v(B,C),turn=v(C,D)-bump(D,49,59)*.46+drift(5)*.4
+    const a=-2.94+.49*turn,x=162+95*cos(a),y=246+99*sin(a)
+    gazeAt(-5+4*turn,5,study);mad=.37*study;skew=-6*turn
+    let teeth=''
+    for(let i=0;i<8;i++)teeth+=g(0,0,45*i,ink('M-10 -42L-12 -59H12L10 -42Z'))
+    const gear=teeth+ellipse(0,0,48,48,'white',6)+ellipse(0,0,34,34,'white',4)
+    front+=g(162,246,turn*48,part('gear',gear),v(A,B+8))
+    const key=path('M-10 8Q-24 0 -10 -8H76C83 -24 98 -31 115 -20L95 -12V9L119 16Q100 36 76 8Z')+ellipse(-7,0,3.5,3.5)
+    const toolScale=v(B,C+2)
+    front+=g(x,y,180+a/rad,part('wrench',key),toolScale)
+    front+=g(162,246,48*turn,path('M-13 -7V7L0 14L13 7V-7L0 -14Z',4),toolScale)
+    fold(2,grip,[[92,246],[42,273],[33,243],[24,213],[x-23,y-4],[x+6,y]])
+    reach(7,v(A,C+3),213,272)
+    serve(5*turn);fx+=spark(219,210,.72*pop(D))
+   }
+   if(name==='Calculating'){
+    const focus=v(A,B),key=v(B,C),solve=v(C,D),check=bump(D,D+7,58)
+    const left=beat(10),right=beat(8,PI)
+    gazeAt(-6+10*right+8*check,6-11*check,focus);brow=7*check;skew=4*right
+    let keys=''
+    for(let i=0;i<8;i++)keys+=g(-36+24*(i%4),6+Math.floor(i/4)*21,0,card(-8,-7,16,14,3,3.6)+(i===7?line('M-3 0H3 M0 -3V3',2.8):''))
+    const digits=line(left>.7?'M-20 -30V-22H-7V-30V-14M8 -30H22V-22H8V-14H22':right>.6?'M-13 -30V-14M8 -30H22V-14H8V-30':'M-20 -30H-7V-14M8 -30H22V-22H8V-14H22',4)
+    const calc=card(-57,-49,114,98,10)+card(-46,-40,92,34,4,4)+keys+g(5,0,0,digits,solve)
+    front+=g(167,265,0,part('calculator',calc),v(A,B+3))
+    reach(2,key,131+24*beat(4),270+20*left)
+    reach(7,v(B+3,C+5),202-24*beat(3),291-21*right)
+    waveTo(focus,[[72,200],[39,181],[39,159],[39,137],[58,122],[79,134+6*drift(6)]])
+    serve(4*drift(7))
+    const signs=['M-11 0H11 M0 -11V11','M-9 -9L9 9M-9 9L9 -9','M-10 -5H10M-10 6H10']
+    for(let j=0;j<3;j++)fx+=g(35+j*30,86-22*j+6*drift(4,j),-11+j*9,line(signs[j],5),pop([A,B,D][j],7))
+   }
+   if(name==='Sorting'){
+    const select=v(A,B),pick=v(B,C),shift=v(C,D),stack=v(D,55)
+    const u=shift-beat(3),up=pick-stack+loop*Math.pow(sin(phase*3),2)
+    const x=114+106*u,y=271-36*up
+    gazeAt(-6+12*u,5-3*up,select);skew=4*up;serve(-5*up)
+    const file=path('M-44 25V-27H-10L0 -18H44V25Z')+line('M-43 -10H44',4)
+    for(const side of [-1,1]){
+     const px=167+side*55,z=v(A,B+5)
+     front+=g(px,284,0,file+g(0,9,0,side<0?ellipse(0,0,10,10,'white',4):path('M-11 8L0 -11L11 8Z',4)),z)
+    }
+    const paper=card(-33,-29,66,58)+line('M-20 8H20 M-20 18H6')+path('M-9 -3L0 -19L9 -3Z',4)
+    front+=g(x,y,9*drift(3),part('file',paper),v(B-2,C-3))
+    reach(2,pick,x-28,y+10)
+    reach(7,v(C,D+1),257,284+6*drift(6))
+    waveTo(select,[[68,215],[34,209],[31,186],[28,163],[53,149],[73,168+8*up]],{guide:rollIn})
+    fx+=accent(258,197,24,.62*up)
+   }
+   if(name==='Painting'){
+    const focus=v(A,B),dip=bump(B,C,D),brush=v(C,D),swish=drift(6)
+    gazeAt(-5+7*brush,6-2*swish,focus);happy=bump(D,D+6,56)
+    const x=89+17*brush+10*swish,y=250+10*dip+12*drift(3)
+    const picture=card(-68,-54,136,108,4)+line('M-50 16L-17 -22L13 11L31 -8L53 17 M-50 31Q-17 20 3 29T53 30',5)
+    front+=g(168,257,0,part('canvas',picture+g(21,-26,0,ellipse(0,0,13,13,'white',5),brush)),v(A,B+8))
+    const paint=ellipse(0,0,38,23,'white',5)+ellipse(-20,0,7,7)+ellipse(-3,-10,6,6)+ellipse(13,3,6,6)
+    front+=g(263,275,-22,part('palette',paint),v(B,C))
+    reach(7,v(B,D),269,267)
+    const pen=path('M-31 4Q-38 0 -30 -4L35 -8V9Z')+path('M30 -11H52Q70 -12 78 4Q61 13 53 11H30Z')+ink('M53 -10Q71 -9 79 4Q64 12 52 10Z')+line('M43 -10V11')
+    front+=g(x,y,21*dip-10*brush+14*swish,part('brush',pen),v(A+4,B+8))
+    reach(2,v(A,C-4),x+3,y)
+    serve(-8*brush+4*swish);fx+=spark(247,197,pop(D))
+   }
+   if(name==='Packing'){
+    // Fish in, flaps down, tape across. Keep the near flap in front
+    // of the fish but behind both tentacle tips.
+    const open=v(A,B),fill=v(B,C),folding=v(C,D),seal=v(D,55)
+    const again=loop*(hold(.62,1.16,2.24,2.77)+hold(4.26,4.94,5.95,6.5))
+    const spread=open-folding+again,shut=seal-again
+    const out=1-fill+loop*(hold(1.16,1.47,1.86,2.23)+hold(4.93,5.23,5.66,5.96))
+    gazeAt(-6*out+3*shut,6-4*out,open);brow=6*out*open;serve(-9*again)
+    const fish=path('M-20 0L-37 -13V13L-20 0Q4 32 30 0Q4 -32 -20 0Z')+ellipse(12,-2,4,4)+line('M0 -10Q-9 0 0 10')
+    const box=card(-67,-4,134,77,3)
+    const flap=path('M0 0L65 0L57 -18H10Z',4.8)
+    const lid=g(-67,-3,-159*spread,flap)+g(67,-3,159*spread,flap,-1,1)
+    const tape=card(-13,-5,26,43,3,4)+line('M-7 27L0 19L7 27',3)
+    front+=g(167,241,0,part('carton',card(-66,-23,132,61,5)+g(0,17-71*out,10*drift(8),fish,open)+box+lid+g(0,0,0,tape,shut)),v(A,B+2))
+    reach(2,v(A,C),122+23*folding-37*again,244-5*out)
+    reach(7,v(B,D),212-27*seal+40*again,253-8*again)
+    fx+=spark(238,206,.84*shut)
+   }
+   if(name==='Delivering'){
+    const lift=v(A,B+4),balance=v(B,C),carry=v(C,D),offer=v(D,57)
+    const step=drift(8),give=offer-.65*beat(3)
+    gazeAt(-7+5*beat(3),6-7*offer,lift);happy=offer*(1-beat(3));brow=5*offer
+    const x=170-32*give+3*step,y=272-31*balance-8*give+5*step
+    const box=path('M-69 -24L-34 -46H69V25L36 44H-69Z')+line('M-69 -24H36L69 -46M36 -24V44M-29 -24L5 -46',5)
+    const label=path('M-44 -24H-18V6L-30 -2L-44 6Z',4)+card(-2,4,24,21,3,3.5)+line('M3 11H15M3 18H10',2.8)
+    front+=g(x,y,-8*give+3*step,part('parcel',box+label),v(A,B+3))
+    reach(2,lift,x-48,y+39);reach(7,v(B-5,C+3),x+37,y+31)
+    for(let i=3;i<=6;i++)arms[i-1]=swingArm(i,drift(8,i*1.5)*9,drift(8,i)*4)
+    serve(-14*balance+4*step);dy=2*step
+    behind+=g(286,289,-9,line('M-11 -7H38 M0 7H26',5),carry)
+    fx+=accent(53,144,-32,.83*give)
+   }
+   if(name==='Inspecting'){
+    const notice=v(A,B),lift=v(B,C),focus=v(C,D),yes=v(D,55)
+    const x=126+5*drift(3),y=151+4*drift(3)
+    gazeAt(-3+5*drift(3),3,notice);skew=7*focus;brow=6*focus
+    const glass=card(-8,27,16,68,6)+ellipse(0,0,38,38,'white',6)
+    const eye=ellipse(0,0,25,31,'white',5)+ellipse(gaze,3,12,18)+ellipse(gaze+4,-4,4,6,'white')
+    const iris=blink>.77?line('M-18 0Q0 14 18 0',6):eye
+    front+=g(83+5*drift(3),215+4*drift(3),34,part('lens',g(0,-77,0,glass+g(0,0,-34,iris,.58+.42*focus))),lift)
+    fold(2,lift,[[90,244],[44,278],[39,244],[34,210],[x-66,y+64],[x-37,y+61]])
+    const shell=path('M-11 19C-24 9 -45 -18 -20 -20Q-12 -38 0 -26Q11 -38 20 -20Q44 -16 11 19Z')+line('M-17 -16L-6 10M0 -22V8M17 -16L6 10')
+    const off=5*drift(4)
+    front+=g(197+off,233,-7+off,part('shell',shell),v(A,C))
+    reach(7,v(A,C),195+off,259)
+    serve(-6*yes);fx+=spark(227,198,yes)
+   }
+   if(name==='Cleaning'){
+    const spot=v(A,B),grab=v(B,C),scrub=v(C,D),shine=v(D,54)
+    const wipe=drift(6),x=164+51*wipe,y=272+11*drift(12)
+    gazeAt(-5+6*scrub+6*wipe,6,spot);skew=3*wipe;happy=bump(D,D+6,55)
+    const spray=path('M-18 32V3L-9 -12V-28H9V-12L19 0V32Z')+path('M-16 -25V-39H22V-25Z')+line('M12 -25L22 -9 M-7 9H10 M-7 18H4',4)
+    tool(grab,56,171,17+4*wipe,part('spray',spray),v(B+5,C))
+    for(let i=0;i<4;i++){
+     const u=(s*.75+i/4)%1
+     near+=g(87+70*u,158+81*u*u+6*i,-61,drop,scrub*.5*sin(u*PI))
+    }
+    const sponge=card(-48,-23,96,46,13)+ellipse(-29,-7,4,4)+ellipse(-7,9,4,4)+ellipse(29,-3,5,5)
+    front+=g(x,y,6*wipe,part('sponge',sponge),v(B,C+5))
+    reach(7,grab,x+19,y+4)
+    arms[1]=swingArm(2,8*scrub+6*wipe,-7*wipe)
+    for(let i=0;i<4;i++){
+     const u=(s*.375+i/4)%1
+     close+=g(235+24*i+9*drift(3,i),274-161*u,0,ellipse(0,0,16,16,'white',4.5)+line('M-8 -2q1 -5 6 -6',3),scrub*sin(PI*u)*(.65+.14*(i%3)))
+    }
+    fx+=spark(68,293,shine)+spark(97,315,.66*shine,6)
+    serve(-10*scrub)
+   }
+
+   // Hold the original silhouette and change the eyelids, pupils and
+   // brows independently. Octo has no mouth, even for a yawn or a sip.
+   function squint(k,asym=0){
+    if(k<=0)return
+    lids=x=>{
+     if(blink>.77)return line('M'+(x-16)+' 151q16 9 32 0',5)
+     const h=(1-.9*blink)*(1-k*(x===127?.62-asym:.62+asym))
+     return ellipse(x,150,19,26*h,'white',5)+at(x,150,0,x,150,ellipse(x+gaze,152+lookY,8,13)+ellipse(x+gaze+2,147+lookY,2.8,4,'white'),1,h)
+    }
+   }
+   if(name==='Suspicious'){
+    const turn=v(A,B),narrow=v(B,C),lean=v(C,D)
+    const side=loop*(hold(1,1.18,2.44,2.6)+hold(4.3,4.52,6.02,6.23))
+    const slide=lean*(1-2*side)
+    gazeAt(-7+14*side,2*side,turn);skew=9*slide;brow=-8*narrow
+    squint(narrow,.16*slide)
+    shake=-7*slide;dy=3*lean
+    waveTo(lean,[[58,206],[32,197],[36,162],[40,127],[91,103],[138+7*slide,111+3*drift(3)]],{guide:rollIn})
+    cradle(7,v(C,D+3),161+8*slide,201+3*drift(5))
+    arms[1]=swingArm(2,-6*slide,8*drift(4))
+    serve(9*slide)
+    fx+=g(270,71,22*slide,line('M-8 -15Q-2 -24 6 -18Q18 -10 2 1V6',5)+ellipse(2,17,3.6,3.6),pop(D))
+   }
+   if(name==='Surprised'){
+    const see=v(A,B),jolt=bump(B,C,D),recoil=v(C,D)
+    const shock=jolt+tap(.8,1.04,1.44)+tap(4.71,4.94,5.5)
+    const startled=v(B,C+3)
+    gazeAt(-6+4*startled,-4,see);brow=12*startled+5*shock
+    dy=-18*shock;shake=4*shock
+    if(startled>0)lids=x=>ellipse(x,150,19+2*startled,26+3*startled,'white',5)+ellipse(x+gaze,152+lookY,8-4*startled,13-6*startled)+ellipse(x+gaze+1,149+lookY,1.9,2.7,'white')
+    cradle(2,recoil,98,162+6*shock)
+    cradle(7,recoil,210,162+4*shock)
+    poseL('Approved',startled,.42*shock)
+    serve(-20*startled-7*shock)
+    for(let i=0;i<3;i++)fx+=g(25+24*i,64-7*i,-20+15*i,ink('M-5 -21L5 -21L3 4H-3Z')+ellipse(0,15,4,4),pop(B+i*5)*(.73+.21*shock))
+    close+=g(281-9*shock,90-24*shock,146,drop,.78*shock)
+   }
+   if(name==='Frustrated'){
+    const tense=v(A,B),clench=v(B,C),strain=v(C,D)
+    const pressure=bump(C,D,55)+beat(6)
+    mad=clench;gazeAt(-4,-5*pressure,tense);blink=max(blink,.91*pressure)
+    shake=2.2*drift(22)*pressure;dy=4*pressure
+    cradle(2,clench,98+7*pressure,118+7*drift(9))
+    cradle(7,v(B+4,C+6),217-7*pressure,119-7*drift(9))
+    poseL('Waiting',strain,.6*pressure)
+    serve(4*strain+4*drift(13))
+    const veins=line('M-17 -4Q0 -3 -5 -18M5 -18Q0 -4 17 -4M17 5Q1 1 5 19M-5 19Q0 3 -17 5',5)
+    near+=g(195,85,12,veins,pop(C)*(.8+.18*pressure))
+    for(let i=0;i<2;i++){
+     const u=(s*.75+i*.45)%1
+     fx+=g(50+216*i,103-67*u,20-35*i,path('M-5 17Q-25 17 -20 0Q-27 -20 -5 -16Q12 -30 20 -10Q31 1 14 9L1 29Z',5),v(D,51)*sin(PI*u)*.85)
+    }
+   }
+   if(name==='Embarrassed'){
+    const blush=v(A,B),flinch=bump(B,B+6,C),hide=v(B,C),peek=v(D,54)
+    const shy=.72*peek-.72*beat(3)
+    gazeAt(5,5,blush);worry(blush);blink=max(blink,flinch,hide*(1-shy))
+    dy=5*hide-10*flinch
+    cradle(2,hide,151-42*shy,144-19*shy)
+    cradle(7,v(B+5,C+6),153+13*shy,155-5*shy)
+    poseL('Reading',hide,.5*shy);serve(7*hide)
+    const red=line('M-12 3l6 -10M-2 3l6 -10M8 3l6 -10',3.8)
+    near+=g(112,187,0,red,blush)+g(195,187,0,red,blush)
+    fx+=g(245,110+24*beat(3),-15,drop,pop(C)*1.09)
+   }
+   if(name==='Amazed'){
+    const notice=v(A,B),bright=v(B,C),wonder=v(C,D)
+    gazeAt(-4,-5,notice);brow=12*bright
+    if(bright>.6)lids=x=>ellipse(x,150,20,27,'white',5)+g(x,149,10*drift(5),ink('M0 -19L5 -6L16 -5L8 5L10 17L0 10L-10 17L-8 5L-16 -5L-5 -6Z'),(.82+.12*drift(5))*(1-.76*blink))
+    dy=-5*wonder-3*drift(4)
+    cradle(2,wonder,144,199+4*drift(6));cradle(7,v(C+3,D+5),168,199-4*drift(6))
+    waveTo(bright,[[60,211],[33,188],[33,159],[33,130],[62,127],[68,106+9*drift(4)]])
+    serve(-14*wonder+5*drift(4))
+    for(let i=0;i<5;i++)fx+=spark([49,86,260,284,236][i],[70,39,68,36,104][i],pop(D+i*3)*[1.3,.7,1.2,.6,.64][i],5+i)
+   }
+   if(name==='Bored'){
+    const wait=v(A,B),droop=v(B,C),slump=v(C,D)
+    const sigh=bump(D,51,59)+tap(.81,1.5,2.7)+tap(4.22,5.13,6.47)
+    const impatient=beat(11)
+    gazeAt(6,-3+9*sigh,wait);squint(droop,.08)
+    brow=-9*droop;dy=7*slump+4*sigh;serve(10*slump+3*sigh)
+    cradle(2,droop,105,177+4*sigh)
+    poseL('Reading',slump,.28*impatient)
+    arms[6]=swingArm(7,8*slump-11*impatient,10*impatient)
+    close+=g(301,274,167,line('M-10 -9L-16 -20 M3 -10L4 -23',4),impatient)
+    for(let i=0;i<3;i++)fx+=g(36+20*i,83,-4,ellipse(0,0,5,5),pop(B+i*10,7)*(.48+.52*beat(3,-i)))
+   }
+   if(name==='Drinking'){
+    // The right arm keeps the mug upright. A neighbour catches the bent
+    // straw and tucks the other end out of sight behind a curl.
+    const reachCup=v(A,B),raise=v(B,C),sip=v(C,D),gulp=bump(C,D,58)+tap(.5,1.43,2.11)+tap(3.9,4.87,5.62)+tap(6.36,6.87,7.61)
+    gazeAt(7,-4*raise,reachCup);brow=5*gulp;blink=max(blink,sip*(1-.5*beat(3)),gulp)
+    const angle=-31*raise-7*gulp
+    serve(angle);dy=-2*gulp
+    const center=spin([290,181],[240,195],angle*rad)
+    const x=center[0]-10,y=center[1]-37,u=197+6*gulp,h=188-5*gulp
+    const straw='M'+x+' '+y+'l-10 -18Q'+(x-14)+' '+(y-24)+' '+(x-21)+' '+(y-15)+'L'+u+' '+h
+    if(f>A)close+=at(x,y,0,x,y,line(straw,10)+line(straw,3.6).replace('stroke="black"','stroke="white"'),reachCup)
+    cradle(7,v(A,C),u,h)
+    // Move the close curl over the lower end of the straw.
+    close+='<g stroke="black" stroke-width="5.9">'+front+'</g>';front=''
+    arms[1]=swingArm(2,9*gulp,-8*gulp)
+    waveTo(raise,[[67,216],[36,220],[29,198],[22,176],[45,152],[61,173+6*gulp]],{guide:rollIn})
+    fx+=spark(77,88,.91*sip)+spark(58,114,.51*sip,7)
+   }
+   if(name==='Pacing'){
+    const shift=v(A,B),step=v(B,C),turn=v(C,D)
+    const stride=sin(phase*8)*loop+sin(PI*2*step)+sin(PI*2*turn)
+    const side=shift-2*turn+v(D,57)+drift(3)
+    const look=loop*cos(phase*3)+shift-2*step+turn
+    gazeAt(7*look,3,shift);skew=4*look
+    shake=11*side;dy=-5*stride*stride;serve(-10*step+4*stride)
+    waveTo(shift,[[66,215],[41,205],[41,183],[41,161],[63,144],[75,169+11*stride]],{guide:rollIn})
+    for(let i=2;i<8;i++){
+     const walk=sin(i*1.4)*stride+cos(i*1.4)*loop*cos(phase*8)
+     arms[i-1]=swingArm(i,13*walk,-9*walk)
+    }
+    const scuff=line('M-11 0H23M0 10H13',4)
+    for(let i=0;i<2;i++)fx+=g(47+245*i,299+7*stride,-8,scuff,max(0,(i?-1:1)*look))
+   }
+   if(name==='Peeking'){
+    // Duck behind a porthole sill, then sneak up just far enough to see.
+    const duck=v(A,B),peek=v(B,C)-v(D,56)*.5+.5*drift(3)
+    const height=192-54*duck+49*peek
+    gazeAt(6*drift(5),-5,v(B,C));brow=5*peek;skew=5*drift(3)
+    blink=max(blink,.5*(duck-peek))
+    serve(-12*peek)
+    const z=v(A,B+1)
+    const sill=card(-147,0,294,310-height,15)+line('M-146 30H146',5)
+    let bolts=''
+    for(let j=-2;j<=2;j++)bolts+=ellipse(56*j,67,7,7,'white',4)+line('M'+(56*j-4)+' 71l8 -8',3.4)
+    const top=height+20
+    close+=g(171,top,0,part('sill',sill+bolts),z)
+    for(let j=0;j<2;j++){
+     const h=10*drift(3,j)
+     close+=g(84+137*j,top-4,0,path('M-12 34Q-25 -15 -3 -15Q15 -17 12 21Q13 38 1 41Q-8 42 -12 34Z')+ellipse(0,6+h*.1,2.7,2.7)+ellipse(0,17,2.7,2.7)+ellipse(1,28,2.7,2.7),v(B+j*6,C+j*4))
+    }
+    fx+=accent(56,104,-37,.67*peek)
+   }
+   if(name==='Hiding'){
+    // Draw the shell around the body in two layers. Only eyes and
+    // a sliver of coffee betray the creature hiding in it.
+    const flinch=bump(A,B,C),duck=v(B,C),cover=v(C,D),tuck=beat(3)
+    gazeAt(-4+9*drift(3),4,duck);worry(duck);dy=-12*flinch+5*duck
+    poseL('Reading',duck,.4*tuck);serve(11*cover)
+    const shell=path('M-49 72Q-142 26 -142 -7Q-143 -32 -113 -31Q-119 -64 -78 -59Q-53 -92 -24 -63Q3 -94 30 -64Q63 -87 83 -53Q121 -59 117 -26Q149 -24 141 1Q132 28 51 72Z')
+    const ribs=line('M-112 -31L-49 46M-77 -57L-30 42M-24 -62L-11 41M30 -64L10 41M83 -52L30 43M117 -26L51 48',5)
+    close+=g(167,253-8*cover-15*tuck,0,part('scallop',shell+ribs+card(-58,52,116,25,10)),v(B,D))
+    cradle(2,cover,132,140-5*tuck);cradle(7,v(C+3,D+5),172,149+9*tuck)
+    fx+=g(52,101,-25,line('M-14 -15Q-3 -22 0 -9T15 -4M-17 0Q-5 -6 -1 6T16 14',4.5),cover*(.85+.15*drift(15)))
+   }
+   if(name==='Dancing'){
+    const bounce=bump(A,B,C)+bump(C,C+5,D)+beat(8)
+    const swing=v(B,C),step=v(C,D),groove=v(D,51),roll=drift(4)
+    dy=-14*bounce;shake=6*roll;happy=swing;brow=7*bounce
+    waveTo(swing,[[55,199],[31,185],[32,151],[33,117],[60+13*roll,120],[53+20*roll,87+12*drift(8)]])
+    serve(-20*swing+13*roll)
+    for(let i=2;i<8;i++){
+     const w=drift(8,i*1.26)
+     arms[i-1]=swingArm(i,(i<5?1:-1)*9*bounce+12*w,6*w)
+    }
+    const note=ellipse(-6,14,10,7)+ink('M-2 13V-20Q18 -17 14 1L4 -8V14Z')
+    fx+=g(83,38+5*roll,13+13*roll,note,step)+g(302,56-9*roll,-21+14*roll,note,groove*.81)
+    fx+=spark(260,47,.57*groove)
+   }
+   if(name==='Meditating'){
+    const sit=v(A,B+7),balance=v(B,C),inhale=bump(C,D,58)+beat(2)
+    blink=max(blink,balance);brow=4*inhale
+    dy=-10*sit-11*inhale
+    serve(-14*balance-7*inhale)
+    waveTo(balance,[[71,215],[32,216],[27,190],[22,164],[52,146],[62,172+3*inhale]],{guide:rollIn})
+    for(let n=2;n<=7;n++){
+     const i=min(n-2,7-n),offset=19*i,rise=i*22
+     const row=[[98+offset,242+rise],[49+offset,260+rise],[37+offset,240+rise],[25+offset,220+rise],[50+offset,208+rise],[61+offset,227+rise-4*inhale]]
+     arms[n-1]=flexArm(n,loose[n-1],v(A+3*i,C+2*i),row.map(([x,y])=>[n>4?334-x:x,y]),{dots:[2,13,24],guide:rollIn})
+    }
+    arms.splice(4,4,arms[7],arms[6],arms[5],arms[4])
+    const ring=(x,y,r)=>g(x,y,0,ellipse(0,0,r,7,'white',4.5),balance)
+    fx+=ring(163,331,59-11*inhale)+ring(164,315,92-15*inhale)
+    fx+=g(165,26-9*inhale,0,ellipse(0,0,48,10,'white',5),balance)
+    fx+=spark(62,97,.7*balance)+spark(258,85,.56*balance,3)
+   }
+   if(name==='Dizzy'){
+    const trip=bump(A,B,C),sway=v(B,C),spin=v(C,D),drunk=drift(4)
+    const stagger=drunk+trip-bump(B,C,D)
+    shake=9*stagger;dy=6*stagger;skew=6*stagger
+    gazeAt(-6+11*trip,6*stagger,v(A,B))
+    if(sway>.67)lids=x=>ellipse(x,150,19,26,'white',5)+g(x,150,(x===127?1:-1)*phase*8/rad,line('M0 0C-1 6 10 4 8 -2C6 -13 -11 -13 -12 -1Q-12 11 1 14',4.5),sway)
+    waveTo(sway,[[63,213],[41,203],[42,179],[43,155],[70,133],[71+9*stagger,110+8*stagger]])
+    serve(-13*sway+15*stagger)
+    for(let i=2;i<=7;i++)arms[i-1]=swingArm(i,9*stagger*(i%2?-1:1),4*drift(6,i))
+    const star=ink('M0 -15L5 -6L16 -5L8 3L10 14L0 8L-10 14L-8 3L-16 -5L-5 -6Z')
+    fx+=g(164,59,-5,ellipse(0,0,92,21,'none',4.5),spin)
+    for(let i=0;i<3;i++){
+     const u=phase*5+i*PI*2/3
+     fx+=g(164+92*cos(u),59+21*sin(u)-8*cos(u),90*stagger,star,spin*(.9+.2*sin(u)))
+    }
+   }
+   if(name==='Shrugging'){
+    const pause=v(A,B),turn=v(B,C),lift=v(C,D)
+    const doubtful=bump(C,D,57)+beat(4)
+    gazeAt(6*drift(3),-6*turn,pause);worry(turn,4*drift(3))
+    serve(-18*turn-10*doubtful)
+    waveTo(turn,[[58,214],[34,199],[32,165],[30,131],[64,114],[67,147-12*doubtful]],{guide:rollIn})
+    arms[1]=swingArm(2,18*lift+7*doubtful,-14*lift)
+    arms[6]=swingArm(7,-19*lift-9*doubtful,13*lift)
+    arms[2]=swingArm(3,8*doubtful);arms[5]=swingArm(6,-9*doubtful)
+    dy=-5*doubtful;skew=6*drift(3)
+    const q=line('M-13 -9Q-13 -27 2 -25Q20 -23 13 -8L0 4V8',7)+ellipse(0,21,4.8,4.8)
+    fx+=g(64,64-6*doubtful,-12+8*drift(4),q,pop(D))
+   }
+   if(name==='Waving'){
+    // A big hello followed by a delayed, shorter wave on the next arm.
+    const spot=v(A,B),lift=v(B,C),greet=v(C,D),flick=bump(C,C+6,D)+drift(9)
+    gazeAt(-5,-4,spot);happy=greet*(.77+.28*drift(3));brow=6*spot
+    waveTo(lift,[[60,201],[41,173],[45,144],[49,115],[62+15*flick,103],[51+24*flick,72+7*drift(5)]])
+    arms[1]=swingArm(2,19*greet+8*drift(9,-1.5),9*drift(9,-2))
+    serve(-13*greet+5*drift(4))
+    const hello=line('M-9 -17Q-22 -6 -15 9M-19 -24Q-34 -11 -27 5',4)
+    close+=g(46+12*flick,68,-10,hello,greet)
+    fx+=spark(99,42,.8*pop(D))
+   }
    if(name==='Searching'){
     // One glass magnifies the eye. Two others inspect the air and the floor.
     const notice=v(A,B+2),equip=v(B,C),focus=v(D,D+10)
@@ -2880,7 +3333,15 @@ const octoTyping=(()=>{
 const octoSixTimings={
  Searching:[2,7,23,41],Sleeping:[5,13,28,43],Waking:[1,12,19,39],Worried:[3,8,19,34],
  Panicking:[1,6,11,24],Relieved:[4,10,24,42],Crying:[4,11,22,37],Confused:[2,11,23,35],
- Celebrating:[3,11,21,31],Facepalm:[3,9,24,36]
+ Celebrating:[3,11,21,31],Facepalm:[3,9,24,36],
+ Scanning:[2,11,26,42],Digging:[1,14,26,39],Building:[3,10,25,40],Fixing:[2,13,30,41],
+ Calculating:[2,10,24,39],Sorting:[3,13,24,38],Painting:[2,12,25,41],Packing:[1,14,25,37],
+ Delivering:[2,14,24,40],Inspecting:[3,11,25,42],Cleaning:[2,9,23,37],
+ Suspicious:[1,9,23,39],Surprised:[2,7,15,31],Frustrated:[4,12,24,39],
+ Embarrassed:[2,10,28,41],Amazed:[2,9,22,34],Bored:[4,15,32,43],
+ Drinking:[2,13,27,43],Pacing:[1,10,25,41],Peeking:[3,14,29,45],Hiding:[1,8,22,39],
+ Dancing:[2,10,21,35],Meditating:[3,13,26,42],Dizzy:[2,10,25,43],
+ Shrugging:[3,12,26,38],Waving:[1,10,23,37]
 }
 
 // Shared facial cels and glove cuts for the Boss's three conversational gestures.
@@ -3657,7 +4118,33 @@ const ghostRig=(()=>{
   Experiment:[1,21,35,46],Approved:[3,9,29,38],Rejected:[4,11,24,37],Error:[9,23,37,48],
   Searching:[2,8,17,39],Sleeping:[3,12,26,43],Waking:[2,9,19,42],Worried:[1,6,16,37],
   Panicking:[1,6,14,24],Relieved:[2,10,23,44],Crying:[3,10,22,37],Confused:[4,10,23,37],
-  Celebrating:[2,11,21,33],Facepalm:[3,10,23,38]
+  Celebrating:[2,11,21,33],Facepalm:[3,10,23,38],
+  Scanning:[2,11,22,42],
+  Digging:[3,12,29,40],
+  Building:[2,10,27,43],
+  Fixing:[4,15,28,41],
+  Calculating:[2,9,23,40],
+  Sorting:[3,10,20,38],
+  Painting:[2,13,26,42],
+  Packing:[1,11,28,41],
+  Delivering:[2,10,25,37],
+  Inspecting:[4,12,25,45],
+  Cleaning:[1,9,22,41],
+  Suspicious:[2,14,25,43],
+  Surprised:[2,7,15,30],
+  Frustrated:[3,10,24,39],
+  Embarrassed:[2,8,19,36],
+  Amazed:[1,9,22,36],
+  Bored:[4,16,30,48],
+  Drinking:[2,11,25,44],
+  Pacing:[3,12,27,43],
+  Peeking:[2,13,24,45],
+  Hiding:[1,7,18,39],
+  Dancing:[1,9,21,32],
+  Meditating:[4,13,30,47],
+  Dizzy:[3,11,23,39],
+  Shrugging:[4,14,26,41],
+  Waving:[2,10,22,35]
  }
  const P=path,L=line,I=ink,W=drawWhite
  const disk=(x,y,r,h=r)=>'<ellipse fill="black" cx="'+x+'" cy="'+y+'" rx="'+r+'" ry="'+h+'"/>'
@@ -3729,6 +4216,205 @@ const ghostRig=(()=>{
    const cut='<svg x="0" y="0" width="352" height="316" overflow="hidden">'+figure+'</svg>'
    const lip=part('hover',disk(158+12*portal,321-5*portal,54+8*bob+83*portal,5.5+9*portal))
    return lip+cut+glove(rh,false)+glove(lh,true)+accents
+  }
+  // The gloves can keep working after the ghost lets go.
+  if(workshopActions.has(name)){
+   const T=workshop,[i,j,m,n]=c,u=v(i,j),k=v(j,m),q=v(m,n),h=v(n,57)
+   const sway=sin(z*4),spin=sin(z*6),pulse=.5+.5*spin
+   const left=(x,y,a,cel,p=k)=>reach(true,p,x,y,a,cel,-9)
+   const right=(x,y,a,cel,p=k)=>reach(false,p,x,y,a,cel,-13)
+   const held=(hand,art,a,p=k)=>g(hand[0],hand[1],a*p,art,p)
+   const eyes=(x,y)=>{look=lerp(look,x,u);down=y*u}
+   const say=(cel,p=u)=>{if(p>.44)mouth=cel}
+   switch(name){
+    case 'Scanning':{
+     // Inspect the inside of his own sheet.
+     eyes(5*sway,7);say('o');arch=8*k
+     left(111,233+offY,-5,grip);right(249,233+offY,8,grip)
+     prop=T.scan(180,232+offY,spin,q,g(0,0,0,I('M0 24C-55 -12 -14 -39 0 -18C20 -40 52 -11 0 24Z'),.85+.13*spin))
+     fx=magic(236,190+offY,h*pulse)
+     break
+    }
+    case 'Digging':{
+     // A miniature grave in the shadow. Both gloves ride the handle.
+     const scoop=q*(1-h)+h*pulse,x=261+4*scoop,y=223-59*scoop,angle=16-58*scoop
+     eyes(10,8-8*scoop);tilt-=9*scoop;say('o',q)
+     right(x,y,angle,grip,u)
+     left(x-38*sin(angle*rad),y+38*cos(angle*rad),angle,grip)
+     prop=held(rh,T.spade,angle,u)
+     prop=g(240,316,0,P('M-49 0Q-32 -32 -16 -21Q7 -44 25 -17Q44 -19 52 0Z'),k)+prop
+     for(let d=0;d<4;d++)fx+=g(280+15*d,277-63*scoop+9*d,d*37,disk(0,0,4+d),q*scoop*.85)
+     break
+    }
+    case 'Building':{
+     const hit=q*(1-h)+h*smooth(.5+spin)
+     eyes(7,8);squint=.48*hit;offY+=8*hit
+     left(152,277,6,grip);right(264-62*hit,172+36*hit,16+74*hit,fist)
+     prop=g(191,273,0,P('M-102 -15H102V18H-102Z')+L('M-85 0H-62M64 6H82')+g(74,-13+10*hit,0,L('M0 0V-24M-8 -24H8',6)),u)+held(rh,T.hammer,16+74*hit)
+     fx=magic(293,220,hit)+magic(249,192,.66*hit)
+     break
+    }
+    case 'Fixing':{
+     // A loose winding key in his side.
+     const a=-38+q*(56+32*sway)
+     eyes(11,7);say('flat');tilt+=8*k*sway
+     left(150,247,8,grip);right(234-56*sin(a*rad),190+56*cos(a*rad),a,grip)
+     prop=g(234,190,a,T.nut,u)+held(rh,T.wrench,a)
+     fx=magic(274,171,h*pulse)
+     break
+    }
+    case 'Calculating':{
+     // Floating arithmetic. The last dot travels through the sheet.
+     eyes(6*sway,7);say('o',q)
+     left(106+17*sway,201+9*spin,42,point);right(258,245,-6,grip,u)
+     prop=g(211,248,0,T.reader+g(0,0,0,T.digits,k),u)
+     for(let d=0;d<3;d++)fx+=g(49+36*d,110+18*sin(z*4+d),d===2?45:0,d===1?L('M-8 0H8M0 -8V8',5):disk(0,0,8),v(i+5*d,m+4*d))
+     break
+    }
+    case 'Sorting':{
+     const side=2*q-1+h*(sway-1)
+     eyes(12*side,7);tilt-=6*side*u
+     for(const d of [-1,1]){
+      const high=(1+d*side)*.5
+      prop+=g(180+d*78,280,0,T.tray,u)
+      reach(d<0,k,180+d*88,193-26*high,d*31,palm)
+     }
+     top=g(180+78*side,232-52*(1-side*side),side*12,T.card,k*.85)
+     fx=magic(181,256,q*(1-side*side))
+     break
+    }
+    case 'Painting':{
+     // The brush paints a miniature ghost.
+     eyes(-6,9);say('cheer',h);jaw=h*.37
+     left(78,258,-16,grip,u);right(223+22*sway,254+10*spin,-56,grip)
+     prop=g(128,241,0,T.canvas+g(0,0,0,P('M-24 20Q-21 -26 0 -24Q29 -23 23 23L9 14L-3 26L-12 15Z',4)+disk(-4,-5,3,6)+disk(10,-5,3,6),q),u)+held(rh,T.brush,-56+5*spin)
+     fx=magic(73,179,pulse*h)
+     break
+    }
+    case 'Packing':{
+     // Another little spirit keeps springing out.
+     const pop=k-q+h*pulse
+     eyes(0,7);say('o',k);jaw=pop
+     left(103+21*q,211-22*pop,20,keys);right(257-21*q,211-22*pop,-20,keys)
+     prop=g(180,263,0,P('M-55 -24L-45 -61H44L55 -24Z')+g(0,-23-32*pop,0,P('M-23 9Q-25 -31 0 -30Q26 -30 22 16L12 6L0 16L-12 6Z')+disk(-7,-12,3,6)+disk(7,-12,3,6),pop)+
+       P('M-55 -23H55V43H-55Z')+L('M-44 -9H-16M-44 2H-27')+g(-54,-24,52*q-29*pop,L('M0 0L28 -41',6))+g(54,-24,-52*q+29*pop,L('M0 0L-28 -41',6)),u)
+     break
+    }
+    case 'Delivering':{
+     const x=162+69*q+9*drift,y=244-21*k+11*bob
+     eyes(11,4);say('cheer',h);jaw=.5*h;tilt-=5*q
+     left(x-52,y+30,-54,palm,u);right(x+51,y+22,54,palm)
+     scrollFront=g(x,y,4*drift,T.parcel,u)
+     fx=magic(x+59,y-54,pulse*q)+magic(x-62,y-15,(1-pulse)*q)
+     break
+    }
+    case 'Inspecting':{
+     eyes(7,0);say('o');squint=.48*q;offY*=1-k;tilt*=1-k;offX*=1-k
+     left(85,201+10*bob,-7,point,u);right(220+5*drift,184+4*bob,0,grip)
+     prop=held(rh,T.glass+disk(0,-67,17,23)+ovalG(5,-76,6,7,0),0)
+     fx=magic(255,81,pulse*h)
+     break
+    }
+    case 'Cleaning':{
+     // Buff the shadow like a window.
+     const x=156+82*sway
+     eyes(10*sway,10);offY+=20*k;tilt+=9*q*sway;shut=max(shut,q*pulse)
+     left(84,219,-21,palm,u);right(x,288,14*spin,keys)
+     prop=g(x,308,7*spin,T.cloth,k)
+     fx=magic(84,293,h*pulse)+magic(255,276,h*(1-pulse)) + magic(190,285,.6*h*pulse)
+     break
+    }
+    case 'Suspicious':
+     eyes(16*sway,1);squint=.62*k;arch=12*u;say('flat');offX+=21*q*sway;tilt+=10*q
+     left(151,211,7,sideways);right(226+12*sway,163+offY,7,loose,q)
+     break
+    case 'Surprised':
+     eyes(0,-6);arch=-18*u;say('o');offY-=16*k;offX-=17*q;jaw=.5*k+.4*spin*q
+     left(59,128+9*bob,-31,palm);right(280,112-9*bob,22,palm)
+     fx=g(290,50,15+9*spin,A.alarm,q)
+     break
+    case 'Frustrated':
+     arch=24*u;say('shout',k);jaw=q*(.4+.6*pulse);offX+=5*sin(26*z)*q;tilt+=7*q*sway
+     left(82,153+12*spin,-24,fist);right(280,153-12*spin,19,fist)
+     fx=g(57,72,-37,T.steam,q*(1+pulse))+g(273,61,31,T.steam,q*(2-pulse))
+     break
+    case 'Embarrassed':{
+     const peek=h*(.65+.35*bob)
+     eyes(6,4);say('frown');tilt-=7*k;offY+=14*k
+     left(141-15*peek,138+offY,-5,palm);right(222+18*peek,130+offY+29*peek,9,palm,q)
+     extra=g(136,147,0,T.blush,u)+g(227,147,0,T.blush,u)
+     break
+    }
+    case 'Amazed':
+     eyes(7,-9);say('o');jaw=pulse*k;arch=-16*k;offY-=12*q
+     left(126,181+offY,-4,palm);right(238,181+offY,5,palm)
+     fx=magic(270,65,h*(1+.52*spin))+magic(70,94,h*(1-.5*spin))+magic(305,121,q*.74)
+     break
+    case 'Bored':
+     squint=.56*k;arch=-7*u;offY+=22*q;tilt-=13*q;say('flat');say('o',h*pulse);down=6*u
+     left(119,180+offY,17,loose);right(264,246+6*spin,32,loose,q)
+     fx=g(249+25*pulse,174+offY,0,A.sigh,h*pulse)
+     break
+    case 'Drinking':{
+     const sip=q*(.65+.35*sway)
+     eyes(3,4);say('o');shut=max(shut,sip);offY*=1-k;tilt*=1-k;offX*=1-k
+     right(236,205-27*sip,-7,grip,u);left(91,205+7*bob,-37,point,k)
+     prop=g(rh[0]-36*u,rh[1],-8*sip,T.mug+g(0,-42,0,T.steam,.8*(1-sip)),u)
+     // Straight through. The second glove catches the drips.
+     left(188,296,67,palm,q)
+     top=g(189,233+39*pulse,0,A.drop,h*(.55+.38*spin))
+     break
+    }
+    case 'Pacing':{
+     const d=sin(z*2),step=cos(2*z)
+     eyes(13*step,2);say('flat');offX+=26*d*k;tilt+=10*step*q
+     left(99+offX,218+10*spin,3,loose);right(210+offX,177+offY,5,grip)
+     fx=g(152-54*step,304,0,L('M-33 0H33M-3 -11H50'),q*step)
+     break
+    }
+    case 'Peeking':{
+     // Clutch the edge of the door.
+     const peek=q-h+h*(.5+.5*drift)
+     eyes(13,0);offX+=-24*k+47*peek;tilt+=9*q;say('o')
+     left(182,217,80,grip);right(252+19*peek,185+offY,11,loose,q)
+     prop=at(183,307,0,0,0,P('M0 0H-147V-272H0Z')+L('M-21 -251V-172H-126V-251ZM-21 -146V-21H-126V-146Z')+ovalG(-21,-159,9,9,4),u)
+     break
+    }
+    case 'Hiding':{
+     // Only the crown, eyes and curled knuckles clear the gravestone.
+     offY+=28*k;tilt*=1-k;say('o')
+     left(96,167+6*bob,8,keys);right(252,167+6*bob,-4,keys)
+     prop=g(170,331,0,P('M-120 0V-141Q-120 -168 0 -179Q120 -168 120 -141V0Z')+L('M-99 -93V-19H100V-93M-27 -88H27M0 -111V-49',8),k)
+     squint=q*(.24+.18*bob)
+     break
+    }
+    case 'Dancing':
+     joy=k;shut=max(shut,k);say('cheer');jaw=.72*k;tilt+=14*spin*q;offY+=11*spin*q
+     left(75+18*sway,169+78*spin,29*sway,palm);right(277-19*sway,169-78*spin,-29*sway,palm)
+     fx=g(58,53,12*sway,T.note,q)+g(287,57,-14*spin,T.note,h)
+     break
+    case 'Meditating':
+     shut=max(shut,u);offY=lerp(offY,-14+7*drift,k);tilt*=1-k
+     left(83,226+7*drift,-75,palm);right(265,226+7*drift,75,palm)
+     fx=g(174,24+6*drift,0,ovalG(0,0,52,8,5),q)
+     break
+    case 'Dizzy':
+     offX+=17*k*spin;offY+=10*k*sway;tilt+=14*q*sway;say('o')
+     left(83+16*spin,177+29*sway,-39,palm);right(268+16*spin,176-29*sway,28,palm)
+     for(const x of [157,211])extra+=g(x,117,z*720/PI,T.spiral,k)
+     fx=T.halo(175,34,6*z,q,A.star)
+     break
+    case 'Shrugging':
+     eyes(-7,-5);arch=-13*k;tilt+=13*k;say('flat')
+     left(64,177-39*q-9*bob,-65,palm);right(283,189-32*q-9*bob,67,palm)
+     fx=g(271,58,19+8*sway,A.ask,h)
+     break
+    case 'Waving':
+     eyes(12,1);say('cheer',q);jaw=h*.45;tilt-=8*k
+     left(147,215,-3,sideways);right(282+12*spin,113+9*bob,32*spin,palm,u)
+     fx=g(284,105,-32*spin,L('M-39 -41Q-22 -58 0 -55M12 -55L24 -50'),q)
+     break
+   }
   }
   if(name==='Searching'){
    // He vanishes into his shadow. The tips of the gloves are last to
@@ -4126,7 +4812,33 @@ const skeletonRig=(()=>{
   Experiment:[4,21,34,46],Approved:[3,11,29,38],Rejected:[4,11,28,41],Error:[8,22,35,49],
   Searching:[3,9,22,39],Sleeping:[4,10,28,42],Waking:[3,12,21,41],Worried:[2,8,19,32],
   Panicking:[2,8,16,27],Relieved:[3,13,25,40],Crying:[1,8,18,32],Confused:[2,9,21,36],
-  Celebrating:[3,12,23,36],Facepalm:[1,9,26,41]
+  Celebrating:[3,12,23,36],Facepalm:[1,9,26,41],
+  Scanning:[3,15,25,43],
+  Digging:[2,14,31,46],
+  Building:[3,13,28,42],
+  Fixing:[2,11,26,44],
+  Calculating:[4,12,27,43],
+  Sorting:[2,11,25,41],
+  Painting:[4,14,29,43],
+  Packing:[2,13,25,43],
+  Delivering:[3,14,29,41],
+  Inspecting:[2,10,23,43],
+  Cleaning:[2,13,28,42],
+  Suspicious:[3,16,29,44],
+  Surprised:[1,8,19,35],
+  Frustrated:[2,13,27,41],
+  Embarrassed:[3,11,23,40],
+  Amazed:[2,10,23,38],
+  Bored:[5,17,29,46],
+  Drinking:[4,13,27,41],
+  Pacing:[2,13,25,40],
+  Peeking:[3,12,27,41],
+  Hiding:[2,9,21,36],
+  Dancing:[3,12,23,39],
+  Meditating:[3,15,29,45],
+  Dizzy:[1,10,22,38],
+  Shrugging:[4,13,28,43],
+  Waving:[3,12,23,37]
  }
  const pts=(a,b,w)=>[lerp(a[0],b[0],w),lerp(a[1],b[1],w)]
  const pt=(p,dx,dy)=>[p[0]+dx,p[1]+dy]
@@ -4213,6 +4925,218 @@ const skeletonRig=(()=>{
     part('bowtie',g(176+34*arms,174+114*arms,tieAngle+18*arms,tie))
    const shoulders=boneLine([143+4*arms,188+99*arms],el)+boneLine([209-5*arms,188+88*arms],er)
    return shoulders+frame+lower+hands+skull(v)+fx
+  }
+  // Foot taps, loose joints and a jaw that never quite stays put.
+  let travel=0,leftLift=0,stride=0
+  if(workshopActions.has(name)){
+   const T=workshop,[i,j,m,n]=timings[name],u=step(i,j),k=step(j,m),q=step(m,n),h=step(n,57)
+   const roll=sin(w*3),swing=sin(w*4),clack=sin(w*8),lift=(1+swing)/2
+   const hands=(a,b,p=k)=>{if(p>.44){lh=a;rh=b}}
+   const tool=(hand,art,a=0,p=k)=>g(...hand,a*p,art,p)
+   switch(name){
+    case 'Scanning':
+     // Hold still for an X-ray. The bones appear inside the frame.
+     gaze(u,1,6);v.open+=q*6*lift;v.tilt+=4*k*roll
+     left(k,[103,220],[95,198]);right(k,[250,220],[259,192]);hands(grip,grip)
+     prop=T.scan(176,219,swing,k,path('M-34 -32H34V32H-34Z',4)+g(0,0,0,boneLine([-22,-17],[21,18])+boneLine([-22,18],[21,-17]),.85))
+     fx=flash(232,164,18,h*lift)
+     break
+    case 'Digging':{
+     // Dig one of his own bones back up.
+     const toss=q-h+h*lift,a=12-49*toss,x=239+22*toss,y=225-65*toss
+     gaze(u,8,6-12*toss);v.tilt+=9*k*(1-toss);v.open+=14*toss
+     right(u,[x,y],[283,222],a);left(k,[x-42*sin(a*rad),y+42*cos(a*rad)],[122,254],a)
+     hands(grip,grip,u)
+     under=g(243,312,0,path('M-59 0Q-46 -24 -28 -16Q-8 -42 17 -21Q36 -22 51 0Z'),k)
+     prop=tool(r,T.spade,a,u)
+     over=g(x+48*toss,269-69*toss,-29+75*toss,boneLine([-24,0],[24,0]),toss)
+     break
+    }
+    case 'Building':{
+     // Tap a bone into the board with a bone mallet.
+     const strike=q-h+h*smooth(.5+clack)
+     gaze(u,6,7);v.open+=9*strike;shrug=6*strike;tip=10*strike
+     left(k,[131,266],[81,221],-21);right(k,[271-75*strike,175+46*strike],[268,249],93*strike)
+     hands(grip,grip)
+     prop=g(183,272,0,path('M-87 -13H119V18H-87Z')+line('M-48 2H-3M91 3H102')+boneLine([73,-9],[73,-40+11*strike]),u)+
+      tool(r,boneLine([0,23],[0,-62])+boneLine([-20,-62],[20,-62]),93*strike)
+     marks(286,226,-35,strike,.83)
+     break
+    }
+    case 'Fixing':{
+     // Tighten the bolt at the left elbow. It squeaks free again.
+     const a=55+42*swing*q,x=101,y=206
+     gaze(u,-6,6);v.tilt-=12*u;v.open+=6*q*lift
+     left(u,[72,139+6*swing],[x,y],-10*swing);right(k,[x+56*sin(a*rad),y+56*cos(a*rad)],[225,255],-a)
+     hands(palm,grip)
+     prop=g(x,y,-a,T.nut,u)+tool(r,T.wrench,-a)
+     over=flash(71,240,0,h*lift)
+     break
+    }
+    case 'Calculating':{
+     // An abacus with two little femurs for rails.
+     const count=sin(6*w)
+     gaze(u,6*swing,7);v.open+=7*k*(1+clack);tieAngle+=13*q*clack
+     left(k,[87,223+18*clack],[97,254],15);right(u,[248,236],[271,216]);hands(point,grip)
+     let beads=path('M-66 -42H66V42H-66Z')+line('M-57 -12H57M-57 15H57',6)
+     for(let d=0;d<4;d++)beads+=ring(-26+18*d+17*count,-12,8,3.6)+ring(-26+18*d-17*swing,15,8,3.6)
+     prop=g(190,235,0,beads,u)
+     fx=flash(272,176,0,h*lift)
+     break
+    }
+    case 'Sorting':{
+     const side=2*q-1+h*(roll-1),x=174+74*side,y=244-54*(1-side*side)
+     gaze(u,6*side,5);v.tilt+=7*side*k;tieAngle-=18*side*q
+     left(k,[x-36,y],[97,215],9*side);right(k,[x+36,y],[257,214],9*side)
+     hands(grip,grip)
+     for(const d of [-1,1])prop+=g(174+74*d,283,0,T.tray+boneLine([-18,-18],[22,-18]),u)
+     prop+=tool([x,y],boneLine([-41,0],[41,0]),0,k)
+     break
+    }
+    case 'Painting':{
+     gaze(u,-2,7);v.tilt-=6*k;v.open+=5*h*(1+roll)
+     left(u,[80,247],[94,199]);right(k,[224+14*roll,258+14*swing],[269,216],-56)
+     hands(grip,grip)
+     prop=g(134,239,0,T.canvas+g(0,0,0,boneLine([-20,14],[20,-14])+boneLine([-20,-14],[20,14]),q),u)+tool(r,T.brush,-57+6*swing)
+     over=flash(76,170,11,h*lift)
+     break
+    }
+    case 'Packing':{
+     // The last bone is too long. Fold the flaps over it.
+     const tuck=q-h+h*lift
+     gaze(u,0,7);v.tilt+=7*roll*u;v.open+=8*k*(1-tuck)
+     left(k,[92+42*tuck,213+12*tuck],[94,241],45*tuck);right(k,[260-42*tuck,213+12*tuck],[257,247],-45*tuck)
+     hands(grip,grip)
+     prop=g(176,259,0,g(0,-63+37*tuck,19-29*tuck,boneLine([-51,0],[51,0]),k)+T.carton(tuck),u)
+     break
+    }
+    case 'Delivering':{
+     // His knees buckle under the parcel.
+     const x=161+52*q,y=260-40*k+11*swing
+     gaze(u,7,2);v.y+=7*q*swing;v.open+=q*(6+6*clack);ribsY=6*q*swing
+     left(u,[x-55,y+21],[100,251],-42);right(u,[x+52,y+9],[263,242],35)
+     hands(grip,grip,u);tip=16*k*lift;leftLift=16*k*(1-lift);stride=7*q*roll
+     prop=g(x,y,5*swing,T.parcel,u)
+     break
+    }
+    case 'Inspecting':{
+     // Magnify his socket, then the specimen dangling in the other hand.
+     gaze(u,-3,4);v.tilt*=1-k;v.open+=8*q*lift
+     left(u,[88,184+16*roll],[81,250],22);right(k,[222,160+air],[267,222])
+     hands(grip,grip)
+     prop=tool(r,T.glass+dot(0,-67,23)+ring(-3,-63,14,3)+dot(-6,-61,7))+
+      tool(l,boneLine([-6,0],[-6,-41]),14,u)
+     fx=flash(73,117+16*roll,-9,h*lift)
+     break
+    }
+    case 'Cleaning':{
+     // Polish his own dome. The bow tie swings the other way.
+     const x=150+42*swing
+     gaze(u,-5,-5);v.joy=q;v.tilt-=5*k;tieAngle+=25*q*clack
+     left(k,[x,53+6*clack],[68,128],18*swing);right(u,[237,255],[277,201],-11)
+     hands(grip,mitten)
+     prop=tool(l,T.cloth,18*swing)
+     fx=flash(242,49,0,h*lift)+flash(110,40,30,h*(1-lift))
+     break
+    }
+    case 'Suspicious':
+     gaze(u,7*roll,0);v.anger=.82*k;v.x+=20*q*roll;v.tilt+=12*q;v.open*=1-k
+     left(k,[151,224],[94,238],-33);right(q,[236+16*roll,145],[210,236],-10)
+     hands(mitten,grip,q)
+     break
+    case 'Surprised':
+     // Jaw drops, then the hands try to catch it.
+     v.y-=8*k;v.open+=k*(32+8*swing);v.tilt-=8*q;shrug=-7*k
+     left(q,[130,206+5*clack],[74,205],-66);right(q,[235,204+5*clack],[271,211],63)
+     hands(palm,palm,q);fx=g(276,73,11,A.alarm,k)
+     break
+    case 'Frustrated':
+     v.anger=u;v.open+=q*(14+9*clack);v.tilt+=q*6*clack;tieAngle+=q*26*clack
+     left(k,[82,153+15*clack],[78,220],41);right(k,[275,145-15*clack],[269,224],-38)
+     hands(grip,grip);tip=24*q*lift
+     fx=g(73,68,-35,T.steam,q*(1+lift))+g(270,50,37,T.steam,q*(2-lift))
+     break
+    case 'Embarrassed':
+     v.tilt-=11*k;v.y+=7*q;gaze(u,-4,5)
+     left(k,[142,99+7*roll],[67,169],-10);right(q,[226+18*h*lift,98+27*h*lift],[283,173],9)
+     hands(palm,palm,k);prop=g(211,131,0,T.blush,k)+g(144,137,0,T.blush,k)
+     break
+    case 'Amazed':
+     gaze(u,5,-6);v.open+=24*k+4*roll*q;v.tilt-=7*q
+     left(q,[94,154+8*swing],[82,217],-15);right(q,[266,157-8*swing],[273,225],17)
+     hands(palm,palm,q)
+     over=g(157,94,-9,A.star,q*1.19)+g(219,89,12,A.star,q)+flash(278,36,-8,h*lift)+flash(61,81,9,h*(1-lift))
+     break
+    case 'Bored':
+     v.y+=13*k;v.tilt-=16*q;v.shut=max(v.shut,.63*k);v.open+=h*(9+9*roll)
+     left(k,[143,175+10*h*roll],[84,236],-12);right(q,[250,263],[249,217])
+     hands(grip,mitten);tip=8*q*lift
+     fx=g(257+21*lift,156,4,A.sigh,h*lift)
+     break
+    case 'Drinking':{
+     // Straight between the ribs.
+     const sip=q*(.7+.3*roll)
+     v.tilt-=10*sip;v.open+=12*sip;v.joy=sip
+     right(u,[251-13*k,227-71*k-6*sip],[279,218],-25*sip)
+     left(k,[149,260],[88,236],-40);hands(palm,grip)
+     prop=g(r[0]-34*u,r[1]+9*sip,-25*sip,T.mug,u)
+     for(let d=0;d<3;d++){
+      const p=(s+1/3*d)%1
+      over+=g(184+6*sin(p*PI*4),178+132*p,6,A.drop,h*sin(PI*p)*.76)
+     }
+     break
+    }
+    case 'Pacing':
+     travel=30*roll*k;stride=16*swing*k;tip=22*k*max(0,clack);leftLift=22*k*max(0,-clack)
+     gaze(u,7*cos(3*w),1);v.tilt+=7*q*cos(3*w);v.open+=7*q*lift
+     left(k,[107+35*swing,233+8*clack],[93,202],20*swing)
+     right(k,[254-35*swing,232-9*clack],[254,201],-20*swing)
+     break
+    case 'Peeking':{
+     const peek=q-h+h*lift
+     v.x+=k*(20+43*peek);v.tilt+=19*q;gaze(u,8,1)
+     left(k,[185,178],[119,231],52);right(k,[187,247],[251,230],-47)
+     hands(grip,grip)
+     prop=g(180,319,0,path('M-114 0V-300H0V0Z')+line('M-17 -280V-17H-97V-280Z')+ring(-33,-147,9),u)
+     break
+    }
+    case 'Hiding':
+     // Duck behind a headstone. The eyes just clear the inscription.
+     gaze(u,6*roll,-2);v.y+=13*k;v.tilt+=4*q*roll;v.shut=max(blink,h*max(0,clack))
+     left(k,[99,141],[86,216],32);right(k,[251,141],[261,206],-28);hands(grip,grip)
+     prop=g(175,326,0,path('M-110 0V-138Q-100 -209 0 -204Q105 -205 111 -138V0Z')+
+      g(0,-111,0,boneLine([-35,-21],[35,21])+boneLine([-35,21],[35,-21]))+line('M-59 -56H59M-33 -38H33'),k)
+     break
+    case 'Dancing':
+     stride=11*k;tip=29*q*max(0,swing);leftLift=29*q*max(0,-swing);jump=8*q*lift
+     v.tilt+=17*roll*k;v.joy=u;v.open+=10*k*lift;tieAngle+=k*35*clack
+     left(k,[86,162+52*swing],[69,201],-25*roll);right(k,[268,163-52*swing],[286,214],25*roll)
+     hands(palm,palm);fx=g(68,49,16*roll,T.note,q)+g(279,70,-17*swing,T.note,h)
+     break
+    case 'Meditating':
+     leftLift=22*k;tip=22*k;stride=18*k;jump=q*(9+5*air)
+     v.doze=u>.49;v.y-=6*q*air;v.open+=4*h*(1-air);ribsY=4*air*k
+     left(k,[89,236-6*air],[98,201],-72);right(k,[268,236-6*air],[259,200],72)
+     hands(palm,palm);under=g(176,321,0,ink('M-68 0Q0 -14 68 0Q0 14 -68 0'),q)
+     break
+    case 'Dizzy':
+     v.x+=23*k*swing;v.tilt+=19*q*roll;v.y+=q*6;v.open+=q*(8+6*clack)
+     left(k,[72+13*roll,170+26*swing],[95,226],-33);right(k,[278+14*roll,171-26*swing],[261,219],32);hands(palm,palm)
+     for(const x of [-17,45])over+=g(v.x,v.y,v.tilt,g(x,-8,w*720/PI,T.spiral,q*.89))
+     fx=T.halo(175,35,5*w,q,boneLine([-17,0],[17,0]))
+     break
+    case 'Shrugging':
+     shrug=-18*q;ribsY=-8*q;v.tilt+=13*k;v.open+=q*9*lift;gaze(u,6,-5)
+     left(k,[79,211-57*q-8*roll],[91,221-14*q],-69);right(k,[274,211-48*q-7*roll],[265,218-16*q],68)
+     hands(palm,palm);fx=g(281,56,14+7*swing,A.ask,h)
+     break
+    case 'Waving':
+     // The wrist bone swings like a metronome.
+     gaze(u,6,0);v.joy=q;v.open+=q*(5+4*clack);v.tilt-=7*q
+     left(k,[147,246],[80,203],-18);right(k,[283+21*swing,103+6*clack],[273,191],39*swing)
+     hands(mitten,palm);marks(296,59,-55,h*(.8+.2*swing),.85)
+     break
+   }
   }
   if(name==='Searching'){
    // Pick his head up by the chin and turn it into a searchlight.
@@ -4661,8 +5585,8 @@ const skeletonRig=(()=>{
    tieAngle=lerp(old.tieAngle%360,tieAngle,b)
   }
   const leg=(d)=>{
-   const x=176+29*d,y=297
-   const up=d===1?tip:0
+   const x=176+29*d+stride*d,y=297
+   const up=d===1?tip:leftLift
    return boneLine([176+22*d,257],[x,y-up])+part(d<0?'leftFoot':'rightFoot',g(x,y-up,d*4-up,shoeArt,d,1))
   }
   const frame=leg(-1)+leg(1)+part('body',g(0,0,0,line('M176 142V254',19)+line('M176 142V254',9).replace('black','white')+hips+g(0,ribsY,0,ribs)))+
@@ -4672,6 +5596,7 @@ const skeletonRig=(()=>{
   const hands=part('leftHand',g(...l,la,lh,ls,1))+part('rightHand',g(...r,ra,rh,rs,1))
   if(name==='Writing'||name==='Typing'&&f>=26&&f<34)return under+upper+frame+skull(v)+lower+prop+
    part('rightHand',g(...r,ra,rh,rs,1))+over+part('leftHand',g(...l,la,lh,ls,1))+fx
+  if(travel||leftLift||stride)return under+g(travel,-jump,0,upper+frame+skull(v)+lower+prop+hands+over)+fx
   if(name==='Sleeping'&&collapse>0)return pile(lower,hands)
   if(name==='Celebrating'||name==='Panicking')return under+g(0,-jump,0,upper+frame+skull(v)+lower+prop+hands+over)+fx
   return under+upper+frame+skull(v)+lower+prop+hands+over+fx
@@ -4692,7 +5617,33 @@ const alienRig=(()=>{
   Experiment:[3,18,32,48],Approved:[3,11,27,39],Rejected:[4,12,29,42],Error:[8,22,37,48],
   Searching:[2,12,26,42],Sleeping:[2,11,25,40],Waking:[2,8,16,38],Worried:[2,7,17,34],
   Panicking:[1,5,13,25],Relieved:[3,14,26,43],Crying:[2,9,20,35],Confused:[3,12,25,41],
-  Celebrating:[1,10,19,32],Facepalm:[2,9,24,37]
+  Celebrating:[1,10,19,32],Facepalm:[2,9,24,37],
+  Scanning:[1,8,19,38],
+  Digging:[2,10,24,39],
+  Building:[1,9,23,38],
+  Fixing:[2,13,24,38],
+  Calculating:[1,7,20,37],
+  Sorting:[1,8,21,35],
+  Painting:[3,11,23,40],
+  Packing:[1,10,22,38],
+  Delivering:[2,9,21,34],
+  Inspecting:[2,8,18,36],
+  Cleaning:[3,10,21,39],
+  Suspicious:[1,11,23,39],
+  Surprised:[1,6,14,27],
+  Frustrated:[2,8,21,33],
+  Embarrassed:[1,10,18,34],
+  Amazed:[1,8,17,31],
+  Bored:[3,14,28,44],
+  Drinking:[2,8,22,38],
+  Pacing:[1,10,24,37],
+  Peeking:[1,11,22,39],
+  Hiding:[1,6,17,32],
+  Dancing:[2,7,18,34],
+  Meditating:[3,12,25,42],
+  Dizzy:[2,9,20,34],
+  Shrugging:[3,12,22,36],
+  Waving:[1,8,19,30]
  }
  const dot=(x,y,r,c='black')=>'<circle fill="'+c+'" cx="'+round(x)+'" cy="'+round(y)+'" r="'+r+'"/>'
  const el=(x,y,w,h,b=4)=>'<ellipse cx="'+x+'" cy="'+y+'" rx="'+w+'" ry="'+h+'" stroke="black" stroke-width="'+b+'" fill="white"/>'
@@ -4749,6 +5700,223 @@ const alienRig=(()=>{
    const ship=el(0,3,44,14,5.2)+path('M-23 -3C-24 -36 24 -36 23 -3Q0 6 -23 -3Z',4.8)+
     line('M-15 -11Q-13 -17 -7 -18',3.4)+dot(-27,5,3.2)+dot(0,10,3.2)+dot(27,5,3.2)
    return part('saucer',g(x,y,theta,ship,k))
+  }
+  // The field scientist operates a crew of palm-sized flying machines.
+  let travel=0,leftLift=0,stride=0
+  if(workshopActions.has(name)){
+   const T=workshop,[i,j,m,n]=c,u=v(i,j),k=v(j,m),q=v(m,n),h=v(n,57)
+   const pulse=(1+fast)/2,turn=sin(4*a),orbit=sin(5*a)
+   const direct=(p,x,y)=>{gaze=lerp(gaze,x,p);pitch=y*p}
+   const emote=(p,d)=>{if(p>.47)mouth=d}
+   const left=(x,y,d=-21,cel=fan,p=k,bend=[76,238])=>hand(0,p,x,y,cel,d,bend)
+   const right=(x,y,d=21,cel=fan,p=k,bend=[285,238])=>hand(1,p,x,y,cel,d,bend)
+   const focus=(p,angle=wave)=>{forehead+=mindEye(angle,.95*p,p*(.89+.11*fast))}
+   switch(name){
+    case 'Scanning':{
+     // Two eyes shut, the third one sweeps a specimen.
+     shut=max(shut,k);focus(k,turn);emote(q,'wow')
+     left(83,243-9*wave,-41);right(273,240+9*wave,38)
+     prop=T.scan(178+20*turn*q,248,fast,q,g(0,0,0,ring,2))
+     psychic(278,183,h*pulse);psychic(80,183,h*(1-pulse))
+     break
+    }
+    case 'Digging':{
+     // A tractor beam bores into the soil and pulls a rock free.
+     const haul=q-h+h*pulse,x=252+27*wave
+     direct(u,6,5);rot+=7*k;emote(q,'wow')
+     left(115,229,6,fist,u);right(248,180,-11,fan,k,[298,265])
+     prop=g(x,292,0,path('M-62 0Q-44 -25 -25 -9Q-2 -34 13 -16Q35 -23 55 0Z')+line('M-47 13H-23M14 14H32'),u)+
+       g(x,195,0,line('M-14 0L-41 84M14 0L41 84')+g(0,76-45*haul,31*haul,path('M-15 -3L3 -14L19 -3L11 13H-9Z',4),q),k)+
+       saucer(x,183-8*haul,4*wave,k)
+     right(304,222+9*fast,25,fan,q,[275,258])
+     psychic(x,255-36*haul,q,180)
+     break
+    }
+    case 'Building':{
+     // Snap the blocks into place by thought alone.
+     const drop=q-h+h*smooth(.48+turn)
+     direct(u,0,6);focus(k,-wave);emote(h,'grin')
+     left(89,232-29*(1-drop),-39);right(274,208+24*drop,34)
+     const block=path('M-25 -20H25V20H-25Z')+line('M-14 -8H-6')
+     prop=g(179,270,0,g(-28,0,0,block)+g(28,0,0,block)+g(18*(1-drop),-88+46*drop,-19*(1-drop),block,k),u)
+     psychic(131,227,drop,-60);psychic(230,227,drop,60)
+     break
+    }
+    case 'Fixing':{
+     // Repair the underside of the scout while it hovers.
+     const a=24+31*turn*q,x=235,y=213+7*wave
+     direct(u,5,4);rot-=9*k;emote(k,'flat')
+     left(102,217,-31,fan,u)
+     right(x-12-56*sin(a*rad),y+56*cos(a*rad),a,fist,k,[291,272])
+     prop=saucer(x,y-20,7*wave,u*1.25)+g(x,y,a,T.nut,u)+g(R[0]+12*k,R[1],a,T.wrench,k)
+     sparkle(297,160,h*(1+.3*fast))
+     break
+    }
+    case 'Calculating':{
+     // Two calculators and a third eye to check the result.
+     direct(u,7*turn,5);focus(q,-turn);emote(q,'wow')
+     left(141,252+11*fast,-9,point,k,[146,286]);right(216,250-11*fast,9,point,k,[210,290])
+     front=[k,k]
+     for(const d of [-1,1])prop+=g(177+95*d,235-d*10*fast,6*d,T.reader+g(0,0,0,T.digits,q),u*.85)
+     psychic(174,222,h*pulse)
+     break
+    }
+    case 'Sorting':{
+     // Sort stars and planets into separate orbits.
+     const x=72*wave*q,y=54*cos(3*a)*q
+     direct(u,6*wave,5);rot+=6*wave*q
+     left(97,200+18*wave,-23,fan);right(253,200-18*wave,25,fan)
+     for(const d of [-1,1]){
+      prop+=g(176+87*d,285,0,T.tray,u)
+      prop+=g(176+d*x,230+y*d,d*turn*48,d<0?A.star:ring,k*1.1)
+     }
+     psychic(182,245,h*pulse)
+     break
+    }
+    case 'Painting':{
+     // One brush lays down the planet, a second paints the rings.
+     direct(u,4*turn,6);emote(h,'grin')
+     left(87,230+16*fast,-17,fan);right(265,228-16*fast,17,fan)
+     prop=g(176,248,0,T.canvas+g(0,1,0,ring,q*2.25),u)
+     for(const d of [-1,1])prop+=g(176+d*(71+13*turn),278-10*d*fast,-d*(54+14*wave),T.brush,k*.69)
+     sparkle(229,191,h*pulse)
+     break
+    }
+    case 'Packing':{
+     // Shrink the saucer to fit in a shipping carton.
+     const pack=q-h+h*pulse
+     direct(u,0,5);focus(k);emote(q,'wow')
+     left(72+29*pack,205+17*pack,-10)
+     right(282-29*pack,205+17*pack,14)
+     prop=saucer(176,181+60*pack,10*wave,k*(1.36-1.03*pack))+g(176,262,0,T.carton(pack),u)
+     psychic(243,162,k*(1-pack),34)
+     break
+    }
+    case 'Delivering':{
+     // Send the parcel out on a tiny delivery shuttle.
+     const x=142+101*q+15*wave,y=245-43*k+9*fast
+     direct(u,6,2);rot+=8*q;emote(h,'grin')
+     left(105,218,-24,fan,u);right(247,266,39,fan)
+     prop=g(x,y,6*turn,T.parcel,.84*u)+saucer(x,y+40,3*turn,u*1.1)
+     top=g(x-59,y+34,0,line('M-36 0H0M-17 12H7'),q*(.8+.16*turn))
+     break
+    }
+    case 'Inspecting':{
+     // The lens magnifies a tiny world directly in front of the third eye.
+     shut=max(shut,q);focus(k);emote(h,'wow')
+     left(100,189,-14,fan,u)
+     right(164,141,0,fist,k,[279,277]);front=[0,k]
+     prop=g(R[0]+10*k,R[1],0,T.glass+g(0,-67,19*wave,ring,1.8+.2*fast),k)
+     sparkle(216,46,h*(1+.2*fast));psychic(91,91,q*pulse,-60)
+     break
+    }
+    case 'Cleaning':{
+     // A flying scrubber follows his pointing finger.
+     const x=170+90*wave,y=272+8*fast
+     direct(u,6*wave,6);rot+=6*q*wave;emote(h,'grin')
+     left(105,213+13*fast,-34,fan)
+     right(209+34*wave,216,24*wave,tapHand,k,[261,274])
+     prop=g(x,y,7*fast,T.cloth,k)+saucer(x,y-22,4*turn,k)
+     sparkle(69,274,h*pulse);sparkle(280,279,h*(1-pulse));sparkle(162,293,q*.7)
+     break
+    }
+    case 'Suspicious':
+     // Only one eye trusts the evidence.
+     shut=max(shut,.75*k);focus(q,turn);direct(u,6*turn,1);emote(k,'flat')
+     hx+=18*q*turn;rot+=12*q
+     left(141,242,8,fist);right(186+14*turn,205+5*wave,-23,fist,q);front=[k,q]
+     break
+    case 'Surprised':
+     emote(u,'wow');liftOff=13*k+4*q*wave;shadow()
+     left(67,161+12*fast,-29);right(284,167-12*fast,31)
+     focus(q,0);fx+=g(281,54,18+7*orbit,A.alarm,q)
+     break
+    case 'Frustrated':
+     anger=u;emote(k,'mad');talk=q*(.35+.35*orbit);rot+=6*q*fast;hx+=4*q*sin(21*a)
+     left(67,155+14*orbit,-17,fist);right(281,155-14*orbit,18,fist)
+     psychic(69,91,q*(1+pulse),-47);psychic(283,94,q*(2-pulse),41)
+     break
+    case 'Embarrassed':
+     shut=max(shut,k);rot-=9*k;hy+=9*k;emote(k,'flat');focus(h,turn)
+     left(123,162,-5,fan,k,[49,238]);right(213,156,-5,fan,q,[308,229]);front=[k,q]
+     forehead+=g(102,159,0,T.blush,u)+g(237,159,0,T.blush,u)
+     break
+    case 'Amazed':
+     emote(k,'wow');direct(u,2,-6);focus(q);rot-=8*q
+     left(99,186+8*wave,-6);right(240,186+8*wave,6)
+     for(const d of [-1,1]){
+      forehead+=g(168+43*d,122,17*wave,A.star,q*1.16)
+      sparkle(176+120*d,66,h*(1+.48*d*fast))
+     }
+     break
+    case 'Bored':
+     shut=max(shut,.71*k);hy+=12*q;rot-=12*q;emote(k,'flat');emote(q*pulse,'wow')
+     left(124,203+7*wave,-18,fist,k,[78,264]);right(260,251,27,fan,q)
+     prop=saucer(269+39*wave,171-19*turn,22*turn,q*.59)
+     break
+    case 'Drinking':{
+     // A weightless bubble travels up a crooked straw.
+     const sip=q*(.5+.5*wave)
+     direct(u,3,4);shut=max(shut,sip);emote(k,'wow');rot*=1-k;hy=lerp(hy,116,k)
+     right(256,260-39*k,-3,fist,u,[300,257]);left(107,216,-33)
+     prop=g(R[0]-23*u,R[1],0,T.mug+line('M0 -15V-51L-69 -48',5),u)
+     top=g(229-59*sip,174-1*sip,0,T.C(0,0,7),q)
+     break
+    }
+    case 'Pacing':
+     // A low-gravity glide, knees tucked on each bank.
+     travel=45*float*k;liftOff=k*(9+5*wave);rollOver=10*turn*q;shadow()
+     direct(u,7*cos(2*a),2);emote(u,'flat');tap=18*k*pulse;leftLift=18*k*(1-pulse)
+     left(117,246+8*fast,9,fist);right(200,201+8*turn,-3,fist)
+     break
+    case 'Peeking':{
+     const peek=q-h+h*(.5+.5*wave)
+     hx+=k*(10+46*peek);hy+=8*k;rot+=15*q;direct(u,7,0);emote(q,'wow')
+     left(181,183,5,fist);right(167,244,-1,fist)
+     prop=g(175,328,0,path('M-131 0V-289Q-131 -310 -107 -310H0V0Z')+el(-67,-230,41,41)+g(-67,-230,0,ring,1.8)+line('M-108 -51H-29M-108 -33H-29'),u)
+     break
+    }
+    case 'Hiding':
+     // Duck into a saucer with the antenna just showing.
+     hy+=47*k+7*wave*q;rot*=1-k;shut=max(shut,k);focus(q,turn)
+     left(77,202,-7,fist);right(275,202,7,fist)
+     prop=g(176,258,0,el(0,22,151,50,6)+path('M-119 8Q-121 -91 0 -91Q122 -91 119 8Q0 48 -119 8Z')+
+      line('M-98 -27Q-86 -55 -58 -60')+dot(-109,37,7)+dot(0,53,7)+dot(109,37,7),k)
+     break
+    case 'Dancing':
+     // Disco in zero gravity.
+     liftOff=k*(11+6*turn);rollOver=10*q*wave;shadow();tap=27*k*pulse;leftLift=27*k*(1-pulse)
+     if(k>.4)mood='joy'
+     emote(q,'grin');rot+=11*k*fast;stride=11*k
+     left(90+19*turn,161+66*fast,-45+21*turn);right(265-22*turn,161-66*fast,43+18*turn)
+     fx+=g(60,69,20*turn,T.note,q)+g(288,55,-22*wave,T.note,h)
+     break
+    case 'Meditating':
+     shut=max(shut,u);focus(k,0);liftOff=k*(11+7*float);rollOver=0;shadow()
+     left(79,233+10*float,-69);right(273,234+10*float,70)
+     leftLift=17*k;tap=17*k;stride=17*k
+     for(const d of [-1,1])prop+=g(176+106*d,173+15*d*float,17*d*wave,ring,q)
+     break
+    case 'Dizzy':
+     rot+=17*q*wave;hx+=18*k*turn;emote(k,'wow')
+     left(78,187+24*turn,-45);right(278,191-24*turn,39)
+     for(const x of [125,210])forehead+=g(x,123,a*720/PI,T.spiral,1.26*q)
+     fx+=T.halo(177,36,5*a,q,ring)
+     break
+    case 'Shrugging':
+     direct(u,-4,-2);rot+=12*q;emote(k,'flat')
+     left(77,218-51*q-8*wave,-73);right(278,219-44*q-8*wave,76)
+     fx+=g(290,73,13+7*turn,A.ask,h)
+     break
+    case 'Waving':
+     if(k>.4)mood='joy'
+     emote(h,'grin');rot-=8*k
+     left(155,226,13,fist);right(290+11*fast,130+9*wave,39*fast,fan,k,[309,213])
+     psychic(301,76,h*(1+.22*turn),22)
+     prop=saucer(76+13*turn,168+9*wave,23*fast,q*.7)
+     break
+   }
+   function shadow(){ground=g(177+travel,326,0,ink('M-57 0Q0 -14 57 0Q0 14 -57 0'),k)}
   }
   if(name==='Searching'){
    // Direct the scout with one finger. His eyes follow its sweeping beam.
@@ -5222,8 +6390,9 @@ const alienRig=(()=>{
   // REST
   const X=181+dx,Y=210+dy
   const leg=(x,side)=>{
-   const y=308-(side>0?tap:0),px=X+20*side
-   return path('M'+(px-12)+' '+(260+dy)+'L'+(px+12)+' '+(260+dy)+'L'+(x+10)+' '+y+'H'+(x-12)+'Z',5.5)+g(x,y,side>0?tap*.9:0,boot,-side,1)
+   x+=side*stride
+   const y=308-(side>0?tap:leftLift),px=X+20*side
+   return path('M'+(px-12)+' '+(260+dy)+'L'+(px+12)+' '+(260+dy)+'L'+(x+10)+' '+y+'H'+(x-12)+'Z',5.5)+g(x,y,side>0?tap*.9:-leftLift*.9,boot,-side,1)
   }
   let forearms=''
   function arm(side,Q,B){
@@ -5291,7 +6460,7 @@ const alienRig=(()=>{
   const left=part('leftHand',g(...L,la,l,ls)),right=part('rightHand',g(...R,ra,r,-rs,rs))
   const hands=writingPad?right+writingPad+left:left+right
   const arms=arm(-1,lc,L)+arm(1,rc,R)
-  if(liftOff||near||ground||shrink)return back+ground+at(176,176-liftOff,rollOver,176,176,part('leftFoot',leg(151,-1))+part('rightFoot',leg(211,1))+arms+g(dx,dy,0,body)+forearms+face+near+prop+hands+top,1-shrink)+fx
+  if(liftOff||near||ground||shrink||travel)return back+ground+at(176+travel,176-liftOff,rollOver,176,176,part('leftFoot',leg(151,-1))+part('rightFoot',leg(211,1))+arms+g(dx,dy,0,body)+forearms+face+near+prop+hands+top,1-shrink)+fx
   return back+part('leftFoot',leg(151,-1))+part('rightFoot',leg(211,1))+
    arms+g(dx,dy,0,body)+forearms+face+prop+hands+top+fx
  }
@@ -5299,6 +6468,43 @@ const alienRig=(()=>{
  const down=(f,t)=>paint('Rejected',f,t,true)
  const fail=(f,t)=>paint('Error',f,t,true)
  return {timings,act,down,fail}
+})()
+
+// Small physical objects for the night shift. Actors supply the grip,
+// depth order, moving pieces and timing. Tool handles pivot at (0, 0).
+const workshop=(()=>{
+ const C=(x,y,r)=>path('M'+(x-r)+' '+y+'a'+r+' '+r+' 0 1 0 '+(2*r)+' 0a'+r+' '+r+' 0 1 0 '+(-2*r)+' 0',4.5)
+ const stem=path('M-6 24V-60H6V24Q0 29 -6 24Z',4.5)
+ const hammer=stem+path('M-32 -77H9L18 -72L25 -76H34V-48H25L18 -52L8 -47H-5Q-14 -64 -39 -55Z')
+ const spade=path('M-6 61V-25C-28 -35 -24 -52 -15 -52H15C24 -52 29 -36 6 -25V61Z',5)+ink('M-11 -43H11Q0 -24 -11 -43Z')+
+  path('M-24 49L-9 51L0 46L9 51L24 49Q28 85 0 96Q-28 85 -24 49Z')+line('M0 52V76')
+ const wrench=path('M-7 25V-35Q-34 -54 -11 -74L-10 -54L4 -51L12 -58L10 -76Q36 -65 10 -34L9 25Q0 36 -7 25Z')+line('M1 22V19')
+ const nut=path('M-23 0L-12 -20H12L23 0L12 20H-12Z',4.8)+C(0,0,8)
+ const brush=stem+path('M-17 -40L-22 -83L-9 -78L-6 -84L21 -80L16 -40Z',4.7)+ink('M-20 -81L-9 -77L-6 -82L19 -79L18 -66Q7 -72 4 -61Q0 -52 -4 -67L-19 -61Z')+line('M-17 -50H16M-13 -41L-6 -29H6L15 -41')
+ const canvas=path('M-48 48L-27 -42H27L50 48M-5 -35V-49H5V-35')+path('M-55 -37H55V36H-55Z')
+ const parcel=path('M-54 -27L-19 -44H55V27L21 43H-54Z')+line('M-54 -27H21L55 -44M21 -27V43M-44 25H-27M-44 15H-21')+ink('M-23 -26L11 -43H26L-7 -26V-2L-15 -8L-23 -3Z')
+ const carton=(fold)=>path('M-55 -23L-38 -48H53L68 -24H-54Z')+
+  path('M-55 -23H55V43H-55Z')+line('M-42 18V30M-48 22L-42 15L-36 22M-27 18V30M-33 22L-27 15L-21 22',3.5)+
+  g(-54,-23,123*fold,path('M0 0L-31 -39H-9L21 0Z',4.5))+
+  g(54,-23,-123*fold,path('M0 0L31 -39H9L-21 0Z',4.5))
+ const card=path('M-29 -35H12L29 -18V35H-29Z',4.6)+line('M11 -33V-16H27M-17 -4H16M-17 7H11M-17 18H4',3.8)
+ const tray=path('M-42 -11L-26 -28H44L35 14H-42Z',4.7)+line('M-40 -10H35M-8 1H9')
+ const reader=path('M-42 54V-48Q-42 -59 -31 -59H31Q42 -59 42 -48V54Q42 59 35 59H-35Q-42 59 -42 54Z')+
+  path('M-30 -45H30V-18H-30Z',4.2)+line('M-28 0H-21M-5 0H2M19 0H26M-28 20H-21M-5 20H2M-28 39H-21M-5 39H2M22 18V40',8)
+ const digits=ink('M-20 -28V-32H-16V-28ZM-8 -28V-32H-4V-28ZM4 -28V-32H8V-28Z')
+ const glass=path('M-5 5L-8 -34H8L6 5Q0 12 -5 5Z',4.5)+C(0,-67,36)+C(0,-67,28)+line('M-16 -74Q-13 -82 -4 -83',4)
+ const cloth=path('M-38 -8Q-17 -35 31 -11L42 19L29 15L20 24Q-7 12 -37 25L-30 9L-40 12Z')+line('M-22 17L-12 3M22 17L13 6')
+ const mug=path('M19 -18Q55 -23 43 2Q39 12 21 13Z',5)+path('M-27 -25H27L23 17Q21 30 -20 25L-25 17Z')+line('M-18 -16V-3')
+ const blush=line('M-13 3L-8 -5M-3 5L2 -4M7 4L12 -5',4.3)
+ const spiral=path('M-21 0A21 21 0 1 0 21 0A21 21 0 1 0 -21 0',4)+line('M0 0Q3 -5 6 0Q7 9 -4 9C-21 4 -12 -18 5 -13Q16 -10 15 4',4)
+ const note=ink('M0 8V-19L21 -25V1C21 16 1 16 5 5Q6 1 16 1V-16L5 -13V10C4 23 -15 23 -12 13Q-11 7 0 8Z')
+ const steam=line('M-10 8C-22 -4 0 -4 -9 -16M5 11C-5 1 15 1 5 -12',4)
+ const halo=(x,y,p,k,art)=>[0,1,2].map(i=>{
+  const a=p+2*PI*i/3
+  return g(x+95*cos(a),y+13*sin(a),sin(a)*26,art,k*(.86+.22*sin(a)))
+ }).join('')
+ const scan=(x,y,u,k,art)=>g(x,y,0,line('M-48 -24V-42H-29M29 -42H48V-24M48 24V42H29M-29 42H-48V24',5)+art+g(0,32*u,0,line('M-55 0H55',9)+line('M-53 0H53',3).replace('black','white')),k)
+ return {C,hammer,spade,wrench,nut,brush,canvas,parcel,carton,card,tray,reader,digits,glass,cloth,mug,blush,spiral,note,steam,halo,scan}
 })()
 
 // The Boss keeps his shoes planted through a change of expression. The far
@@ -5309,7 +6515,14 @@ const bossSix=(()=>{
    Searching:[3,10,28,43],Sleeping:[5,15,29,43],Waking:[2,10,21,45],
    Worried:[4,9,17,35],Panicking:[2,7,15,28],Relieved:[4,13,28,46],
    Crying:[3,12,24,32],Confused:[4,12,24,39],Celebrating:[2,11,22,30],
-   Facepalm:[5,14,29,37]
+   Facepalm:[5,14,29,37],
+   Scanning:[4,12,25,39],Digging:[3,13,25,37],Building:[5,14,29,38],Fixing:[4,14,24,39],
+   Calculating:[3,17,31,39],Sorting:[2,11,22,33],Painting:[4,15,23,40],Packing:[3,13,26,35],
+   Delivering:[4,14,23,38],Inspecting:[3,10,24,37],Cleaning:[4,12,23,39],
+   Suspicious:[5,15,23,41],Surprised:[2,8,15,26],Frustrated:[3,10,21,27],Embarrassed:[4,11,20,42],
+   Amazed:[2,10,20,31],Bored:[4,14,26,39],Drinking:[4,15,28,43],Pacing:[3,9,23,33],
+   Peeking:[3,11,23,42],Hiding:[2,9,17,29],Dancing:[3,11,23,32],Meditating:[5,12,24,40],
+   Dizzy:[3,9,16,42],Shrugging:[6,16,22,33],Waving:[3,10,23,33]
  }
  const {outer,face,ear,brow,nose,eyes}=takeFaceData
  const cel=(p,color='black')=>'<path stroke="none" fill="'+color+'" d="M'+p[0]+' '+p[1]+'C'+p.slice(2).join(' ')+'Z"/>'
@@ -5590,11 +6803,439 @@ const bossSix=(()=>{
      if(press>.01)fx=g(153,60,-91,shout,.87*press)
      if(sink>.02)fx+=g(98+dx,69+dy+5*sigh,5,line('M-17 -10V9 M-6 -18V15 M5 -15V0',4.9),sink)
    }
+   // He brings office habits to every task. The tool plane is behind the
+   // knuckles. Move the far wrist forward only to grasp a two-handed prop.
+   let front=false,close=false,footwork='',cheek=''
+   const grip=pose=>proj(pose[1],pose[2]-90,16*pose[4])
+   const accent=(x,y,r,art=shine,angle=0)=>r>.005?g(x,y,angle,art,r):''
+   const repeat=(period,x,y,z,w=y)=>live*grab(clock%period,x,y,w,z)
+   const marks=line('M-6 -4L-11 -19M5 -6L9 -26M14 1L26 -12',5.3)
+   if(name==='Scanning'){
+     const aim=v(a,c),label=v(a,b+5),sweep=hit(c,c+8,d)+repeat(2,.31,.81,1.4)
+     const beep=hit(d-2,d+1,d+9)+repeat(2,1.34,1.42,1.79)
+     dx=-20*label;rot=8*aim-6*beep;hy=4*sweep;hx=6*beep
+     o.brow=14*label;o.look=5*aim;o.gaze=3*sweep;o.lid=.21*aim;o.raise=6*beep
+     far(label,[263,208],[310,222],-14,clutch,12)
+     near(aim,[129,224],[159+5*beep,220+20*sweep],45,clutch,4)
+     const tag=path('M-28 -37H25Q31 -37 31 -30V26L4 43L-28 29Z')+
+       ink('M-20 -26H-14V12H-20ZM-9 -26H-6V12H-9ZM-2 -26H5V12H-2ZM10 -26H13V12H10ZM17 -26H22V12H17Z')+dot(0,28,4)
+     const gun=path('M-14 22L-12 -24Q-28 -24 -30 -46L-29 -53Q-28 -65 -16 -64L46 -56L47 -24L20 -21L11 21Q0 28 -14 22Z')+
+       ink('M32 -56L44 -54L45 -24H33Z')+line('M-17 -50L-5 -49 M-17 -41L-6 -40')
+     close=label>.42
+     const target=R[3]?grip(R):R[1]
+     tool=accent(target[0]-4*label,target[1]-41*label,label,tag,6)+accent(...grip(L),v(b,c),gun,-5+9*sweep)
+     if(sweep>.02)tool+=g(223,163+34*sweep,0,line('M0 0L25 -5M35 -7L97 -17',4.6),1,sweep)
+     fx=accent(282,112,.96*beep,marks,18)
+   }
+   if(name==='Digging'){
+     const reach=v(a,b+7),plant=hit(b,c-1,c+7)+repeat(2,.05,.45,1,.68)
+     const fling=hit(c,d,d+10)+repeat(2,.78,1.17,1.91,1.29)
+     const soil=hit(d-4,d+2,d+13)+repeat(2,1.03,1.26,1.87)
+     dx=-17*reach+7*plant;dy=11*plant-5*fling;tip=22*fling;stamp=.9*plant
+     o.teeth=true;o.mouth=.72*plant;o.brow=17*reach;o.lid=.26*reach;o.gaze=4*plant-3*fling
+     rot=13*plant-13*fling;hx=8*plant
+     near(reach,[122,199+7*plant],[157,204+13*plant-14*fling],62,clutch,4)
+     const tilt=30+6*plant-49*fling
+     const shovel=path('M-50 -19L-15 -9V9L-50 19Q-60 0 -50 -19Z')+
+       line('M-41 -10V10',6)+path('M-23 -7H94V7H-23Z')+
+       path('M78 -25L114 -24Q135 -17 143 0Q135 19 115 24L78 26Q84 0 78 -25Z')+
+       line('M81 0H112 M103 -13L118 -12M103 13L118 11',4.8)
+     const p=grip(L)
+     const heap=path('M-53 0Q-50 -11 -39 -10Q-32 -27 -16 -20Q-7 -40 13 -24Q28 -26 31 -14Q50 -12 54 0Z')+dot(-23,-12,3)+dot(4,-20,3)
+     behind=accent(279,321,reach,heap)
+     tool=accent(...p,v(a+3,b+6),shovel,tilt)
+     const lift=hit(d-4,d+6,d+18)+repeat(2,1.03,1.52,1.96)
+     fx=accent(278+32*lift,157-86*lift,soil,path('M-17 5L-14 -6Q-4 -14 11 -8L16 4L5 12Z',4.5)+dot(-21,-21,5)+dot(-12,25,4)+dot(20,-24,6),-55*soil)
+   }
+   if(name==='Building'){
+     const aim=v(a,b+4),lift=hit(b,c-5,c+2)+repeat(2,.18,.73,1,.87)
+     const bang=hit(c-3,c+1,c+6)+repeat(2,.9,1.04,1.24)
+     const eye=hit(d,d+4,d+10)+repeat(2,1.21,1.44,1.95)
+     dx=-22*aim;hy=-5*lift+6*bang;rot=-10*lift+14*eye+7*bang
+     o.brow=14*aim;o.lid=.55*eye+.97*bang;o.look=5*aim;o.gaze=4*aim;o.teeth=true;o.mouth=.6*lift
+     stamp=.95*lift;tip=14*bang
+     near(aim,[144+11*lift,209-22*lift],[206+39*lift,214-46*lift+5*bang],63-23*lift,clutch,5)
+     const mallet=path('M-38 -9H89V9H-38Q-46 0 -38 -9Z')+
+       path('M67 31L68 12Q51 -7 64 -25Q75 -38 104 -39Q78 -27 89 -7L95 11V31Z')+
+       path('M62 22H100V35H62Z')+line('M-37 -8V8')
+     const bench=path('M-45 5H41V49H-45Z')+line('M-35 33Q-18 22 4 36 M12 18Q20 27 34 23')+
+       path('M-56 0H56V16H-56Z')
+     tool=accent(...grip(L),v(a+2,b+5),mallet,-11-31*lift+12*bang)
+     const nail=path('M-13 -39H13V-32H5V0H-5V-32H-13Z',4.3)
+     fx=accent(279,269,aim,g(0,13*bang+6*eye,0,nail)+bench)+accent(310,236,bang,marks,40)
+   }
+   if(name==='Fixing'){
+     const sight=v(a,b),hold=v(b,c+4),turn=hit(c,d-4,d+8)+repeat(2,.33,.96,1.88,1.27)
+     const test=hit(d,d+6,d+11)+repeat(2,1.06,1.21,1.46)
+     dx=-20*sight;dy=7*turn;rot=11*sight-8*turn;hx=6*sight
+     o.lid=.32*sight;o.look=4*sight;o.gaze=4*sight;o.brow=14*sight;o.teeth=true;o.mouth=.75*test
+     const angle=14-43*turn-5*test,p=proj([304,214],180+angle,113)
+     near(hold,[134,199+24*turn],[p[0]-12,p[1]+10],43+31*turn,clutch,16)
+     const wrench=path('M-143 -12L-33 -10C-12 -46 19 -37 26 -22L-1 -19L-9 -2L0 16L29 18C11 45 -20 37 -33 10L-143 12Q-158 -1 -143 -12Z')+
+       line('M-122 0H-50',5)+dot(-138,0,4)
+     const nut=path('M-7 -15H12L21 0L12 15H-7L-15 0Z',4.5)+dot(3,0,6)
+     const attach=mix(proj(grip(L),angle,113*hold),[304,214],v(c,c+3))
+     tool=accent(303,214,sight,path('M-44 -42H44V45H-44Z')+dot(32,-30,3)+dot(-32,32,3)+dot(32,32,3)+dot(-32,-30,3))+
+       accent(...attach,hold,wrench,angle)+accent(304,214,sight,nut,angle)
+     fx=accent(305,158,test,marks,20)
+   }
+   if(name==='Calculating'){
+     const count=v(a,b+4),key=v(b-6,b+8)
+     const tap=hit(b-1,b+5,c-4)+hit(c-5,c-1,c+5)+repeat(.5,.09,.23,.43)
+     const total=hit(c,d,d+11)+beat(1.6,2.1,2.87)+beat(5.6,6.1,6.87)
+     const check=hit(d,d+5,d+10)+beat(2.2,2.45,3.15)+beat(6.2,6.45,7.15)
+     dx=-22*count;rot=13*key-20*total;hy=3*tap-3*check
+     o.look=4*count;o.gaze=4*key-8*total;o.raise=7*check;o.brow=10*key-16*check;o.wide=check
+     o.small=true;o.mouth=.66*check;stamp=.54*tap
+     far(count,[274,211],[326,239],-21,clutch,12,.81)
+     near(key,[144,208],[214+10*wave(2),177+17*tap],119+4*tap,folded,9,.87)
+     close=count>.5
+     const tape=path('M-22 0L-29 -74L-19 -68L-12 -75L-4 -68L4 -74L12 -69L20 -74L22 0Z',4.4)+
+       line('M-16 -52H8M-14 -40H-4M5 -40H10M-12 -28H11M-8 -16H12',3.7)
+     const keypad=path('M-41 -45Q-41 -51 -34 -51H34Q40 -51 40 -43V44Q40 50 34 50H-34Q-41 50 -41 43Z')+
+       path('M-30 -39H29V-17H-30Z',4.2)+line('M-3 -31V-25M8 -31V-25M19 -31V-25')+
+       ink('M-29 -5H-15V9H-29ZM-6 -5H8V9H-6ZM16 -5H30V34H16ZM-29 20H-15V34H-29ZM-6 20H8V34H-6Z')
+     const target=R[3]?grip(R):R[1]
+     tool=accent(target[0]-47*count,target[1]-12*count,count,g(0,-47,0,tape,1,.3+.7*total)+keypad,7)
+     fx=accent(287,106,check,marks,23)
+   }
+   if(name==='Sorting'){
+     const pick=v(a,b),lift=hit(b,c,d+3)+repeat(2,.14,.75,1.65,1.03)
+     const shift=hit(c-5,d,d+10)+repeat(2,.63,1.2,1.89,1.53)
+     const stack=hit(d,d+4,d+13)+repeat(2,1.48,1.61,1.89)
+     dx=-20*pick;rot=9*pick-8*lift+5*stack
+     o.brow=13*pick;o.look=-3*pick+7*shift;o.gaze=5*pick-4*lift;o.lid=.4*stack
+     const reset=hit(d+1,d+7,d+13)+repeat(2,1.55,1.67,1.97,1.81)
+     near(pick,[128+22*shift,209-12*lift],[158+108*shift,229-59*lift-14*reset],45+12*shift,clutch,5,.85)
+     const file=path('M-47 0L-51 -48H-22L-13 -40H44V0Z')+path('M-47 17L-50 -31H52L47 17Z')+
+       path('M-21 0V-18H20V0Z',4.1)
+     const sheet=path('M-36 -29H16L36 -9V54H-36Z',4.7)+line('M16 -27V-9H34M-16 5H21M-16 17H11')
+     tool=accent(...grip(L),pick*(1-reset),g(21,27*reset,0,sheet),-11+19*shift)
+     fx=accent(186,265,pick,file)+accent(289,265+6*stack,pick,file)+accent(301,205,stack,marks)
+     stamp=.55*stack
+   }
+   if(name==='Painting'){
+     const aim=v(a,b),dip=hit(b-2,c-2,c+3)+repeat(2,.03,.31,.63)
+     const brush=hit(c-2,d-6,d+4)+repeat(2,.45,1.09,1.74,1.22)
+     const judge=hit(d,d+4,d+11)+beat(1.32,1.58,1.93)+beat(5.32,5.58,5.93)
+     dx=-22*aim;rot=9*dip-14*brush+7*judge;o.lid=.34*judge;o.gaze=5*dip-3*brush
+     o.look=5*aim;o.brow=13*aim;o.raise=6*judge;o.curl=.5*judge;tip=14*brush
+     near(aim,[121,191+16*dip],[188+48*brush,197+14*dip-38*brush],64-24*brush,clutch,9)
+     const can=path('M-44 -3L-38 56Q0 69 38 56L44 -3Z')+
+       path('M-44 0Q0 -22 44 0Q0 20 -44 0Z',5)+ink('M-42 0Q0 -13 43 0L39 26Q34 39 30 23V13Q19 0 16 24V35Q8 44 4 33V24Q2 14 -9 21Q-20 27 -25 15Q-26 9 -41 10Z')
+     const brushArt=path('M-31 -8H26L45 -19V19L26 8H-31Q-42 0 -31 -8Z')+
+       path('M43 -19L95 -17L87 -8L96 -4L92 18L43 19Z')+ink('M69 -18L95 -17L87 -8L96 -4L92 18L74 18L79 7L66 11L73 1L59 -3L74 -8Z')+
+       line('M49 -17V17M57 -17V17')
+     const stroke=ink('M-22 18Q-9 -23 5 -43L2 -26L18 -47L13 -21L25 -32L6 31Q2 45 -5 31L-4 21L-15 29L-14 11Z')
+     const mark=hit(c+5,d-8,d+6)+repeat(2,.88,1.08,1.95,1.53)
+     behind=accent(307,114,mark,stroke,15)+accent(333,73,mark,dot(0,0,5))
+     tool=accent(...grip(L),aim,brushArt,19+20*dip-54*brush)
+     fx=accent(260,257,aim,can)+accent(290,74,judge,shine)
+   }
+   if(name==='Packing'){
+     const open=v(a,b+4),fill=hit(b,c-5,c+4)+repeat(4,.1,.81,1.65,1.38)
+     const fold=hit(c-4,d,d+10)+repeat(4,1.48,2.31,3.77,2.87)
+     const seal=hit(d,d+3,d+10)+repeat(4,2.34,2.53,2.94)
+     dx=-24*open;rot=7*open+7*seal;hy=5*seal;stamp=.85*seal
+     o.lid=.92*seal;o.brow=13*open;o.teeth=true;o.mouth=.55*seal;o.gaze=4*open
+     near(open,[131,212-24*fill],[179+16*fold,218-45*fill+8*seal],51+39*fold,knuckles,8,.91)
+     const pack=path('M-66 0L-48 -31H53L65 0Z')+
+       g(-30,-15-38*fill+47*fold,5,path('M-20 -20H29V36H-20ZM-14 -26H36V33H-14Z',4.6)+line('M0 -13H22M0 -4H13'))+
+       g(25,-16-19*fill+46*fold,11,path('M-17 -17H23V25H-17Z')+dot(2,-2,7))+
+       path('M-66 0H66V71H-66Z')+line('M23 60H54M30 50H54')+
+       g(-66,0,-145+144*fold,path('M0 0L63 -1L69 17L5 17Z',4.7))+
+       g(66,0,145-144*fold,path('M0 0L-63 -1L-69 17L-5 17Z',4.7))+
+       accent(0,20,fold,ink('M-14 -20H14V18L6 12L-2 19L-8 14L-14 18Z'))
+     tool=accent(240,229,open,pack)
+     fx=accent(264,198,seal,marks)
+   }
+   if(name==='Delivering'){
+     const lift=v(a,b+6),balance=hit(b,c,c+6),carry=v(c-4,d),offer=hit(d,d+5,d+13)+repeat(4,1.37,2.03,3.42,3.06)
+     const step=wave(8)*(1-offer)
+     dx=-19*lift+6*step;dy=3*wave(16)*(1-offer);tip=20*carry-13*offer
+     o.brow=10*lift;o.raise=6*offer;o.curl=.62*offer;o.gaze=3*balance;o.lid=.15*carry
+     rot=-11*balance-3*step+11*offer
+     const l=max(step,0),r=max(-step,0)
+     footwork=stride(-6*l,14*l,18*l,5*r,14*r,-20*r)
+     near(lift,[134+22*offer,207],[166+41*offer,225+5*step-16*offer],45,clutch,6)
+     far(lift,[272,209],[295+33*offer,231-16*offer],-42,clutch,6)
+     close=lift>.6
+     const parcel=path('M-72 -35L-53 -51H72V23L55 39H-72Z')+
+       line('M-71 -34H54V37M54 -34L71 -49',4.7)+ink('M-20 -34L-2 -51H18L-2 -34V37H-20Z')+
+       path('M-58 -19H-32V12H-58Z',3.8)+line('M-51 -9H-39M-51 1H-44M15 -12H41M15 -2H30',3.6)
+     const center=R[3]?grip(R):R[1]
+     tool=accent(center[0]-49*lift+5*offer,center[1]-16*lift+4*step,lift,parcel,-14*balance+2*step)
+     behind=accent(58,225,carry*(1-offer),line('M0 -16H-44M-9 0H-29M-7 15H-40',5.8))
+     fx=accent(312,130,offer,marks,6)
+   }
+   if(name==='Inspecting'){
+     const peer=v(a,b+4),raise=v(b,c+6),zoom=hit(c,d,d+7)+repeat(4,.5,1.64,3.08,2.12)
+     const nod=hit(d,d+4,d+11)+repeat(4,3.01,3.24,3.75)
+     dx=-22*peer;rot=10*peer+8*nod;hy=4*nod;o.brow=14*peer;o.gaze=3*raise;o.lid=.31*peer
+     const lens=path('M-6 25L-5 119Q6 129 11 117L8 25Z')+path('M0 -46A46 46 0 1 1 0 46A46 46 0 1 1 0 -46Z',6)+path('M0 -38A38 38 0 1 1 0 38A38 38 0 1 1 0 -38Z',4)+
+       g(1,5,0,ink('M-16 -24C6 -45 21 6 12 18Q-7 43 -16 -24Z')+drawWhite('M-6 -14Q-3 -25 5 -11Q4 1 -6 -14Z'),(1+.19*zoom)*v(c-3,c+5),v(c-3,c+5)*max(.08,1-blink(clock)-blink(clock-3.67)))+
+       line('M19 -23Q28 -18 29 -7',3.6)
+     near(raise,[129,197],[162+11*zoom,178+11*zoom],38,clutch,8)
+     tool=accent(...grip(L),v(b+1,c+3),g(0,-83,0,lens),27-8*zoom)
+     fx=accent(267,58,nod,marks,32)
+   }
+   if(name==='Cleaning'){
+     const spot=v(a,b),reach=v(b,c+2),rub=wave(6)+hit(c,c+4,c+8)-hit(c+8,d-4,d)
+     const arc=wave(6,PI/2),polish=hit(d,d+5,d+12)+repeat(2,1.22,1.53,1.92)
+     dx=-23*spot+5*rub;rot=7*spot+4*rub;hx=4*rub;o.brow=15*spot;o.look=4*reach
+     o.gaze=4*arc;o.teeth=true;o.mouth=.43*reach;o.lid=.2*spot;stamp=.66*rub
+     near(reach,[156+16*rub,198+16*arc],[245+34*rub,193+37*arc],63+19*rub,knuckles,6)
+     const rag=path('M-45 -25Q-39 -48 -3 -41L29 -43L40 -24L35 -2L46 37Q32 51 9 37Q-6 28 -32 49L-42 26L-31 7Z')+
+       line('M-19 31Q0 19 27 30 M-8 24L-3 12 M22 25L15 10')
+     tool=accent(...grip(L),v(b+1,c+1),rag,-10+25*rub)
+     behind=accent(286,185,spot,path('M-50 -86H48V90H-50Z')+line('M12 -53L30 -71M7 -31L30 -54M-33 63L-14 44'))+
+       accent(292,171,spot*(1-polish),dot(0,0,9)+dot(14,26,6)+dot(-16,22,4))
+     fx=accent(301,139,polish)+accent(314,207,.75*polish)
+   }
+   if(name==='Suspicious'){
+     const notice=v(a,b),squint=v(b,c),lean=v(c,d)
+     const spy=hit(c,d,d+8)+beat(.91,1.18,2.3,2.51)+beat(4.28,4.5,5.11,5.28)+beat(6.1,6.29,7.14,7.41)
+     const tug=hit(d,d+3,d+8)+repeat(2,.32,.49,.93)+repeat(2,.99,1.16,1.5)
+     dx=10*lean-12*spy;dy=4*lean;hx=9*lean-9*spy;hy=4*lean
+     rot=-7*notice+15*lean-8*spy+3*tug
+     o.lid=.54*squint+.1*spy;o.look=4*notice-13*spy;o.brow=17*squint;o.raise=-2*squint
+     o.curl=.58*tug
+     near(v(b+1,d-2),[124,206],[151-5*spy-8*tug,166+5*tug],52-9*tug,folded,13,.87)
+     const slits=line('M-12 0L14 -3M-7 11L4 10',4.5)
+     fx=accent(297,94,.98*lean,slits,-6+9*spy)
+   }
+   if(name==='Surprised'){
+     const notice=v(a,b),pop=hit(b,c,c+8)+beat(1.72,1.91,2.18)+beat(5.08,5.22,5.45)
+     const recoil=v(b,c+5),stare=v(c,d),gulp=hit(d,d+6,d+11)+repeat(4,2.51,2.82,3.44)
+     air=22*pop;dx=-17*recoil;dy=6*gulp;tip=41*pop-13*gulp
+     hx=-7*recoil;hy=-4*pop+5*gulp;rot=-11*recoil-7*pop+6*gulp
+     o.wide=1.45*notice+.55*pop;o.raise=10*notice;o.brow=-9*stare;o.mouth=.82*recoil+.18*pop-.48*gulp;o.small=true
+     near(v(b,c+7),[93,192-11*pop],[105,161-14*pop],13+12*gulp,palm,-23,.91)
+     far(v(b+2,c+10),[265,191],[302,171-13*pop],-7-6*pop,palm,12)
+     const bang=ink('M-10 -32Q0 -39 10 -32L5 9H-5Z')+dot(0,25,7)
+     fx=accent(274,67-13*pop,stare+.2*pop,bang,13+9*pop)+accent(304,74-7*pop,.69*stare,bang,24+5*pop)
+   }
+   if(name==='Frustrated'){
+     const tense=v(a,b+3),grip=v(b,c),strain=hit(c-4,d,d+12)+repeat(2,.1,.66,1.44,.81)
+     const rattle=wave(23)*strain
+     dx=-11*tense+3*rattle;dy=5*tense-8*strain;hx=4*rattle;hy=7*tense-5*strain
+     rot=10*tense-15*strain+3*rattle;stamp=hit(d,d+6,d+11)+repeat(1,.2,.43,.62)
+     o.brow=24*tense;o.raise=-2*tense;o.teeth=true;o.mouth=.7*grip+.27*strain;o.lid=.16*tense+.71*strain
+     near(grip,[90,199],[83,177-25*strain+4*rattle],-14+11*rattle,knuckles,-17,1.08)
+     far(v(b-2,c+3),[268,202],[298,176-23*strain-5*rattle],14+7*rattle,knuckles,15,1.05)
+     const vein=line('M-12 -6Q-3 -3 -5 -12M4 -14Q3 -5 11 -9M15 2Q4 1 7 9M-4 11Q-2 3 -12 5',4.1)
+     cheek=accent(167,78,.84*grip,vein)
+     for(const side of [-1,1]){
+       const puff=hit(d-2,d+7,d+17)+repeat(2,.69,1.09,1.72)
+       const cloud=path('M-29 11C-32 -1 -15 1 -22 -12Q-22 -24 -9 -22Q-3 -43 16 -32C38 -28 31 -10 24 -5Q33 8 16 11Q6 19 -3 9Z',5)
+       fx+=accent(166+side*(102+21*puff),93-28*puff,.91*puff,cloud,19*side)
+     }
+   }
+   if(name==='Embarrassed'){
+     const blush=v(a,b+5),duck=v(b,c),shield=v(c-4,d-7)
+     const peek=hit(d-3,d+5,d+12)+beat(.96,1.54,1.95,2.33)+beat(4.24,4.92,6.11,6.48)
+     const pull=hit(c,c+6,d)+repeat(2,.27,.56,.91)+repeat(2,1.04,1.22,1.51)
+     dx=-14*duck;dy=6*duck;hx=-3*duck;hy=8*duck-5*peek
+     rot=-8*blush+17*duck-13*peek;tip=13*pull
+     o.brow=-23*blush;o.raise=4*blush;o.look=-6*peek;o.lid=duck-.89*peek;o.teeth=true;o.mouth=.46*duck
+     cheek=accent(165,114,blush,line('M-8 5L-4 -4M-1 6L3 -3M6 7L10 -2',3.5))
+     near(shield,[137,207],[167-11*peek,182+8*peek],29-12*peek,yawnHand,22,.88)
+     front=duck>.64
+     far(duck,[273,211],[250+7*pull,186+8*pull],-74-7*pull,clutch,7,.82)
+     const p=cycle(.17,4)
+     fx=drop(113-14*p,69+62*p*p,-17,shield*grab(p,.02,.24,.7,.98)*.7)
+   }
+   if(name==='Amazed'){
+     const stare=v(a,b+3),gasp=v(b,c+4),marvel=v(c,d+5),spark=v(d,d+6)
+     const wow=hit(c,d,d+10)+repeat(4,.23,1.06,2.27,1.55)+repeat(4,2.68,2.9,3.53)
+     dx=-14*gasp;dy=-4*wow;hy=-5*gasp;rot=-8*stare-8*wow
+     o.raise=9*stare;o.wide=1.21*stare;o.gaze=-3*gasp;o.curl=.95*gasp;o.mouth=.73*gasp+.26*wow
+     near(marvel,[133,207],[148,179-7*wow],8+7*wow,palm,5,.87)
+     far(v(c-3,d+3),[260,203],[276,173-8*wow],-25+6*wow,palm,9,.89)
+     for(const [i,x,y] of [[0,280,50],[1,309,105],[2,69,73],[3,44,117],[4,92,42]]){
+       const p=cycle(.23*i,2)
+       fx+=accent(x,y-8*sin(2*PI*p),spark*(.63+.46*cos(2*PI*p)),shine,12*sin(2*PI*p))
+     }
+   }
+   if(name==='Bored'){
+     const wait=v(a,b),droop=v(b,c),slump=v(c,d+2)
+     const sigh=hit(d,d+7,d+15)+beat(1.08,1.81,2.59)+beat(5.43,6.01,7.19)
+     const tap=hit(b,b+5,c)+repeat(1,.17,.39,.62)
+     dx=-9*droop;dy=9*slump;hx=-9*slump;hy=7*droop+3*sigh
+     rot=6*wait-14*slump+4*sigh;stamp=-.7*tap
+     o.lid=.63*droop+.34*sigh;o.look=1*wait-7*beat(3.2,3.54,4.15,4.79)
+     o.gaze=4*droop;o.brow=-10*droop;o.mouth=.58*sigh;o.small=true
+     far(v(b,d-2),[271,209],[179,234],-83,clutch,8,.85)
+     front=slump>.09
+     near(v(b,d),[124,225],[132,159+2*sigh],31+4*sigh,knuckles,6)
+     fx=accent(276,154+4*sigh,sigh,line('M0 -10Q39 -22 39 -6Q36 6 25 0 M0 0Q17 -1 26 12 M1 10L9 14',4.9))
+   }
+   if(name==='Drinking'){
+     const reach=v(a,b+5),raise=v(b,c+5)
+     const drink=hit(c-2,d-5,d+6)+repeat(4,.45,1.15,2.43,1.75)
+     const taste=hit(d-2,d+4,d+13)+repeat(4,2.29,2.79,3.53)
+     const slurp=wave(14)*drink
+     dx=-23*reach;rot=-13*drink-4*taste;hy=-3*drink+4*taste+slurp
+     o.lid=.1*raise+.9*drink+.79*taste;o.raise=4*drink;o.small=true;o.mouth=.44*drink+.51*taste;o.curl=.63*taste
+     near(reach,[146,218-21*drink],[198+4*drink,221-57*drink+slurp],61-26*drink,clutch,7,.86)
+     const cup=path('M-28 -14Q-73 -25 -62 9Q-55 23 -28 21Z')+
+       path('M-34 -32L-29 25Q0 37 29 25L34 -32Z')+
+       path('M-34 -32Q0 -46 34 -32Q0 -17 -34 -32Z',4.7)+ink('M-29 -29Q0 -37 29 -29Q0 -21 -29 -29Z')+
+       ink('M-13 10L-15 -10L-5 -2L1 -14L9 -2L17 -10L13 10ZM-12 13H12V17H-12Z')
+     const mug=proj(grip(L),-25*drink,47)
+     tool=accent(...mug,reach,cup,-23*drink)
+     for(let i=0;i<2;i++){
+       const p=cycle(.5*i,2)
+       tool+=accent(mug[0]+i*17-6,mug[1]-47-26*p,.78*raise*(1-drink)*sin(PI*p),
+         line('M0 6C14 0 -13 -9 2 -21',4.6),13*i)
+     }
+     fx=accent(276,128,.73*taste,shine)
+   }
+   // H01 trousers rebuilt to the ankle pins. The moving shoe, cuff and toe
+   // turn together. The planted shoe holds its exact world position.
+   function stride(lx,ly,la,rx,ry,ra){
+     const x=dx+181,y=dy+268,l=137+lx,r=233+rx,h=306-ly,j=302-ry
+     const seat=g(x,y,0,ink('M-49 -53L46 -54L45 -10Q30 3 -29 0L-48 -22Z'))
+     const left=ink('M'+[x-35,y-58]+'Q'+[x-50,y-9,l-16,h-17]+'L'+[l+39,h-1]+'Q'+[l+48,h-22,x+9,y+2]+'Q'+[x+15,y,x+20,y-2]+'L'+[x+31,y-63]+'Z')
+     const right=ink('M'+[x+43,y-54]+'C'+[x+62,y-17,r+9,j-36,r+8,j-16]+'L'+[r-42,j+3]+'Q'+[r-39,j-17,x+15,y+3]+'L'+[x+7,y-2]+'L'+[x-20,y-66]+'Z')
+     return seat+part('leftLeg',left)+part('rightLeg',right)+
+       part('leftFoot',at(l,h,la,137,306,cut(0).leftFoot))+part('rightFoot',at(r,j,ra,233,302,cut(0).rightFoot))
+   }
+   if(name==='Pacing'){
+     const shift=v(a,b),turn=hit(c-5,c+2,d+2)+repeat(2,.12,.41,.91)
+     const go=hit(b,c,d+3),back=hit(c,d,d+14),n=clock*2
+     const step=side=>{
+       const k=Math.floor((n-side)/2)*2+side,u=clamp(n-k)
+       const travel=i=>-47*cos(i*PI/4)
+       const x=live*lerp(travel(k),travel(k+2),between(u,0,1))
+       const lift=live*sin(PI*u)**2
+       return [x,lift]
+     }
+     const [lx,la]=step(0),[rx,ra]=step(1)
+     const l=la+hit(b,b+6,c),r=ra+hit(c,c+5,d)
+     const advance=23*go-24*back
+     dx=(lx+rx)/2+advance;dy=-4*(l+r)+4*turn
+     footwork=stride(lx+advance,18*l,16*l,rx+advance,21*r,-18*r)
+     hy=2*turn;rot=-9*shift+15*turn;tip=13*(l-r)
+     o.brow=18*shift;o.gaze=5*shift;o.look=3*shift-10*turn;o.lid=.3*shift
+     near(v(a,c),[91,190],[100,221+4*(l-r)],-219+8*l,clutch,-6,.85)
+     far(v(a,c),[196,195],[140,222],-87,clutch,3,.86)
+     behind=accent(dx+79,239,.87*l,line('M0 0H-23M7 11H-9',4.5))
+   }
+   if(name==='Peeking'){
+     const duck=v(a,b+5),edge=v(b,c),peek=hit(c,d-5,d+7)+repeat(4,.19,1.02,2.91,2.07)
+     const glance=hit(c+6,d-3,d+3)+repeat(4,1.31,1.57,2.07)
+     dx=-21*edge+16*peek;dy=12*duck-14*peek;hx=7*peek;hy=9*duck-23*peek
+     rot=8*duck-19*peek;o.brow=11*duck;o.raise=7*peek;o.look=4*edge-12*glance;o.wide=.75*peek
+     near(edge,[116,182],[127,182-8*peek],29,clutch,10,.86)
+     far(edge,[263,186],[278,185-9*peek],-22,clutch,10,.86)
+     // His tiny office kingdom. Only the knuckles, brows and comb-over
+     // clear the edge when he ducks behind the desk.
+     const top=306-172*edge+4*peek
+     const desk=path('M-133 0H133V186H-133Z')+path('M-147 -4H147V15H-147Z')+
+       path('M-83 51H83V112H-83Z')+dot(-71,81,4)+dot(71,81,4)+
+       ink('M-29 91L-36 62L-13 75L0 59L13 75L36 62L29 91ZM-28 95H28V101H-28Z')
+     const fingers=path('M-25 -6Q-21 -21 -8 -16Q2 -25 12 -15Q27 -17 28 -3V11Q25 24 13 16Q9 27 -6 20Q-24 24 -25 10Z')+
+       line('M-8 -16V12M12 -15L13 15')
+     const hold=v(c-5,c+1)
+     over=accent(176,top-8,edge,desk)+
+       accent(110+9*peek,top-6,hold,fingers)+accent(253+9*peek,top-6,hold,fingers)
+     fx=accent(279,65,glance,marks,19)
+   }
+   if(name==='Hiding'){
+     const jump=hit(a,b,b+9),duck=v(b,c+4),cover=v(b+3,d),freeze=v(d,d+6)
+     const shake=wave(19)*(beat(.7,1,1.68,2.06)+beat(3.14,3.57,3.91,4.3)+beat(6,6.27,6.78,7.22))
+     dx=-8*duck+2*shake;dy=-9*jump+11*duck;hy=6*duck
+     o.wide=jump;o.raise=6*jump;o.lid=duck;o.mouth=jump;o.small=true
+     near(cover,[106,203],[72,185+4*shake],22,clutch,-16,.94)
+     far(cover,[268,205],[293,184-3*shake],-21,clutch,8,.96)
+     const paper=path('M-106 -97L-4 -73L106 -97L112 63L3 86L-114 63Z')+line('M-4 -73L3 86',5)+
+       g(-52,-11,11,ink('M-36 -60H35V-45H-36ZM-36 -21H-4V20H-36Z')+
+         line('M-35 -33H35 M5 -16H33 M5 -4H33 M5 8H33 M5 19H30 M-37 36H34 M-37 49H34 M-37 62H19'))+
+       g(50,-12,-12,ink('M-33 -59H34V-45H-33Z')+
+         line('M-33 -32H35 M-33 -18H35 M-33 -6H35 M-33 6H35 M-33 18H19 M-33 35H34 M-33 48H34 M-33 61H23'))
+     close=cover>.45
+     tool=accent(184,154+54*(1-cover)+shake*2,cover,paper,2*shake-17*(1-cover))
+     fx=accent(39,112,freeze*(.86+.11*shake),line('M0 -12L-8 -1L-1 2L-9 13M-15 -17L-22 -6',4.7))
+   }
+   if(name==='Dancing'){
+     const bounce=hit(a,b,c),swing=v(b,c+6),step=v(c,d+4),point=hit(c,d,d+11)+wave(4)
+     const l=max(0,point),r=max(0,-point),beatStep=wave(8,1.57)
+     dx=-9*swing+15*point;dy=8*bounce-5*beatStep;tip=-32*point
+     footwork=stride(-11*l,18*l,23*l,12*r,17*r,-29*r)
+     rot=8*point-8*swing;hy=5*beatStep
+     o.happy=v(b,c+5)
+     near(swing,[91,158-8*point],[75,142-42*point],-35-12*point,folded,-26,.96)
+     far(v(b+4,d-1),[267,191-10*point],[280,211-20*point],128+14*point,clutch,16)
+     for(let i=0;i<3;i++){
+       const p=cycle(i/3,2)
+       const note=ink('M-2 1V-25L17 -28V-15L3 -13V6Q2 16 -9 14Q-18 11 -13 5Q-11 1 -2 1Z')
+       fx+=accent(282+27*p,146-101*p,step*grab(p,0,.23,.69,1),note,9+12*sin(PI*2*p))
+     }
+   }
+   if(name==='Meditating'){
+     const settle=v(a,b),center=v(b,c+6),inhale=hit(c,d,d+14)+wave(2)
+     const lotus=v(c-2,d+6),float=live*.5*(1-cos(phase*4))
+     dx=-8*center;air=17*lotus+6*inhale;dy=8*settle-9*center
+     hy=-4*inhale;rot=-5*center-2*inhale;tip=3*wave(2)
+     o.lid=center;o.brow=-6*center;o.curl=.6*center
+     o.small=true;o.mouth=.53*max(0,-inhale)
+     const mudra=path('M23 5Q23 -10 16 -15Q8 -25 -3 -20Q-15 -35 -26 -23Q-41 -11 -27 4Q-16 16 -5 3Q1 15 23 5Z')+
+       path('M-12 -15Q-18 -22 -23 -15Q-28 -8 -18 -4Q-9 -4 -12 -15Z',3.9)+line('M7 -13L10 -28Q13 -35 19 -28L21 -19',5.4)
+     near(center,[101,205],[70,209-5*inhale],8,mudra,-8,.99)
+     far(center,[255,197],[297,205-4*inhale],-8,mudra,12)
+     footwork=stride(80*lotus,44*lotus,-16*lotus,-92*lotus,48*lotus,15*lotus)
+     const crossed=ink('M-56 -17Q-114 -14 -103 14Q-94 42 -40 34L26 37Q89 38 102 11Q112 -14 52 -16Z')
+     footwork=accent(177,267,lotus,crossed)+footwork
+     behind=accent(177,313,lotus*(.98-.1*float),ink('M-89 0Q0 -13 89 0Q0 13 -89 0Z'))
+     fx=accent(262,139,.64*max(0,-inhale),line('M2 -5Q33 -22 31 -6M4 6Q22 1 29 10'))
+   }
+   if(name==='Dizzy'){
+     const stumble=hit(a,b,c+4),sway=v(b,c+6),spin=v(c,c+9)
+     const reel=hit(c,c+6,d)+wave(3),recover=hit(d,d+5,d+14)+repeat(4,2.93,3.39,3.95)
+     dx=-14*sway+12*reel;dy=7*sway+3*wave(6)
+     hx=8*reel;hy=2*sway+4*wave(4);rot=-12*stumble+19*reel-7*sway
+     tip=21*reel;o.brow=-14*sway;o.small=true;o.mouth=.67*sway;o.lid=.2*sway;o.look=4*reel
+     near(sway,[95,190+13*reel],[85,182+23*reel],-31+12*reel,palm,-11,.79)
+     far(v(b+2,c+8),[259,180-13*reel],[289,174-22*reel],27-7*reel,palm,18,.8)
+     stamp=.94*(reel+stumble)*(1-recover)
+     const star=path('M0 -18L6 -6L18 -5L9 4L11 17L0 10L-12 16L-9 3L-18 -6L-6 -7Z',4.7)
+     for(let i=0;i<4;i++){
+       const angle=2*PI*cycle(.25*i,2),depth=sin(angle)
+       const flicker=accent(165+8*reel+92*cos(angle),42+15*depth-4*reel,spin*(.82+.17*depth),star,angle*180/PI+17*i)
+       if(depth<0)behind+=flicker
+       else fx+=flicker
+     }
+     behind=accent(171,40,.94*spin,line('M-100 1Q-83 -16 -32 -12M21 -11Q96 -15 99 4M-81 12Q-47 20 -21 18',4.8),-3*reel)+behind
+   }
+   if(name==='Shrugging'){
+     const pause=v(a,b),turn=v(b,c+5),lift=v(c,d+4)
+     const wonder=hit(d,d+5,d+14)+repeat(4,.51,1.12,2.81,2.02)
+     const shrug=hit(c,d,d+11)+repeat(4,.11,.69,2.25,1.62)+repeat(4,2.92,3.17,3.68)
+     dx=-12*turn;dy=-5*shrug;hy=6*shrug;rot=-9*pause+16*wonder
+     o.raise=8*pause;o.brow=-22*turn;o.look=3*pause-8*wonder;o.small=true;o.mouth=.6*lift
+     const up=path('M25 8Q-1 22 -24 4L-46 -10Q-54 -22 -42 -25L-36 -27Q-31 -36 -21 -30L-4 -21L7 -20L3 -27Q-2 -39 8 -39Q15 -40 20 -29L26 -15Q32 -1 25 8Z')+
+       line('M-42 -25L-18 -11M-21 -30L-10 -19M7 -20Q-3 -20 -2 -11')
+     near(v(b,d),[91,193],[76,174-24*shrug],-5+11*wonder,up,-13,.94)
+     far(v(b+2,d+3),[271,192],[298,177-26*shrug],5+11*wonder,up,11,.88)
+     fx=accent(70,106,.78*shrug,marks,-18)+accent(279,104,.77*shrug,marks,21)
+   }
+   if(name==='Waving'){
+     const spot=v(a,b),lift=v(b,c+4),waveIn=hit(c,c+4,c+9)-hit(c+8,d+1,d+8)
+     const greet=hit(d,d+6,d+14)+repeat(4,.05,.62,2.37,1.86)
+     const wag=waveIn+wave(8)*(.45+.55*greet)
+     dx=-21*lift;rot=-9*spot+7*greet;hy=4*greet;tip=7*greet
+     o.brow=-8*spot;o.raise=6*spot;o.curl=.79*lift;o.mouth=.18*lift+.61*greet
+     far(lift,[273,153+6*wag],[302+8*wag,117+5*wag],13+25*wag,palm,21,.91)
+     near(v(b+4,d+1),[133,215],[163,201+4*greet],36,clutch,7,.89)
+     fx=accent(289,45,.88*max(0,wag),line('M0 0Q18 1 29 14M6 -10Q20 -10 30 0',4.9),18)
+   }
+
    const base=faultShirt(0,181,192,v(a,b+10)*(name==='Sleeping'?0:1))
    const shirt=tip?base.replace('translate(205 167) rotate(0) scale(1 1)"><path fill="black"','translate(205 167) rotate('+round(tip)+') scale(1 1)"><path fill="black"'):base
    // Alternate toe taps as he scrambles. Rotate each shoe about the
    // ankle only, so the trouser cuff stays seated even in the air.
-   let feet=stance(cut(0),0,dx,dy,0)
+   let feet=footwork||stance(cut(0),0,dx,dy,0)
    if(stamp){
      const toe=stamp>0?137:233,height=stamp>0?306:302
      const pivot=stamp>0?162:207
@@ -5603,7 +7244,7 @@ const bossSix=(()=>{
      const step=proj(proj([pivot,293],turn,toe-pivot),90+turn,height-293)
      feet=feet.replace(loc,'translate('+round(step[0])+' '+round(step[1])+') rotate('+round(turn)+')')
    }
-   const head=part('head',at(189+hx,109+hy,rot,189,109,expression(t,o)))
+   const head=part('head',at(189+hx,109+hy,rot,189,109,expression(t,o)+cheek))
    const [e,w]=L,[h,q]=R
    const armTurn=angle([131,164],e)-angle([131,164],L0)
    const sleeveL=part('leftUpper',at(...e,armTurn,103,193,dist(e,L0)<2?cut(0).leftUpper:sleeve))
@@ -5611,8 +7252,8 @@ const bossSix=(()=>{
    const sleeveR=part('rightUpper',g(...S,angle(S,h),coat+band,dist(S,h)/46,1))
    const foreR=part('rightFore',dist(q,V0)<3?g(...h,angle(h,q),fore,dist(h,q)/29,1):forearm(h,q,16))
    const left=glove('left',L),right=glove('right',R)
-   const lower=g(dx,dy,0,sleeveR+foreR+right)+feet
-   const upper=g(dx,dy,0,shirt+head+sleeveL+foreL+tool+left)
+   const lower=g(dx,dy,0,sleeveR+(front?'':foreR)+(front||close?'':right))+feet
+   const upper=g(dx,dy,0,shirt+head+(front?foreR:'')+sleeveL+foreL+tool+((front||close)?right:'')+left)
    return behind+g(0,-air,0,lower+upper+over)+fx
  }
  return {timings,act}
@@ -5622,6 +7263,13 @@ const bossSix=(()=>{
 // Angle the scan optics in helmet coordinates and land the rays in world space.
 const robotSix=(()=>{
  const timings={
+  Scanning:[2,11,19,39],Digging:[3,13,28,41],Building:[2,14,27,42],Fixing:[4,16,28,40],
+  Calculating:[3,11,26,36],Sorting:[2,13,23,39],Painting:[3,16,27,43],Packing:[2,13,29,43],
+  Delivering:[4,15,27,38],Inspecting:[3,12,24,41],Cleaning:[3,14,22,39],
+  Suspicious:[4,15,27,40],Surprised:[2,7,18,34],Frustrated:[3,13,24,37],
+  Embarrassed:[2,10,22,40],Amazed:[3,12,21,36],Bored:[4,17,32,44],Drinking:[3,15,25,43],
+  Pacing:[3,12,28,44],Peeking:[2,11,22,36],Hiding:[3,10,23,35],Dancing:[3,11,21,37],
+  Meditating:[4,16,29,46],Dizzy:[2,12,21,39],Shrugging:[4,15,27,42],Waving:[3,12,25,37],
   Searching:[3,12,23,43],Sleeping:[3,13,26,40],Waking:[2,14,24,45],
   Worried:[3,11,19,38],Panicking:[2,7,16,29],Relieved:[2,13,24,42],
   Crying:[4,11,24,36],Confused:[2,10,24,38],Celebrating:[2,9,19,29],Facepalm:[3,11,26,38]
@@ -5643,6 +7291,19 @@ const robotSix=(()=>{
   const cuff=len<=35?'':g(len*.54,0,0,line('M0 -'+r+' Q-5 0 0 '+r,4*between(len,35,43)))
   return part(key,g(...a,ang,joint+cuff))
  }
+ const grips={
+  open:hand,fist,
+  point:path('M-16 9Q-21 4 -19 -5L-16 -11V-34C-16 -44 -3 -45 -3 -35L-4 -15Q3 -19 9 -13Q20 -14 19 -3Q22 16 4 17Q-11 19 -16 9Z',5.2)+line('M-17 -6C-2 -12 7 -5 -4 2M-4 -15V-10M9 -13V-6',3.6),
+  palm:path('M-18 -3Q-20 -13 -9 -17L-1 -22C10 -26 13 -17 6 -10L27 -14C40 -16 41 -3 32 0Q35 9 25 12Q20 20 -3 17Q-17 14 -18 -3Z',5.2)+line('M32 0L13 3M25 12H10M6 -10Q10 -8 9 -5',3.7)
+ }
+ const dot=(x,y,r,fill='black')=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+fill+'" stroke="none"/>'
+ const ring=(x,y,r,w=5)=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="white" stroke="black" stroke-width="'+w+'"/>'
+ const flash=line('M-14 1L-25 -9M-5 -5L-8 -23M6 -5L15 -18',5)
+ const star=path('M0 -16L5 -6L17 -4L8 4L10 15L0 10L-10 15L-8 4L-17 -4L-5 -6Z',4.5)
+ const shine=white('M-31 4Q-21 -14 -10 4M10 4Q20 -14 30 4',5.5)
+ const closed=white('M-31 -3Q-21 10 -10 -3M10 -3Q20 10 30 -3',5)
+ const cog=path('M-7 -25V-32H7V-25L13 -22L18 -27L28 -17L22 -12L25 -7H32V7H25L22 13L27 18L17 28L12 22L7 25V32H-7V25L-13 22L-18 27L-28 17L-22 12L-25 7H-32V-7H-25L-22 -13L-27 -18L-17 -28L-12 -22Z',4.8)+ring(0,0,13,4)+dot(0,0,5.4)
+ const parcel=path('M-61 -34L-24 -50H60V32L23 48H-61Z')+line('M-60 -34H23L60 -50M23 -34V48',4.8)+ink('M-27 -31L7 -47H25L-9 -31V-11L-18 -15L-27 -11Z')+line('M-46 24H-22M-46 34H-32',4)
  function act(name,f,t,cue){
   if(f<=0)return robotIdle(t)
   const [a,b,d,e]=Object.values(cue),s=(x,y)=>between(f,x,y),pop=(x,y,z)=>s(x,y)-s(y,z)
@@ -5790,31 +7451,362 @@ const robotSix=(()=>{
    const impact=pop(d-3,d+1,d+11)
    if(impact>0)fx=part('impact',g(154,96,0,line('M-17 1L-25 -11M-1 -4L-2 -21M14 0L23 -14',5),impact))
   }
+  // Attach tools to motor pivots. Cargo sits between the far arm and both hands.
+  let toolL='',toolR='',cargo='',helmet='',screen='',leftSlide=0,rightSlide=0,leftTilt=0,rightTilt=0
+  const trip=(u,i,j,k)=>run*(between(u,i,j)-between(u,j,k))
+  const pair=(eye,scale=1)=>g(155,145,4,eye,scale,scale*(1-.84*lid))
+  const onHead=(u,w)=>proj([182+x+hx,137+y+hy],tilt+atan2(w-137,u-182)/rad,hypot(u-182,w-137))
+  const strike=(u,w,k,angle=0)=>k>0?g(u,w,angle,flash,k):''
+  const pupils=(r,ox=0,oy=0)=>pair([-20,20].map(q=>dot(q,0,r,'white')+dot(q+ox,oy,r*.42)).join(''))
+  if(name==='Scanning'){
+   const u=cycle(2),scan=trip(u,0,.45,.85),lock=pop(e-5,e+1,51)+trip(u,.68,.8,.96)
+   const rise=s(a,d),sweep=s(d,e)+scan,boxY=254-12*settle+3*wave(2)
+   hx=-4*settle;tilt=-10*settle+4*lock;antenna=-15*settle+30*scan;hy=5*settle
+   L=[106,225,68,boxY+1,9,rise,'fist'];R=[224,239,172,boxY+11,-10,rise,'fist']
+   cargo=part('barcode',g(119,boxY,0,parcel+
+    line('M-35 -4V13M-22 -4V13M-3 -4V13M10 -4V13',3)+line('M-29 -4V13M-13 -4V13M4 -4V13',6),rise))
+   if(f>=b)visor=pair(white('M-28 -3V-11H-17M17 -11H28V-3M-28 4V11H-17M17 11H28V4',4)+
+    g(-21+21*sweep,0,0,white('M0 -9V9',5)))
+   if(f>d){
+    const start=onHead(132+21*sweep,146),end=v(start,[86+23*sweep,boxY+4],s(d,d+4))
+    const beam='M'+start.join(' ')+'L'+end.join(' ')
+    fx=part('reader',white(beam,8)+line(beam,3)+g(...end,0,line('M0 -15V15',6),s(d,d+4)))
+   }
+   if(lock>0)fx+=g(59,118,-9,line('M-14 0L-5 11L18 -16',8),lock)
+  }
+  if(name==='Digging'){
+   const u=cycle(2,.62),plant=pop(b,d,d+7)+trip(u,.07,.31,.5),heave=pop(d,e,55)+trip(u,.32,.59,.97)
+   x=-7*plant+4*heave;y=11*plant-6*heave;tilt=-9*settle-6*plant+8*heave
+   antenna=-24*plant+16*heave;dy=6*beat;lid=max(shut,.83*heave)
+   const angle=6+9*plant+41*heave,root=[111+x+9*plant+14*heave,227+y-8*plant-5*heave]
+   const handle=proj(root,angle-72,43),lift=s(a,b)
+   L=[107,221,root[0]-x,root[1]-y,angle,lift,'fist']
+   R=[209,234,handle[0]-x,handle[1]-y,angle-18,s(a,b+3),'fist']
+   cargo=part('spade',g(...root,angle,path('M8 -35L-24 64L-12 68L20 -32L32 -46L4 -56Z',5)+line('M4 -56L32 -46',9)+
+    path('M-45 48L2 64Q-5 86 -33 89Q-51 76 -45 48Z',5)+line('M-22 61L-26 74',4),lift))
+   fx=g(65,321,0,path('M-50 0Q-49 -18 -29 -19Q-15 -48 5 -29Q24 -36 30 -17Q48 -16 52 0Z',5)+line('M-33 -11L-28 -13M2 -18L7 -16M18 -9L20 -8',4),settle)
+   for(let i=0;i<4;i++){
+    const z=s(d+i,e+8+i)*(1-run)+run*between(u,.47+i*.025,.8+i*.025),size=sin(PI*z)
+    if(size>.001)fx+=g(51+12*i-36*z,277-85*sin(PI*z)+22*z+13*cos(i*5),230*z+31*i,path('M-6 3L-3 -6L6 -3L7 5Z',4),size)
+   }
+  }
+  if(name==='Building'){
+   const u=cycle(2),wind=pop(b,d-6,d)+trip(u,.12,.48,.63)+.6*trip(u,.65,.76,.84)
+   const hit=pop(d-3,d,d+10)+trip(u,.58,.64,.74)+trip(u,.8,.85,.97)
+   y=6*hit;tilt=-9*beat+5*wind-6*hit;antenna=16*wind-14*hit;dy=6*beat
+   L=[110,228,90,197-40*wind,-72-18*hit+86*wind,s(a,d-7),'fist']
+   R=[254,227,214,239,41,s(b,d),'fist']
+   toolL=g(0,0,0,path('M-6 24V-55H6V24Z',5)+path('M-22 -70H-12V-66H10Q24 -66 29 -45L10 -52V-46H-12V-42H-22Z',5),s(a,b))
+   let wall=''
+   for(let i=0;i<4;i++)wall+=g(0,-24*i,0,path('M-47 0H47V-24H-47Z',5)+line(i%2?'M-17 0V-24M32 0V-24':'M12 0V-24',4),s(a+i*3,b+i*3))
+   cargo=part('brickwork',g(65,321,0,wall))
+   fx=strike(52,203,hit,26)
+   helmet=g(170,106,5,path('M-60 -1Q-57 -49 -3 -49Q55 -49 61 -1Z')+path('M-80 -5H62V6H-80Q-88 2 -80 -5Z',4.7)+line('M-9 -19Q-10 -36 -5 -47M9 -19Q10 -36 5 -47',4),s(a,b))
+   if(f>=b)visor=pair(white('M-31 -7L-10 -1M11 -1L31 -7',5)+dot(-20,6,6,'white')+dot(19,6,6,'white'))
+  }
+  if(name==='Fixing'){
+   const u=cycle(2),turn=pop(b,d,e)+trip(u,.04,.5,.88),stop=pop(d-4,d,d+9)+trip(u,.41,.5,.72)
+   const mount=s(a,b),rot=-12+48*turn,grip=proj([75,246],rot,73)
+   hy=6*beat;tilt=-12*beat-4*turn;antenna=-23*turn+9*stop;dy=6*beat;lid=max(shut,.76*stop)
+   L=[105,216,54,213,-17,mount,'fist'];R=[219,214+20*turn,...grip,rot,s(a,b),'fist']
+   cargo=part('motor',g(75,246,0,path('M-42 50V-30Q-42 -43 -29 -43H32Q44 -43 44 -29V50Z')+
+    line('M-31 39H31',5)+g(0,0,rot,cog),mount))
+   toolR=g(0,0,0,path('M18 -8H-52Q-63 -29 -87 -17L-68 -10V7L-89 15Q-65 29 -52 8H18Q31 1 18 -8Z',5),s(a,b))
+   if(stop>0)fx=g(58,170,-30,spark,stop)+strike(27,221,stop,-54)
+  }
+  if(name==='Calculating'){
+   const u=cycle(2),tap=pop(b,d-3,d+1)+trip(u,.02,.14,.2)+trip(u,.2,.31,.37)+trip(u,.37,.49,.54)
+   const solved=pop(d,e,55)+trip(u,.5,.69,.96),digit=wave(4)
+   tilt=-7*beat+6*solved;antenna=-12*beat+28*solved;dy=5*beat;hy=4*tap
+   L=[102,221,70,242,11,settle,'fist'];R=[214,236,151+11*digit,236+9*tap+7*wave(6),-96+5*tap,settle,'point']
+   let keys=''
+   for(let i=0;i<9;i++)keys+=dot(-20+20*(i%3),-1+16*Math.floor(i/3),5.2)
+   cargo=part('calculator',g(98,242,-8,path('M-38 39V-41Q-38 -52 -27 -52H27Q38 -52 38 -41V39Q38 49 27 49H-27Q-38 49 -38 39Z')+
+    ink('M-29 -43H29V-14H-29Z')+white('M-17 -24V-33M-22 -28H-12M-5 -24V-33M2 -28H11M2 -23H11',3)+
+    g(21,-29,0,white('M-3 -5H3V0H-3V6H3',3),solved)+keys,s(a,d-6)))
+   if(f>=b)visor=pair(white('M-30 0H-9M-20 -10V10M9 -6H29M9 6H29',5))
+   fx=strike(60,173,solved,-27)
+  }
+  if(name==='Sorting'){
+   // The electromagnet swaps a block and a ball. Release only over its own hopper.
+   const u=cycle(4),shift=pop(d-5,e,56)*(1-run)+run*(between(u,.14,.37)-between(u,.64,.87))
+   const lift=pop(b,d,e)*(1-run)+trip(u,.04,.26,.47)+trip(u,.54,.76,.97)
+   const px=68+83*shift,py=226-32*lift,reach=s(a,b)
+   tilt=-7*beat+9*shift;dx=11*shift;dy=4*beat;antenna=24*shift-14*lift
+   L=[104,216,px,py,0,reach,'fist'];R=[245,220,209,224+6*lift,57,settle,'fist']
+   toolL=g(0,0,0,path('M-9 0V22H-22V36H22V22H9V0Z',5)+line('M-21 29H21',4),reach)
+   const cube=path('M-14 -14H14V14H-14Z',4.8)
+   const shape=f<e||u<.5?cube:ring(0,0,14),hook=(1-run)*pop(b,d,e)+trip(u,0,.11,.5)+trip(u,.5,.61,1)
+   const clamped=min(1,hook*6),drop=32*(1-clamped)
+   cargo=part('bins',g(px,py+51+drop,0,shape,clamped)+
+    g(109,322,0,path('M-79 -39H-7L-14 0H-72Z M7 -39H79L72 0H14Z',5)+
+     ring(-43,-20,10,4)+g(43,-19,0,cube,.68),beat))
+  }
+  if(name==='Painting'){
+   const u=cycle(4),dip=pop(b-4,b,d)+trip(u,.63,.82,1),roll=pop(b,d,e)+trip(u,.03,.26,.61)
+   const yRoll=201+106*dip-61*roll
+   tilt=-4*beat+9*roll-8*dip;dy=5*dip-6*roll;antenna=18*roll-9*dip;hx=5*settle
+   L=[112,216-19*roll+36*dip,81,yRoll,1-4*roll,s(a,b),'fist']
+   R=[240,227,204,230,67,settle,'fist']
+   toolL=g(0,0,0,line('M0 11V-27L-35 -35V-51H-4V-60H-31',5)+
+    path('M-60 -70Q-67 -70 -67 -61V-53Q-67 -45 -60 -45H-10Q-4 -45 -4 -53V-61Q-4 -70 -10 -70Z',5)+
+    ink('M-62 -67H-16V-49H-28Q-30 -57 -37 -54Q-50 -49 -62 -58Z')+line('M-3 -59H3',5),s(a,b))
+   const top=149-63*max(roll,s(d,e)),h=208-top
+   behind=part('wet-paint',g(44,208,0,ink('M-23 0V-'+h+'H23V-8Q12 -1 3 -5Q-9 -13 -12 0V10Q-17 21 -23 10Z')+
+    white('M-14 -24V-47M11 -33V-26',3.4),settle))
+   cargo=g(52,321,0,path('M-37 -59H37L30 -4Q0 4 -30 -4Z')+path('M-37 -59Q0 -72 37 -59Q30 -47 -37 -59Z',5)+
+    ink('M-32 -57L29 -56L24 -29Q20 -21 16 -29V-47Q3 -36 -10 -48Q-19 -45 -20 -38Q-27 -31 -27 -44Z'),s(a,b))
+   if(f>e)fx=g(56,223+36*u*u,0,oil,.48*run*sin(PI*u))
+  }
+  if(name==='Packing'){
+   const u=cycle(4),stuff=pop(b,d-6,d+3)+trip(u,.08,.22,.39)
+   const fold=(1-run)*pop(d-3,e-4,56)+run*(between(u,.35,.57)-between(u,.84,.99)),seal=pop(e-4,e,50)+trip(u,.6,.76,.86)
+   const grip=s(a,b),base=317,px=105
+   dy=6*grip;tilt=-6*grip-6*stuff;hy=4*stuff+3*seal;antenna=-19*seal+8*stuff
+   L=[93,213,47+30*fold,218+8*fold,24+48*fold,grip,'fist']
+   R=[230,223,151-34*stuff-32*seal+19*fold,199+25*stuff+28*seal,-11,s(b-5,d-5),'fist']
+   const flap=path('M0 0L-40 -27H-26L10 -1Z',4.5)
+   cargo=g(px,base,0,path('M-61 -87L-62 -119H60V-87Z')+g(0,-112+54*max(stuff,fold),30*stuff,cog,.9*grip)+
+    path('M-62 -85H62V-3H-62Z')+g(-61,-85,143*fold,flap,.9)+g(61,-85,-143*fold,flap,-.9,.9)+
+    line('M-40 -17H-14M-40 -26H-26',4)+g(29,-39,0,ring(0,0,19,4)+line('M-9 1L-2 8L10 -7',5),grip),grip)
+   fx=strike(100,211,seal)
+  }
+  if(name==='Delivering'){
+   const step=wave(6),pace=wave(12),extend=pop(d,e,55)+pulse(1.9,2.33,3.65)+pulse(6.3,6.85,7.8)
+   const move=1-extend,reach=s(a,b),parcelX=121-32*extend,parcelY=236-18*extend-8*settle
+   x=-6*live-8*extend;y=-4*move*pace;tilt=-7*settle+3*step+9*extend;antenna=27*settle-10*step
+   leftLift=17*move*max(0,step);rightLift=17*move*max(0,-step)
+   leftTilt=21*move*step;rightTilt=-21*move*step;leftSlide=12*wave(6,PI/2)*move;rightSlide=-leftSlide
+   L=[102,222,parcelX-51,parcelY+22,14,reach,'fist'];R=[210-26*extend,233,parcelX+51,parcelY+15,-6,reach,'fist']
+   cargo=g(parcelX+x,parcelY+y,3*step,parcel+line('M8 2H-39M-27 -10L-39 2L-27 14',5),reach)
+   if(f>b)behind=g(275,223,0,line('M-14 -17H31M-10 0H54M-4 19H27',5),settle*move*(1+.13*step))
+   if(extend>.54)visor=pair(shine)
+  }
+  if(name==='Inspecting'){
+   const u=cycle(4),zoom=pop(d,e,53)+trip(u,.14,.57,.86),seek=wave(2)
+   x=7*settle;hx=-6*live;hy=3*live;tilt=-5*settle-3*seek;antenna=-17*live-9*zoom
+   const [cx,cy]=onHead(137+4*seek,145)
+   L=[92,225,68,213+6*seek,9,beat,'palm'];R=[228,237,cx-x+40,cy+53,0,settle,'fist']
+   toolL=g(-11,-37,19*seek,cog,.67*beat)
+   const lens=ring(0,0,35,6)+dot(0,0,30)+g(-3,-1,0,drawWhite('M-17 0a17 23 0 1 0 34 0a17 23 0 1 0 -34 0')+
+    dot(-10,5,8),1+.14*zoom,1+.1*zoom-.79*lid)+white('M-23 -5Q-21 -15 -12 -20',4)
+   toolR=g(0,0,0,path('M4 17L-31 -29L-19 -40L17 7Z')+g(-40,-53,0,lens),s(b-4,d))
+   fx=g(65+4*seek,127,0,spark,.9*zoom)
+  }
+  if(name==='Cleaning'){
+   const u=cycle(2),scrub=pop(b,d,e)+trip(u,.04,.41,.79),shineUp=pop(d,e,54)+trip(u,.53,.77,.96)
+   x=-8*settle-5*scrub;tilt=-16*settle+5*scrub;hy=8*settle;dy=6*beat;antenna=-21*scrub
+   L=[114,223,104-28*scrub,234,7+12*scrub,s(a,b),'fist'];R=[238,226,202,232,59,settle,'fist']
+   toolL=g(0,0,0,path('M-7 -49H7V57H-7Z',5)+path('M-25 53H24L32 79H-32Z',5)+
+    line('M-15 70L-18 79M0 67V79M13 71L16 79',4),s(a,b))
+   for(let i=0;i<3;i++){
+    const z=cycle(2,.18*i),scale=run*sin(PI*z)
+    behind+=g(68-42*z,303-45*z+i*9,0,ring(0,0,9+i,4),scale)
+   }
+   fx=g(96,292,-6,spark,shineUp)+g(69,287,5,spark,shineUp*.63)
+  }
+  if(name==='Suspicious'){
+   const glance=pulse(.8,.97,2.3)+pulse(4.24,4.41,5.68)+pulse(6.1,6.26,7.96)
+   const lean=live-.65*glance
+   x=-10*lean;hx=-6*lean;hy=6*settle;tilt=9*settle-15*lean
+   antenna=-38*glance-13*settle+3*wave(3)
+   L=[105,234,144,236,75,s(b,d-4),'fist'];R=[210,241,164-9*lean,208,-14+9*glance,s(b+3,d+5),'point']
+   if(f>=b)for(const [q,dir]of [[135,1],[176,-1]]){
+    visor+=g(q,146,dir*(12-6*glance),drawWhite('M-14 -7H14Q14 11 0 11Q-13 11 -14 -7Z')+
+     dot(-7+13*glance,0,5),1,(1-.85*lid)*(1-.27*settle+.17*glance))
+   }
+   const tell=pop(b,d,e)+pulse(.65,.94,1.38)+pulse(4,4.26,4.99)+pulse(6,6.22,6.6)
+   fx=strike(252,84,tell,58)
+  }
+  if(name==='Surprised'){
+   const jump=pop(b,d,e-1),tremble=pulse(1.5,1.68,2.06)+pulse(5.26,5.4,5.92)
+   const jolt=pop(a,b,d)-2*jump
+   x=8*settle+4*tremble;y=6*jolt;hy=3*jolt+1.6*wave(3)
+   tilt=11*settle+8*jump+2*tremble;antenna=-25*settle+18*pop(d,d+7,e+8)+7*wave(7)*tremble
+   leftLift=15*jump;rightLift=13*jump;leftTilt=16*jump;rightTilt=-23*jump
+   L=[90,221,99-8*jump,182+3*wave(4)*tremble,-32,settle,'open']
+   R=[241,236,188+11*jump,187-6*jump+3*wave(6)*tremble,18,s(b+1,d+3),'open']
+   if(f>=b)visor=pupils(16+2*jump,-3+2*tremble,-1)
+   if(f>b)fx=part('shock',g(66,101,-18,ink('M-8 -25Q-8 -35 0 -35Q9 -35 8 -25L5 5Q-1 10 -5 5Z')+dot(0,22,7),settle+.17*jump+.12*tremble)+strike(255,99,jump,56))
+  }
+  if(name==='Frustrated'){
+   const u=cycle(2),squeeze=pop(b,d,e)+trip(u,.03,.43,.86),rumble=squeeze*wave(22)
+   x=2*rumble;y=5*squeeze;hy=5*settle+3*squeeze;tilt=-8*settle-3*squeeze+rumble
+   antenna=-17*settle+17*rumble
+   L=[99,227,78,199-19*squeeze+5*rumble,-20+9*squeeze,beat,'fist']
+   R=[255,232,278,204-24*squeeze-4*rumble,14-21*squeeze,s(a+3,b+3),'fist']
+   if(f>=b)visor=pair(white('M-30 -10L-8 1L-28 10M30 -10L8 1L28 10',5.7))
+   if(f>d){
+    const puff=path('M-14 20Q-5 14 -12 10C-26 8 -27 -7 -17 -11Q-18 -24 -6 -23Q2 -31 11 -20Q26 -21 21 -8Q34 4 16 11Q10 20 -2 13Z',4.7)
+    for(const side of [-1,1]){
+     const z=cycle(2,side<0?1.26:.94),size=live*min(1,4*sin(PI*z))
+     behind+=g(183+side*(84+51*z),154-73*z,side*17,puff,side*size,size)
+    }
+    fx=g(91,69,-14,line('M-16 -5Q-4 -5 -4 -14M4 -14Q4 -5 16 -5M16 3Q5 3 5 13M-5 13Q-5 3 -16 3',5),live*(.91+.23*squeeze))
+   }
+  }
+  if(name==='Embarrassed'){
+   const peek=pop(e-5,e+4,57)+pulse(.24,.76,2.53)+pulse(3.82,4.44,6.38)
+   const hide=settle-.47*peek,scratch=wave(8)*(1-peek)
+   tilt=9*beat-21*hide;hy=12*hide;hx=-8*hide;dy=4*hide;antenna=-56*hide+6*scratch
+   L=[95,233,116+12*hide,187+14*peek,-19+6*peek,settle,'open']
+   R=[260,205,247+6*scratch,121+17*hide+5*scratch,39,s(b+4,d+9),'fist']
+   if(f>=b&&peek<.54)visor=pair(closed)
+   helmet=g(155,161,4,white('M-35 3L-31 -4M-27 3L-23 -4M-19 3L-15 -4M15 3L19 -4M23 3L27 -4M31 3L35 -4',3.3),beat)
+   fx=strike(277,129,.73*hide,87)
+  }
+  if(name==='Amazed'){
+   const glow=pop(b,d,e)+pulse(.42,1.12,1.97)+pulse(4.1,4.94,6.51)
+   hy=-5*glow;tilt=8*beat+5*glow;antenna=-19*settle+8*wave(4)
+   L=[105,226,107,171-8*glow,-32+5*glow,s(b,d),'open']
+   R=[227,227,218,185-8*glow,9-5*glow,s(b+3,d+1),'open']
+   if(f>=b)for(const q of [135,176])visor+=g(q,q===135?144:147,9*wave(4),drawWhite('M0 -17L5 -6L16 -4L8 4L10 15L0 9L-10 15L-8 4L-16 -4L-5 -6Z'),.91+.16*glow,(.91+.13*glow)*(1-.84*lid))
+   if(f>=d)for(const [i,[px,py]] of [[51,115],[83,61],[273,92],[300,165]].entries()){
+    const k=s(d+3*i,e+2*i)*(.74+.3*wave(4,i*2)+.15*glow)
+    fx+=g(px,py-5*wave(3,i),14*wave(2,i),spark,k*(i%2?.8:1.15))
+   }
+  }
+  if(name==='Bored'){
+   const sigh=pop(d,e,55)+pulse(.18,1.23,2.42)+pulse(5.7,6.56,7.83),tap=max(0,wave(7))
+   x=-4*live;y=7*live;hx=-10*settle;hy=10*settle+3*sigh;tilt=-13*settle-4*sigh
+   antenna=-62*settle-6*sigh+2*tap;rightTilt=13*tap;rightLift=5*tap
+   L=[94,236,112,192+6*sigh,-10,settle,'fist'];R=[204,251,141,240,64,s(b+4,d+5),'fist']
+   if(f>=b)visor=pair(drawWhite('M-33 0H-8Q-9 13 -21 13Q-31 13 -33 0ZM8 0H33Q31 13 20 13Q10 13 8 0Z')+dot(-28,3,5)+dot(13,3,5))
+   if(f>=d)for(let i=0;i<3;i++){
+    const k=s(d+i*3,e+i*3),size=k*(.65+.32*wave(3,-i*1.8))
+    fx+=g(39+19*i,101,0,dot(0,0,6.5),size)
+   }
+  }
+  if(name==='Drinking'){
+   const u=cycle(4),gulp=pop(d,e,55)+trip(u,.08,.33,.64)+.78*trip(u,.58,.72,.94)
+   const lift=s(b,d),pour=lift+.12*gulp,px=74-12*pour,py=240-43*pour
+   tilt=12*lift+6*gulp;hy=-4*gulp;antenna=14*gulp-9*lift;dy=4*beat
+   L=[96,220,px-22,py,-12*pour,beat,'fist'];R=[219,222,173,215+5*gulp,38,settle,'fist']
+   const nozzle=onHead(131,179)
+   const hose='M'+(px+6)+' '+(py-40)+'L'+(px+10)+' '+(py-62)+'L'+v([px+10,py-62],nozzle,lift).join(' ')
+   cargo=part('oil-can',g(px,py,0,path('M-24 -34H26L20 42H-18Z')+path('M-28 -42H30V-31H-28Z',4.6)+g(9,3,-6,oil,.88),beat))
+   if(f>b)cargo+=line(hose,12)+white(hose,4.4)
+   if(f>=d)visor=pair(closed)
+   if(f>d)fx=g(282,151-27*gulp,-9,oil,live*(.43+.48*gulp))+g(269,104-20*gulp,0,spark,live*.83*gulp)
+  }
+  if(name==='Pacing'){
+   const turn=pop(b,d,e),pace=wave(2),step=wave(8)
+   x=-20*turn+44*pace;y=-4*max(0,wave(16))
+   hx=-5*beat+12*wave(2,PI/2);hy=6*beat;tilt=-9*beat+8*wave(2,PI/2)
+   antenna=-14*beat+12*wave(8);dx=6*settle+7*wave(2,PI/2)
+   leftSlide=x-12*wave(8,PI/2)*wave(2,PI/2);rightSlide=x+12*wave(8,PI/2)*wave(2,PI/2)
+   leftLift=13*turn+20*max(0,step);rightLift=14*pop(d,e,56)+20*max(0,-step)
+   leftTilt=11*turn+20*max(0,step);rightTilt=-17*max(0,-step)
+   L=[99,211,120-21*step,229-7*step,-16*step,settle,'fist']
+   R=[245,214,216+22*step,235+7*step,18+14*step,settle,'fist']
+   const marks=line('M-25 0H18M-10 -9H14',4.5)
+   if(f>d)behind=g(90+x,308,0,marks,live*max(0,wave(2,PI/2)))+g(268+x,308,0,marks,live*max(0,-wave(2,PI/2)))
+  }
+  if(name==='Peeking'){
+   const u=cycle(4),peek=pop(d-6,e-6,51)+trip(u,.08,.44,.86),duck=pop(a,b,d)
+   x=20*settle-27*peek;y=14*duck-5*peek;tilt=-17*settle-9*peek
+   hx=-11*settle-14*peek;hy=9*settle;antenna=-28*settle+13*peek;dx=2*peek
+   leftSlide=16*settle-8*peek;rightSlide=14*settle
+   const edge=302-124*settle
+   L=[134,222,edge-x-7,253,-21,settle,'fist'];R=[232,226,edge-x-3,202-9*peek,-75,settle,'fist']
+   if(f>b)screen=g(edge,324,0,path('M0 0V-265H105V0Z')+line('M15 0V-265',5)+dot(30,-245,4)+dot(30,-18,4),settle)
+   if(f>d)fx=strike(58,148,.86*peek,-63)
+  }
+  if(name==='Hiding'){
+   const flinch=pop(a,b,d),peek=pulse(.34,.96,2.09)+pulse(4.58,5.46,6.92)
+   const duck=settle-1.08*peek
+   hy=55*duck-7*flinch;y=23*duck-6*flinch;antenna=-34*duck+19*peek
+   L=[92,204,99,165-y-24*flinch,-17,beat,'fist'];R=[243,216,241,165-y-24*flinch,16,beat,'fist']
+   if(f>=b)visor=pupils(13,-4,2*peek-3)
+   if(f>b){
+    const panel=path('M-109 0H109V161H-109Z')+line('M-91 50H-35M-91 61H-56M58 126V77M44 91L58 77L72 91M36 136H81',5)+
+     ink('M-17 3H16V41L8 35L2 42L-7 35L-17 41Z')
+    screen=g(175,327,0,g(0,-161,0,panel),settle)
+    if(f>d)screen+=g(175,149-79*peek,0,path('M-121 -7H121V16H-121Z')+line('M-105 4H-61',4),live)
+   }
+  }
+  if(name==='Dancing'){
+   const step=wave(6),hip=wave(3),popUp=pop(a,b,d)+max(0,wave(12))
+   x=14*hip;y=-7*popUp;hx=-9*hip;hy=5*step;tilt=12*step+6*settle;antenna=18*wave(12)
+   leftLift=24*max(0,step)+8*pop(b,d,e);rightLift=24*max(0,-step)+6*pop(d,e,53)
+   leftTilt=24*max(0,step);rightTilt=-23*max(0,-step);leftSlide=6*step;rightSlide=6*step
+   L=[88,206,66+7*step,194-51*step-37*pop(b,d,e),18*step,settle,'palm']
+   R=[257,202,280-7*step,198+51*step+36*pop(d,e,53),-21*step,s(b-5,d+5),'palm']
+   if(f>b)visor=pair(shine)
+   if(f>d)for(const [i,px] of [52,294].entries()){
+    const z=cycle(2,.31+i),size=live*min(1,5*sin(PI*z))
+    fx+=g(px,118-71*z,16-19*i,ink('M-4 10V-20L14 -15L16 -3L3 -9V14C3 28 -20 28 -20 18Q-18 8 -4 10Z'),size)
+   }
+  }
+  if(name==='Meditating'){
+   const air=wave(2),hover=live
+   y=7*beat-31*hover-3.5*air;hy=4*settle-3*air;tilt=-4*settle;antenna=-23*settle
+   leftLift=rightLift=43*hover+3.5*air
+   leftTilt=-24*hover;rightTilt=24*hover
+   L=[115,236,80,217-6*air,12,settle,'palm'];R=[234,234,268,216-6*air,-12,settle,'palm']
+   if(f>=b)visor=pair(closed)
+   if(f>d){
+    behind=g(176,326,0,line('M-68 0Q0 7 68 0M-40 -12Q0 -8 40 -12',4.2),hover*(1-.15*air))
+    fx=g(66,148-8*air,0,spark,hover*(.72+.22*air))+g(278,148-8*air,0,spark,hover*(.72+.22*air))
+   }
+  }
+  if(name==='Dizzy'){
+   const sway=wave(3),tip=pop(a,b,d)-pop(b,d,e)
+   tilt=-12*tip+16*sway;hx=11*sway;hy=3*wave(6);x=8*sway;antenna=27*wave(6)
+   L=[98,224,73,203-19*sway,-10+16*sway,settle,'open'];R=[263,220,283,204+25*sway,8-14*sway,settle,'open']
+   if(f>=b)for(const [q,sign]of [[135,1],[176,-1]])visor+=g(q,146,sign*(240*settle+90*T),white('M0 0C7 -7 11 10 -2 8C-19 6 -11 -18 5 -13Q15 -11 14 4',4.5))
+   if(f>d){
+    const orbit=line('M-81 0C-81 -18 81 -18 81 0C81 19 -81 19 -81 0Z',3.4)
+    fx=g(173+18*sway,57-4*wave(6),5*sway,orbit,live)
+    for(let i=0;i<3;i++){
+     const theta=U*4+2*i
+     fx+=g(173+18*sway+80*cos(theta),57-4*wave(6)+13*sin(theta)+7*sway*cos(theta),16*sin(theta),star,live*(.75+.14*sin(theta)))
+    }
+   }
+  }
+  if(name==='Shrugging'){
+   const u=cycle(4),lift=pop(b,d,e)+trip(u,.06,.32,.71),ask=wave(2)
+   hy=4*beat+9*lift;tilt=12*beat-10*ask;antenna=-35*live-23*ask
+   L=[108,238-13*lift,72,202-23*lift-9*ask,4+8*ask,settle,'palm']
+   R=[243,236-13*lift,279,204-22*lift+9*ask,-4+9*ask,s(b+2,d+5),'palm']
+   if(f>b)visor=pair(white('M-31 -4L-11 -10M10 -10L30 -4',4.5)+dot(-20,6,6,'white')+dot(19,6,6,'white'))
+   if(f>d)fx=g(56,117+8*ask,-11+10*ask,question,live*(.74+.17*lift))+g(290,119-8*ask,18+11*ask,question,live*(.61+.19*lift))
+  }
+  if(name==='Waving'){
+   const u=cycle(4),greet=pop(b,d,e)+trip(u,.05,.43,.95)
+   const wag=wave(9)*(.47+.61*greet)+pop(d-4,e-6,e+4)
+   x=-7*greet;tilt=9*live+4*greet;hy=2*wave(4);antenna=-13*greet+7*wag
+   L=[91,203-10*greet,70-13*wag,144-16*greet,-15-32*wag,settle,'open']
+   R=[244,222,208,232,51,s(d,e),'fist']
+   if(f>=b)visor=pair(shine)
+   if(f>d)fx=g(70,126-16*greet,-3,line('M-43 -17Q-42 -37 -24 -50M-55 -16Q-54 -45 -31 -61',4.8),live*.96)
+  }
   const limb=(left,[ex,ey,wx,wy,rot,r,pose])=>{
    const side=left?'left':'right',base=left?[141+x,198+y]:[213+x,205+y]
    const home=proj(base,left?143:39,left?22:18)
    const hinge=v(home,[ex+x,ey+y],r),rest=proj(home,left?111:58,left?21:18)
    const wrist=v(rest,[wx+x,wy+y],r)
    const shell=link(side+'Upper',base,hinge,left?11:12.5)+link(side+'Fore',hinge,wrist,left?10.5:12)
-   const glove=r>.52&&pose?g(...wrist,rot*r,pose==='fist'?fist:hand,left?-1:1,1):
+   const tool=left?toolL:toolR
+   const glove=r>.52&&pose?g(...wrist,rot*r,grips[pose],left?-1:1,1):
      at(...wrist,rot*r,left?111:236,235,c[side+'Hand'])
-   return [shell,part(side+'Hand',glove)]
+   return [shell,part(side+'Hand',(tool?g(...wrist,rot*r,tool):'')+glove)]
   }
   const [far,lg]=limb(true,L),[near,rg]=limb(false,R)
   let legs='',feet=''
   for(const left of [true,false]){
-   const key=left?'left':'right',ankle=[left?150:203,289-(left?leftLift:rightLift)]
+   const key=left?'left':'right',ankle=[left?150+leftSlide:203+rightSlide,289-(left?leftLift:rightLift)]
    const hip=[(left?152:200)+x,251+y]
    const h=hypot(hip[0]-ankle[0],hip[1]-ankle[1]),angle=atan2(hip[0]-ankle[0],ankle[1]-hip[1])/rad
    legs+=part(key+'Leg',g(...ankle,angle,path('M-14 3 L-13 -'+h+' H13 L14 3Z',6.1)+line('M-12 -17 Q1 -13 12 -16',4)))
-   feet+=part(key+'Foot',at(...ankle,0,ankle[0],289,c[key+'Foot']))
+   feet+=part(key+'Foot',at(...ankle,left?leftTilt:rightTilt,left?150:203,289,c[key+'Foot']))
   }
   const eye=(i,u,z)=>at(u+dx,z+dy,0,u,z,drawWhite(D(6,i)),1,1-.84*lid)
   const display=visor||eye(22,176,147)+eye(23,135,144)
   const base=Math.abs(antenna)<.0001?c.idle:part('antenna',at(198,79,antenna,198,79,post))+shell
-  const head=part('head',at(182+x+hx,137+y+hy,tilt,182,137,base+display))
+  const head=part('head',at(182+x+hx,137+y+hy,tilt,182,137,base+display+helmet))
   const torso=part('body',at(173+x,220+y,0,173,220,c.body)+g(x,y,0,c.port))
-  return behind+legs+feet+(inFront?'':far)+torso+head+(inFront?far:'')+lg+near+rg+
+  return behind+legs+feet+(inFront?'':far)+torso+head+(inFront?far:'')+cargo+(screen?near+screen+lg:lg+near)+rg+
    (headFX?part('oil-tears',at(182+x+hx,137+y+hy,tilt,182,137,headFX)):'')+fx
  }
  return {timings,act}
@@ -5846,9 +7838,36 @@ const actions=Object.freeze({
  Crying:['wince','well','spill','sob'],
  Confused:['pause','tilt','puzzle','question'],
  Celebrating:['windup','spring','cheer','shower'],
- Facepalm:['realize','raise','cover','sink']
+ Facepalm:['realize','raise','cover','sink'],
+ Scanning:['target','align','sweep','detect'],
+ Digging:['grip','plant','scoop','toss'],
+ Building:['aim','lift','strike','check'],
+ Fixing:['inspect','grip','turn','test'],
+ Calculating:['count','key','solve','check'],
+ Sorting:['choose','lift','shift','stack'],
+ Painting:['aim','dip','brush','admire'],
+ Packing:['open','fill','fold','seal'],
+ Delivering:['lift','balance','carry','offer'],
+ Inspecting:['notice','raise','focus','verify'],
+ Cleaning:['spot','reach','scrub','shine'],
+ Suspicious:['notice','narrow','lean','watch'],
+ Surprised:['notice','startle','recoil','stare'],
+ Frustrated:['tense','clench','strain','vent'],
+ Embarrassed:['realize','flinch','hide','peek'],
+ Amazed:['notice','widen','marvel','sparkle'],
+ Bored:['wait','droop','slump','sigh'],
+ Drinking:['reach','raise','sip','savor'],
+ Pacing:['shift','step','turn','return'],
+ Peeking:['duck','edge','peek','retreat'],
+ Hiding:['startle','duck','cover','freeze'],
+ Dancing:['bounce','swing','step','groove'],
+ Meditating:['settle','center','inhale','exhale'],
+ Dizzy:['stumble','sway','spin','steady'],
+ Shrugging:['pause','turn','lift','wonder'],
+ Waving:['spot','raise','wave','greet']
 })
 for(const score of Object.values(actions))Object.freeze(score)
+const workshopActions=new Set(Object.keys(actions).slice(Object.keys(actions).indexOf('Scanning')))
 const timings={
  boss:{
   Idle:[0],Orders:[4,6,32,34],Waiting:[7,13,31,41],Watch:[4,13,25,38],

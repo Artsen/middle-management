@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="light">
-<title>Middle Management · Full Cast v6.1</title>
+<title>Middle Management · Full Cast v7</title>
 <style>
 *{box-sizing:border-box}
 :root{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;color:#141413;background:#f5f5f2;--rule:#deded8;--gray:#62625c;--paper:#fff}
@@ -218,12 +218,34 @@ output{font-variant-numeric:tabular-nums;letter-spacing:.01em;min-width:88px;tex
  #stage.full .names select{font-size:11px;padding:2px;max-width:96%}
  #roster select{width:92px;font-size:11px}
 }
-/* Keep all actions one tap away. Tour the ten new ones independently. */
-.sectionTitle{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:9px}
+/* Action bank and version tours */
+.sectionTitle{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:11px}
 #pad .sectionTitle .mono{margin:0}
-#newTour{display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:6px 10px;font-size:12px;border:1px solid var(--rule);border-radius:18px}
-#newTour svg{width:12px;height:12px}
-#newTour[aria-pressed=true]{background:#171715;color:white}
+.tours,#categories{display:flex;align-items:center;gap:5px}
+#categories{padding:3px;background:#f4f4f1;gap:1px;border-radius:10px}
+#categories button{color:var(--gray);padding:6px 10px;min-height:30px;font-size:12px;border-radius:7px}
+#categories button[aria-pressed=true]{color:inherit;background:white;border-color:#dddcd6;box-shadow:0 1px 2px #1818140d}
+#categories button:focus-visible{z-index:1}
+.tours button{display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:6px 10px;font-size:12px;border:1px solid var(--rule);border-radius:18px}
+.tours button svg{width:12px;height:12px}
+.tours button[aria-pressed=true]{background:#171715;color:white}
+@media(max-width:959px){
+ .sectionTitle{flex-wrap:wrap}
+ #categories{order:3;width:100%;justify-content:space-between}
+ #categories button{flex:1;padding:6px 1px}
+}
+@media(max-width:535px){
+ #categories button{flex:auto;font-size:clamp(10px,2.8vw,12px)}
+ .tours button{padding:5px 8px}
+}
+@media(max-width:380px){
+ .tours button svg{display:none}
+ .sectionTitle{gap:6px}
+ #pad .sectionTitle .mono{letter-spacing:.01em}
+}
+@media(min-width:901px){
+ #bank{grid-template-columns:repeat(var(--slots,7),minmax(0,1fr))}
+}
 @media(min-width:781px){
  #stage.full .figure{max-width:clamp(155px,calc(50svh - 257px),266px)}
  #stage.full:not(.live) .figure{max-width:clamp(140px,calc(50svh - 293px),238px)}
@@ -236,7 +258,7 @@ output{font-variant-numeric:tabular-nums;letter-spacing:.01em;min-width:88px;tex
 @media(max-width:535px){
  #stage.duo .names{flex-direction:column}
  .sectionTitle{margin-bottom:7px}
- #newTour{min-height:31px;font-size:11px}
+ .tours button{min-height:31px;font-size:11px}
 }
 /* The studio uses the same stage, actors and transport as Live. */
 .visuallyHidden{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden;white-space:nowrap}
@@ -380,8 +402,12 @@ nav [data-mode=sequence]{margin-left:8px}
 </div>
 <section id="pad" aria-labelledby="bankLabel">
 <div class="sectionTitle"><span class="mono" id="bankLabel">All six</span>
-<button id="newTour" aria-pressed="false"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M2 1L15 8L2 15Z"/></svg>New in v6</button></div>
-<div id="bank"></div>
+<div id="categories" role="group" aria-label="Filter actions"></div>
+<div class="tours" role="group" aria-label="Action tours">
+ <button id="v6Tour" aria-pressed="false" title="Play all 10 actions added in v6"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M2 1L15 8L2 15Z"/></svg>New in v6</button>
+ <button id="newTour" aria-pressed="false" title="Play all 26 actions added in v7"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M2 1L15 8L2 15Z"/></svg>New in v7</button>
+</div></div>
+<div id="bank" role="group" aria-label="Choose an action"></div>
 </section>
 <section id="events" class="studio" aria-label="App events" hidden>
  <div class="eventGrid">
@@ -409,7 +435,7 @@ nav [data-mode=sequence]{margin-left:8px}
  </div>
  <div class="extras">
   <form id="localSearch" class="line">
-   <label for="query">Search 144 poses</label>
+   <label for="query">Search 300 poses</label>
    <input id="query" type="search" value="robot" placeholder="Character, action or beat" maxlength="60" required>
    <button id="find" type="submit">Find</button>
   </form>
@@ -455,7 +481,24 @@ const choices=new Map()
 const facing={...M.defaultFacing}
 let swapCast=['boss','robot'],swapRoles=['Typing','Orders']
 const actions=Object.keys(M.actions)
-const additions=actions.slice(actions.indexOf('Searching'))
+// Each category follows the shared score. Keep the same order in the bank,
+// character and role menus, sequence editor, version tours and local search.
+const categories={Core:'Idle',Status:'Searching',Work:'Scanning',Reactions:'Suspicious',Downtime:'Bored'}
+const starts=Object.values(categories).map(name=>actions.indexOf(name))
+const sections=Object.entries(categories).map(([label],i)=>({
+ label,key:label.toLowerCase(),items:actions.slice(starts[i],starts[i+1])
+}))
+const additions=actions.slice(actions.indexOf('Scanning'))
+const previousAdditions=sections.find(section=>section.key==='status').items
+let category='core'
+function actionMenu(select){
+ for(const {label,items} of sections){
+   const group=el('optgroup')
+   group.label=label
+   for(const name of items)group.append(new Option(name,name))
+   select.append(group)
+ }
+}
 let tour=actions
 let selected='Typing',solo='octo'
 const scenes={
@@ -474,7 +517,7 @@ const hints={
  compare:'Choose an action, then select a beat under any character to see what the others are doing at that frame.',
  solo:'Choose a character and an action. Select a beat to pause there, then step through the motion with the arrows.',
  swap:'Pick a character and action for each side. The right side starts first. Use the flip buttons to turn them toward each other.',
- tour:'All 24 actions play in sequence. Choose any action to jump ahead.'
+ tour:'All 50 actions play in sequence. Choose an action to jump ahead.'
 }
 const icons={
  flip:'<svg aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M12 2v3m0 5v4m0 5v3M8 5v14H2Z"/><path fill="currentColor" d="M16 5v14h6Z"/></svg>',
@@ -511,7 +554,8 @@ function actor(kind,action,start,slot){
  function menu(values,display,current,title,change){
    const list=el('select')
    list.setAttribute('aria-label',title)
-   values.forEach(n=>list.add(new Option(display(n),n)))
+   if(values===actions)actionMenu(list)
+   else values.forEach(n=>list.add(new Option(display(n),n)))
    list.value=current
    list.onchange=()=>change(list.value)
    return list
@@ -627,8 +671,24 @@ function seek(n){
  pause(true)
  frame=Math.max(0,Math.min(end,Math.round(n)));draw()
 }
+function filterBank(next){
+ category=next
+ for(const button of $('categories').children)button.setAttribute('aria-pressed',String(button.dataset.category===category))
+ for(const button of bank)button.hidden=category!=='all'&&button.dataset.category!==category
+ const count=bank.filter(button=>!button.hidden).length
+ $('bank').style.setProperty('--slots',count===actions.length?8:Math.max(5,Math.ceil(count/2)))
+}
+for(const {label,key,items} of [...sections,{label:'All '+actions.length,key:'all',items:actions}]){
+ const button=el('button','',label)
+ button.dataset.category=key
+ button.setAttribute('aria-controls','bank')
+ button.title=items.length+' actions'
+ button.onclick=()=>filterBank(key)
+ $('categories').append(button)
+}
 const bank=actions.map(n=>{
  const b=el('button','',n)
+ b.dataset.category=sections.find(section=>section.items.includes(n)).key
  b.onclick=()=>{
    if(view==='live'){
      for(const c of crew){choices.set(c.kind,n);c.api.set(n);c.list.value=n}
@@ -645,7 +705,13 @@ const bank=actions.map(n=>{
 function mark(){
  const label=view==='live'?(crew.length===6?'All six':'All three'):view==='tour'?'Playing '+String(tour.indexOf(selected)+1).padStart(2,'0')+' / '+tour.length:'Action'
  $('bankLabel').textContent=label
- for(const b of bank)b.setAttribute('aria-pressed',String(view==='live'?crew.every(c=>c.api.state===b.textContent):selected===b.textContent))
+ let next=category
+ for(const b of bank){
+   const active=view==='live'?crew.every(c=>c.api.state===b.textContent):selected===b.textContent
+   b.setAttribute('aria-pressed',String(active))
+   if(active&&category!=='all')next=b.dataset.category
+ }
+ filterBank(next)
 }
 function enter(mode,run=!reduce,keep=false){
  cancelAnimationFrame(id)
@@ -668,9 +734,10 @@ function enter(mode,run=!reduce,keep=false){
  $('stage').replaceChildren()
  $('stage').classList.toggle('duo',scenes[view]().length===2)
  $('scrub').hidden=view==='live'||studioMode()
- const preview=view==='tour'&&tour===additions
- $('newTour').setAttribute('aria-pressed',String(preview))
- $('hint').textContent=preview?'Playing the ten new actions. Pick an earlier action or press Play all to return to the full cast sequence.':hints[view]
+ const preview=view==='tour'&&tour!==actions
+ $('newTour').setAttribute('aria-pressed',String(preview&&tour===additions))
+ $('v6Tour').setAttribute('aria-pressed',String(preview&&tour===previousAdditions))
+ $('hint').textContent=preview?'Playing the '+tour.length+' actions added in '+(tour===additions?'v7':'v6')+'. Pick an action outside this tour or press Play all for the full sequence.':hints[view]
  $('reset').lastElementChild.textContent=view==='live'||studioMode()?'Reset':'Replay'
  $('pad').hidden=view==='swap'||studioMode()
  crew=scenes[view]().map(spec=>actor(...spec))
@@ -686,10 +753,13 @@ document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{
  tour=actions
  enter(b.dataset.mode,b.dataset.mode==='tour'||!reduce)
 })
-$('newTour').onclick=()=>{
- tour=view==='tour'&&tour===additions?actions:additions
+function versionTour(list){
+ tour=view==='tour'&&tour===list?actions:list
+ if(tour!==actions)category='core'
  enter('tour',true)
 }
+$('newTour').onclick=()=>versionTour(additions)
+$('v6Tour').onclick=()=>versionTour(previousAdditions)
 $('toggle').onclick=()=>pause(!paused)
 $('reset').onclick=()=>{
  if(view==='live')for(const c of crew){
@@ -807,7 +877,7 @@ function drawScore(){
    button('→','Move later','later',n===score.length,()=>relocate(1))
    button('×','Remove','remove',score.length===1,()=>relocate(0))
    select.setAttribute('aria-label','Step '+n+' action')
-   for(const action of actions)select.add(new Option(action,action))
+   actionMenu(select)
    select.value=step.action
    select.onchange=()=>{step.action=select.value;changed()}
    const seconds=el('label','seconds'),input=el('input')
@@ -1003,8 +1073,8 @@ $('localSearch').onsubmit=e=>{
 
 const hash=location.hash.slice(1)
 if(Object.hasOwn(groups,hash))$('lineup').value=hash
-if(hash==='v6'){
- tour=additions;enter('tour',!reduce)
+if(hash==='v7'||hash==='v6'){
+ tour=hash==='v7'?additions:previousAdditions;enter('tour',!reduce)
 }else if(M.characters.includes(hash)){
  solo=hash
  enter('solo',!reduce,true)

@@ -1,20 +1,28 @@
 # Middle Management
 
 [![CI](https://github.com/Artsen/middle-management/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Artsen/middle-management/actions/workflows/ci.yml)
-[![Version 6.1.0](docs/badges/version.svg)](CHANGELOG.md)
-[![144 SVG loops](docs/badges/loops.svg)](docs/gallery.md)
+[![Version 7.0.0](docs/badges/version.svg)](CHANGELOG.md)
+[![300 SVG loops](docs/badges/loops.svg)](docs/gallery.md)
 [![TypeScript declarations included](docs/badges/types.svg)](index.d.ts)
 [![Zero runtime dependencies](docs/badges/deps.svg)](package.json)
 
 **Give your loading screens a little character.** The Boss scans the horizon with binoculars. Octo peers through three magnifying glasses without spilling his coffee. The Skeleton picks up his own skull for a better look.
 
-Middle Management turns application events into animated black-and-white SVG. Choose one of six performers and any of 24 actions. Use it for a search, a file transfer, an AI request or any other wait.
+Middle Management turns application events into animated black-and-white SVG. Choose one of six performers and any of 50 actions. Use it for a search, a file transfer, an AI request or any other wait.
 
-[![All six characters search, celebrate in sequence and start looking again.](docs/images/personality.gif)](docs/gallery.md)
+[![The Boss hammers a nail, the Robot sorts, Octo drinks, the Ghost paints, the Skeleton digs and the Alien scans.](docs/images/workshop.gif)](docs/gallery.md)
 
-**[Download the playground](https://github.com/Artsen/middle-management/releases/download/v6.1.0/middle-management.html)** · [Roadmap](ROADMAP.md) · [Download ZIP](https://github.com/Artsen/middle-management/archive/refs/heads/main.zip) · [Gallery](docs/gallery.md) · [API reference](docs/api.md) · [Connect app events](docs/api.md#connect-app-events) · [Contributing](CONTRIBUTING.md)
+**[Download the playground](https://github.com/Artsen/middle-management/releases/download/v7.0.0/middle-management.html)** · [Roadmap](ROADMAP.md) · [Download ZIP](https://github.com/Artsen/middle-management/archive/refs/heads/main.zip) · [Gallery](docs/gallery.md) · [API reference](docs/api.md) · [Connect app events](docs/api.md#connect-app-events) · [Contributing](CONTRIBUTING.md)
 
-## New in v6.1
+## New in v7
+
+**26 more actions, 156 new performances.** Try **Fixing**. The Skeleton tightens his own elbow. The Alien tunes a flying saucer. Then choose **Drinking** and watch what happens to the coffee.
+
+Open the playground and press **New in v7** or add `#v7` to its URL. **Work**, **Reactions** and **Downtime** jump to the new groups. In **Compare**, pause on a beat to see how the six performers interpret it. Try **Close-up** at quarter speed to follow a single hand or tentacle.
+
+[Watch the 26-action preview](https://github.com/Artsen/middle-management/releases/download/v7.0.0/v7-preview.mp4) · [See the new drawings](docs/gallery.md#work) · [Download the package](https://github.com/Artsen/middle-management/releases/tag/v7.0.0)
+
+## Sequences and app events
 
 **Sequence** lets you choreograph all six performers. Choose actions, set the duration of each step in seconds, reorder them and repeat the sequence. Edit it while it runs, then press **Run again** to redirect the cast mid-gesture. Expand **JavaScript** to copy the settings for the first character.
 
@@ -27,7 +35,7 @@ Middle Management turns application events into animated black-and-white SVG. Ch
 | Start **Search** and wait seven seconds at 1×. | Searching → Thinking → Worried → Panicking. Press **Succeed** at any point for Relieved → Approved → Idle. |
 | Start **Upload**, drag the slider, then choose **Stall** and **Resume**. | The characters react to the current percentage. Even at 100%, the app must confirm the outcome. |
 | Press **Retry**, then **Send late success**. | The prior attempt cannot finish the new request. Open **Event history** to see the ignored reply. |
-| Type `robot` into **Search 144 poses** and press **Find**. | A real local search counts rendered poses, reports progress, and finishes on its own. Try cancelling it halfway through. |
+| Type `robot` into **Search 300 poses** and press **Find**. | A real local search counts rendered poses, reports progress, and finishes on its own. Try cancelling it halfway through. |
 
 Use the [sequence editor](docs/gallery.md#sequence) for a fixed timeline. A [task](docs/api.md#tasks) can wait indefinitely for application events. Pausing freezes the animation clock. A running operation can still complete, and its status stays readable with reduced motion.
 
@@ -37,9 +45,10 @@ After mounting a character as `actor`, supply actions and durations in milliseco
 
 ```js
 const play = actor.sequence([
-  'Searching',
-  { action: 'Reading', ms: 3000 },
-  'Typing',
+  'Scanning',
+  { action: 'Sorting', ms: 3000 },
+  'Packing',
+  'Delivering',
   'Approved'
 ], { loops: 2 })
 
@@ -84,9 +93,9 @@ Read the [full search and retry example](docs/api.md#search-with-cancellation-an
 
 ## Character tour
 
-**60 new performances** bring the cast to 144 loops. Choose **New in v6** in the playground to tour Searching, Sleeping, Waking, Worried, Panicking, Relieved, Crying, Confused, Celebrating and Facepalm. In **Role swap** you can now choose both the performer and the action on each side.
+Choose **Play all** for the complete set of 50 actions. **New in v6** still plays the ten earlier additions, from Searching through Facepalm. **Role swap** lets you choose the performer and action on each side.
 
-[Watch all ten actions](https://github.com/Artsen/middle-management/releases/download/v6.0.0/v6-preview.mp4) · [See the pose sheets](docs/gallery.md#action-sheets) · [Get the package](https://github.com/Artsen/middle-management/releases/tag/v6.1.0)
+[See the nine pose sheets](docs/gallery.md#action-sheets) · [Browse the 50 strips](docs/gallery.md#frame-strips)
 
 ## Try it offline
 
@@ -124,10 +133,10 @@ Change the action whenever the underlying task changes. A second call to `set()`
 With SSH access to the private repository, install directly from GitHub. The tag selects this release.
 
 ```sh
-npm install git+ssh://git@github.com/Artsen/middle-management.git#v6.1.0
+npm install git+ssh://git@github.com/Artsen/middle-management.git#v7.0.0
 ```
 
-For a local install, run `npm pack` in the repository, then run `npm install /path/to/artsen-middle-management-6.1.0.tgz` in your app. The package has no runtime dependencies and includes [TypeScript declarations](index.d.ts).
+For a local install, run `npm pack` in the repository, then run `npm install /path/to/artsen-middle-management-7.0.0.tgz` in your app. The package has no runtime dependencies and includes [TypeScript declarations](index.d.ts).
 
 ```js
 import { mount } from '@artsen/middle-management'
@@ -171,17 +180,17 @@ Direction is independent of action. The whole drawing mirrors, including props a
 | [`skeleton`](idle/Skeleton.svg) | Taps his skull while thinking. |
 | [`alien`](idle/Alien.svg) | Runs four laptops at once. |
 
-Every character performs all 24 actions. `Success` is an alias for `Approved`.
+Every character performs all 50 actions. `Success` is an alias for `Approved`.
 
-| Purpose | Actions |
+| Playground group | Actions |
 | --- | --- |
-| Stand by | Idle, Waiting, Watch, Sleeping, Waking |
-| Communicate | Orders, Talking, Listening |
-| Work | Searching, Thinking, Reading, Writing, Typing, Experiment |
-| Respond | Approved, Rejected, Error |
-| React | Worried, Panicking, Relieved, Crying, Confused, Celebrating, Facepalm |
+| Core | Idle, Orders, Waiting, Watch, Talking, Listening, Thinking, Reading, Writing, Typing, Experiment, Approved, Rejected, Error |
+| Status | Searching, Sleeping, Waking, Worried, Panicking, Relieved, Crying, Confused, Celebrating, Facepalm |
+| Work | Scanning, Digging, Building, Fixing, Calculating, Sorting, Painting, Packing, Delivering, Inspecting, Cleaning |
+| Reactions | Suspicious, Surprised, Frustrated, Embarrassed, Amazed |
+| Downtime | Bored, Drinking, Pacing, Peeking, Hiding, Dancing, Meditating, Dizzy, Shrugging, Waving |
 
-[All 144 poses](docs/gallery.md#action-sheets) · [24 frame strips](docs/gallery.md#frame-strips) · [Beat timing](docs/api.md#routes-and-cue-timing) · [Mobile layout](docs/gallery.md#mobile)
+[All 300 poses](docs/gallery.md#action-sheets) · [50 frame strips](docs/gallery.md#frame-strips) · [Beat timing](docs/api.md#routes-and-cue-timing) · [Mobile layout](docs/gallery.md#mobile)
 
 ## Run the checks
 

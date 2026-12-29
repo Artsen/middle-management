@@ -312,7 +312,7 @@ These functions do not mount an actor or start playback. A single frame cannot r
 
 ## Cast and actions
 
-`M.characters` lists the case-sensitive IDs `boss`, `robot`, `octo`, `ghost`, `skeleton`, `alien`. `M.states[kind]` lists that character's canonical actions. Each performs all 24. Action inputs are case-insensitive. `Success` resolves to `Approved`. Use canonical spelling when indexing `M.actions`.
+`M.characters` lists the case-sensitive IDs `boss`, `robot`, `octo`, `ghost`, `skeleton`, `alien`. `M.states[kind]` lists that character's canonical actions. Each performs all 50. Action inputs are case-insensitive. `Success` resolves to `Approved`. Use canonical spelling when indexing `M.actions`.
 
 | Action | Entry beats in playback order |
 | --- | --- |
@@ -340,6 +340,32 @@ These functions do not mount an actor or start playback. A single frame cannot r
 | Confused | pause → tilt → puzzle → question |
 | Celebrating | windup → spring → cheer → shower |
 | Facepalm | realize → raise → cover → sink |
+| Scanning | target → align → sweep → detect |
+| Digging | grip → plant → scoop → toss |
+| Building | aim → lift → strike → check |
+| Fixing | inspect → grip → turn → test |
+| Calculating | count → key → solve → check |
+| Sorting | choose → lift → shift → stack |
+| Painting | aim → dip → brush → admire |
+| Packing | open → fill → fold → seal |
+| Delivering | lift → balance → carry → offer |
+| Inspecting | notice → raise → focus → verify |
+| Cleaning | spot → reach → scrub → shine |
+| Suspicious | notice → narrow → lean → watch |
+| Surprised | notice → startle → recoil → stare |
+| Frustrated | tense → clench → strain → vent |
+| Embarrassed | realize → flinch → hide → peek |
+| Amazed | notice → widen → marvel → sparkle |
+| Bored | wait → droop → slump → sigh |
+| Drinking | reach → raise → sip → savor |
+| Pacing | shift → step → turn → return |
+| Peeking | duck → edge → peek → retreat |
+| Hiding | startle → duck → cover → freeze |
+| Dancing | bounce → swing → step → groove |
+| Meditating | settle → center → inhale → exhale |
+| Dizzy | stumble → sway → spin → steady |
+| Shrugging | pause → turn → lift → wonder |
+| Waving | spot → raise → wave → greet |
 
 ## Routes and cue timing
 

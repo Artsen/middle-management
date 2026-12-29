@@ -1,8 +1,8 @@
 {
   "name": "@artsen/middle-management",
-  "version": "6.1.0",
+  "version": "7.0.0",
   "private": true,
-  "description": "Six animated SVG characters, 24 actions, custom sequences and 14 presets for loading and app events. Zero runtime dependencies.",
+  "description": "Six animated SVG characters, 50 actions, custom sequences and 14 presets for loading and app events. Zero runtime dependencies.",
   "author": "John Crafts",
   "license": "UNLICENSED",
   "repository": {

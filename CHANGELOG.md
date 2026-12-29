@@ -1,5 +1,12 @@
 # Changelog
 
+## 7.0.0
+
+- Added 11 work actions, 5 reactions and 10 downtime actions to every character. The cast now has 300 loops with [50 shared beat sequences](docs/api.md#cast-and-actions).
+- Added grouped controls and a **New in v7** tour to the [offline playground](index.html). Sequence steps and the local search include the full catalogue.
+- Added five [action sheets](docs/gallery.md#work), 26 SVG strips and a new preview. Expanded browser, geometry, playback and package tests.
+- Existing names, presets and playback calls still work. TypeScript consumers with exhaustive action maps or switches need to handle the 26 additions.
+
 ## 6.1.0
 
 - Added [timed sequences](docs/api.md#sequences) with repeat counts, cancellation, interruption and a completion promise.
