@@ -1,5 +1,12 @@
 # Changelog
 
+## 6.1.0
+
+- Added [timed sequences](docs/api.md#sequences) with repeat counts, cancellation, interruption and a completion promise.
+- Added [app tasks](docs/api.md#tasks) with 14 presets, progress, stalls, abort signals, retry and promise tracking. Earlier attempts cannot overwrite newer work.
+- Added **Sequence** and **App events** to the [playground](index.html). Search the cast locally, replay stale replies and inspect the generated JavaScript.
+- Added typed exports, browser checks, deterministic timing tests, [screenshots](docs/gallery.md#player-screenshots) and a [request example](README.md#connect-a-real-request). The 24 actions and all six character designs are unchanged.
+
 ## 6.0.0
 
 - Added 60 performances across all six characters. The ten new actions are Searching, Sleeping, Waking, Worried, Panicking, Relieved, Crying, Confused, Celebrating and Facepalm.

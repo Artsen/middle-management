@@ -1,7 +1,7 @@
 # Middle Management
 
 [![CI](https://github.com/Artsen/middle-management/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Artsen/middle-management/actions/workflows/ci.yml)
-[![Version 6.0.0](docs/badges/version.svg)](CHANGELOG.md)
+[![Version 6.1.0](docs/badges/version.svg)](CHANGELOG.md)
 [![144 SVG loops](docs/badges/loops.svg)](docs/gallery.md)
 [![TypeScript declarations included](docs/badges/types.svg)](index.d.ts)
 [![Zero runtime dependencies](docs/badges/deps.svg)](package.json)
@@ -12,13 +12,81 @@ Middle Management turns application events into animated black-and-white SVG. Ch
 
 [![All six characters search, celebrate in sequence and start looking again.](docs/images/personality.gif)](docs/gallery.md)
 
-**[Download the playground](https://github.com/Artsen/middle-management/releases/download/v6.0.0/middle-management.html)** · [Roadmap](ROADMAP.md) · [Download ZIP](https://github.com/Artsen/middle-management/archive/refs/heads/main.zip) · [Gallery](docs/gallery.md) · [API reference](docs/api.md) · [Connect app events](docs/api.md#connect-app-events) · [Contributing](CONTRIBUTING.md)
+**[Download the playground](https://github.com/Artsen/middle-management/releases/download/v6.1.0/middle-management.html)** · [Roadmap](ROADMAP.md) · [Download ZIP](https://github.com/Artsen/middle-management/archive/refs/heads/main.zip) · [Gallery](docs/gallery.md) · [API reference](docs/api.md) · [Connect app events](docs/api.md#connect-app-events) · [Contributing](CONTRIBUTING.md)
 
-## New in v6
+## New in v6.1
+
+**Sequence** lets you choreograph all six performers. Choose actions, set the duration of each step in seconds, reorder them and repeat the sequence. Edit it while it runs, then press **Run again** to redirect the cast mid-gesture. Expand **JavaScript** to copy the settings for the first character.
+
+**App events** lets you try [14 presets](docs/api.md#presets) without credentials or network access. Use `#sequence` or `#events` at the end of the playground URL to open either mode directly.
+
+[![App events with the cast getting worried during a search. The user can report progress, retry or choose an outcome.](docs/images/events.png)](docs/gallery.md#app-events)
+
+| Try this in App events | What to watch for |
+| --- | --- |
+| Start **Search** and wait seven seconds at 1×. | Searching → Thinking → Worried → Panicking. Press **Succeed** at any point for Relieved → Approved → Idle. |
+| Start **Upload**, drag the slider, then choose **Stall** and **Resume**. | The characters react to the current percentage. Even at 100%, the app must confirm the outcome. |
+| Press **Retry**, then **Send late success**. | The prior attempt cannot finish the new request. Open **Event history** to see the ignored reply. |
+| Type `robot` into **Search 144 poses** and press **Find**. | A real local search counts rendered poses, reports progress, and finishes on its own. Try cancelling it halfway through. |
+
+Use the [sequence editor](docs/gallery.md#sequence) for a fixed timeline. A [task](docs/api.md#tasks) can wait indefinitely for application events. Pausing freezes the animation clock. A running operation can still complete, and its status stays readable with reduced motion.
+
+### Run a sequence
+
+After mounting a character as `actor`, supply actions and durations in milliseconds. These durations include the transitions. A plain action name gets two seconds.
+
+```js
+const play = actor.sequence([
+  'Searching',
+  { action: 'Reading', ms: 3000 },
+  'Typing',
+  'Approved'
+], { loops: 2 })
+
+play.finished.then(result => console.log(result))
+// Call play.cancel() to return to Idle early.
+```
+
+### Connect a real request
+
+This example uses a same-origin endpoint that returns JSON. Replace the URL with your app's search route. Starting a new search cancels the previous request through its abort signal. Late results cannot finish a newer attempt.
+
+```html
+<div id="agent" aria-hidden="true" style="width:160px"></div>
+<p id="status" role="status">Ready</p>
+<button id="search">Search</button>
+<button id="cancel">Cancel</button>
+<script src="./middle.js"></script>
+<script>
+  const actor = MiddleManagement.mount(document.getElementById('agent'), 'octo')
+  const label = document.getElementById('status')
+  let current
+
+  document.getElementById('search').onclick = () => {
+    const job = actor.task('search', {
+      onChange(status) {
+        if (label.textContent !== status.label) label.textContent = status.label
+      }
+    })
+    current = job
+    const request = fetch('/api/search?q=coffee', { signal: job.signal })
+      .then(response => {
+        if (!response.ok) throw Error('Search failed')
+        return response.json()
+      })
+    job.track(request)
+  }
+  document.getElementById('cancel').onclick = () => current?.cancel()
+</script>
+```
+
+Read the [full search and retry example](docs/api.md#search-with-cancellation-and-retry) to render the results, or [wire up upload progress](docs/api.md#status-and-progress) with a native progress bar.
+
+## Character tour
 
 **60 new performances** bring the cast to 144 loops. Choose **New in v6** in the playground to tour Searching, Sleeping, Waking, Worried, Panicking, Relieved, Crying, Confused, Celebrating and Facepalm. In **Role swap** you can now choose both the performer and the action on each side.
 
-[Watch all ten actions](https://github.com/Artsen/middle-management/releases/download/v6.0.0/v6-preview.mp4) · [See the pose sheets](docs/gallery.md#action-sheets) · [Get the package](https://github.com/Artsen/middle-management/releases/tag/v6.0.0)
+[Watch all ten actions](https://github.com/Artsen/middle-management/releases/download/v6.0.0/v6-preview.mp4) · [See the pose sheets](docs/gallery.md#action-sheets) · [Get the package](https://github.com/Artsen/middle-management/releases/tag/v6.1.0)
 
 ## Try it offline
 
@@ -56,10 +124,10 @@ Change the action whenever the underlying task changes. A second call to `set()`
 With SSH access to the private repository, install directly from GitHub. The tag selects this release.
 
 ```sh
-npm install git+ssh://git@github.com/Artsen/middle-management.git#v6.0.0
+npm install git+ssh://git@github.com/Artsen/middle-management.git#v6.1.0
 ```
 
-For a local install, run `npm pack` in the repository, then run `npm install /path/to/artsen-middle-management-6.0.0.tgz` in your app. The package has no runtime dependencies and includes [TypeScript declarations](index.d.ts).
+For a local install, run `npm pack` in the repository, then run `npm install /path/to/artsen-middle-management-6.1.0.tgz` in your app. The package has no runtime dependencies and includes [TypeScript declarations](index.d.ts).
 
 ```js
 import { mount } from '@artsen/middle-management'

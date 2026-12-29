@@ -46,16 +46,22 @@ The [gallery](docs/gallery.md#action-sheets) shows all 60 additions. Local check
 
 Use [GitHub Actions](https://github.com/Artsen/middle-management/actions/workflows/ci.yml) to confirm the release commit passes and the [v6.0.0 release](https://github.com/Artsen/middle-management/releases/tag/v6.0.0) to verify downloads against its SHA256SUMS.txt. Keep this check for every release.
 
-## Next · Sequencing and real app events
+## v6.1 · Sequencing and real app events
 
-These items specify future work. The [API reference](docs/api.md) describes what developers can call today.
+Try [Sequence](docs/gallery.md#sequence) and [App events](docs/gallery.md#app-events) in the playground. See the [API](docs/api.md#connect-app-events) for integration examples.
 
-- [ ] Add cancellable sequences with durations, loops, interruption and predictable pause, resume, destroy and reduced-motion behavior.
-- [ ] Demonstrate a search escalating from Searching to Thinking to Worried to Panicking. Real completion interrupts any step with Relieved → Approved → Idle. Include retry, cancellation, stale-event and error cases.
-- [ ] Add presets for AI requests, uploads, downloads, search, installation, connection, authentication, payments, saving, image generation, empty results, offline recovery and 404/500 pages.
-- [ ] Bind progress-aware actions to real progress values. Include indeterminate and stalled states, text labels and accessible announcements.
+- [x] Add cancellable sequences with durations, loops, interruption and predictable pause, resume, destroy and reduced-motion behavior.
+- [x] Demonstrate a search escalating from Searching to Thinking to Worried to Panicking. Real completion interrupts any step with Relieved → Approved → Idle. Include retry, cancellation, stale-event and error cases.
+- [x] Add presets for AI requests, uploads, downloads, search, installation, connection, authentication, payments, saving, image generation, empty results, offline recovery and 404/500 pages.
+- [x] Bind progress-aware actions to real progress values. Include indeterminate and stalled states, text labels and accessible announcements.
 
-## Expand to 50 actions
+### Verification record
+
+- [x] Exercise every preset on every character using [a controlled clock](checks/events.cjs). Verify reentrant commands, stale promises, failed requests, abort listeners, reduced motion and teardown.
+- [x] Exercise both modes on [source and standalone HTML](checks/studio.cjs). Test the local catalogue search, cancellation, retry and ignored replies, and check seven viewport widths.
+- [x] Keep the original artwork and existing playback API, add TypeScript examples, update [the README](README.md) and regenerate the [gallery](docs/gallery.md#player-screenshots).
+
+## Next · Expand to 50 actions
 
 Keep the original 14, the 10 v6 additions and the following 26. At six performers that makes 300 distinct loops, each usable in two directions.
 
@@ -72,6 +78,8 @@ Keep the original 14, the 10 v6 additions and the following 26. At six performer
 - [ ] Decide licensing, public visibility, package name and distribution with the owner before public npm or CDN publication.
 
 ## Blockers
+
+**v6.1 resolved** — During a search interruption, a command issued by the interruption handler could be overwritten by the older command. An updated label for indeterminate work also reverted on the next waiting step. Each command now takes ownership before notifying the previous handle, and timed steps retain the latest label. Both cases have regression tests in [checks/events.cjs](checks/events.cjs).
 
 No open blocker for the ten new actions. The first pass clipped Octo’s magnifier and the Ghost’s party hat and showed a small pose change at the start of Worried and Crying. Adjusted the paths and preserved the starting arm depth and eye pose. All new states now pass the padded-canvas and endpoint checks.
 
