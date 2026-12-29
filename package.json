@@ -1,8 +1,8 @@
 {
   "name": "@artsen/middle-management",
-  "version": "7.0.0",
+  "version": "8.0.0",
   "private": true,
-  "description": "Six animated SVG characters, 50 actions, custom sequences and 14 presets for loading and app events. Zero runtime dependencies.",
+  "description": "Animated SVG status indicators for JavaScript, Web Components, React and Vue. Six characters, 50 actions, single-character imports and no core dependencies.",
   "author": "John Crafts",
   "license": "UNLICENSED",
   "repository": {
@@ -11,7 +11,18 @@
   },
   "bugs": "https://github.com/Artsen/middle-management/issues",
   "homepage": "https://github.com/Artsen/middle-management#readme",
-  "keywords": ["svg", "animation", "javascript", "character-animation", "ai-agents", "llm"],
+  "keywords": [
+    "svg",
+    "animation",
+    "javascript",
+    "character-animation",
+    "ai-agents",
+    "llm",
+    "web-components",
+    "react",
+    "vue",
+    "status-indicator"
+  ],
   "main": "./index.cjs",
   "module": "./index.mjs",
   "types": "./index.d.ts",
@@ -23,25 +34,130 @@
       "default": "./index.mjs"
     },
     "./middle.js": "./middle.js",
-    "./package.json": "./package.json"
+    "./package.json": "./package.json",
+    "./boss": {
+      "types": "./characters/boss.d.ts",
+      "import": "./characters/boss.mjs",
+      "require": "./characters/boss.cjs",
+      "default": "./characters/boss.mjs"
+    },
+    "./characters/boss.js": "./characters/boss.js",
+    "./robot": {
+      "types": "./characters/robot.d.ts",
+      "import": "./characters/robot.mjs",
+      "require": "./characters/robot.cjs",
+      "default": "./characters/robot.mjs"
+    },
+    "./characters/robot.js": "./characters/robot.js",
+    "./octo": {
+      "types": "./characters/octo.d.ts",
+      "import": "./characters/octo.mjs",
+      "require": "./characters/octo.cjs",
+      "default": "./characters/octo.mjs"
+    },
+    "./characters/octo.js": "./characters/octo.js",
+    "./ghost": {
+      "types": "./characters/ghost.d.ts",
+      "import": "./characters/ghost.mjs",
+      "require": "./characters/ghost.cjs",
+      "default": "./characters/ghost.mjs"
+    },
+    "./characters/ghost.js": "./characters/ghost.js",
+    "./skeleton": {
+      "types": "./characters/skeleton.d.ts",
+      "import": "./characters/skeleton.mjs",
+      "require": "./characters/skeleton.cjs",
+      "default": "./characters/skeleton.mjs"
+    },
+    "./characters/skeleton.js": "./characters/skeleton.js",
+    "./alien": {
+      "types": "./characters/alien.d.ts",
+      "import": "./characters/alien.mjs",
+      "require": "./characters/alien.cjs",
+      "default": "./characters/alien.mjs"
+    },
+    "./characters/alien.js": "./characters/alien.js",
+    "./element": {
+      "types": "./bindings/element.d.ts",
+      "import": "./bindings/element.mjs",
+      "default": "./bindings/element.mjs"
+    },
+    "./element/factory": {
+      "types": "./bindings/element-factory.d.ts",
+      "import": "./bindings/element-factory.mjs",
+      "default": "./bindings/element-factory.mjs"
+    },
+    "./react": {
+      "types": "./bindings/react.d.ts",
+      "import": "./bindings/react.mjs",
+      "default": "./bindings/react.mjs"
+    },
+    "./react/factory": {
+      "types": "./bindings/react-factory.d.ts",
+      "import": "./bindings/react-factory.mjs",
+      "default": "./bindings/react-factory.mjs"
+    },
+    "./vue": {
+      "types": "./bindings/vue.d.ts",
+      "import": "./bindings/vue.mjs",
+      "default": "./bindings/vue.mjs"
+    },
+    "./vue/factory": {
+      "types": "./bindings/vue-factory.d.ts",
+      "import": "./bindings/vue-factory.mjs",
+      "default": "./bindings/vue-factory.mjs"
+    }
   },
-  "files": ["index.mjs", "index.cjs", "middle.js", "index.d.ts", "NOTICE.md"],
-  "sideEffects": ["./middle.js"],
+  "files": [
+    "index.mjs",
+    "index.cjs",
+    "middle.js",
+    "index.d.ts",
+    "NOTICE.md",
+    "characters",
+    "bindings"
+  ],
+  "sideEffects": [
+    "./middle.js",
+    "./characters/*.js"
+  ],
   "scripts": {
-    "build": "node scripts/build.cjs",
+    "build": "npm run build:characters && node scripts/build.cjs",
     "test": "node checks/events.cjs && node checks/entries.mjs && node checks/facing.cjs && node checks/verify.cjs && node checks/routes.cjs && node checks/hinge.cjs && node checks/width.cjs",
-    "test:types": "tsc --noEmit --strict --module nodenext --target es2022 checks/types.mts",
+    "test:types": "tsc --noEmit --strict --module nodenext --target es2022 checks/types.mts checks/bindings.mts checks/characters.mts",
     "test:art": "node checks/verify.cjs --full --clip && node checks/contacts.cjs && node checks/continuity.cjs && node checks/cycles.cjs && node checks/bounds.cjs",
     "test:studio": "node checks/studio.cjs && node checks/studio.cjs dist/middle-management.html",
     "test:browser": "npm run test:studio && node checks/player.cjs && node checks/player.cjs dist/middle-management.html && node checks/request.cjs && node checks/request.cjs dist/request.html",
     "test:docs": "node scripts/badges.cjs --check && node checks/docs.cjs",
     "test:pack": "node checks/pack.cjs",
-    "check": "npm run build && npm test && npm run test:types && npm run test:art && npm run test:browser && npm run test:docs && npm run test:pack",
-    "gallery": "node strips.cjs && node scripts/screenshots.cjs"
+    "check": "npm run test:characters && node scripts/build.cjs && npm test && npm run test:types && npm run test:art && npm run test:integrations && npm run test:browser && npm run test:docs && npm run test:pack",
+    "gallery": "node strips.cjs && node scripts/screenshots.cjs",
+    "build:characters": "node scripts/characters.cjs",
+    "test:characters": "node scripts/characters.cjs --check && node checks/characters.cjs",
+    "test:integrations": "node checks/appearance.cjs && node checks/bindings.mjs && node checks/configurator.cjs && node checks/configurator.cjs dist/middle-management.html && node checks/snippets.mjs",
+    "benchmark": "node scripts/benchmark.cjs"
   },
   "devDependencies": {
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "esbuild": "0.28.2",
     "playwright": "1.62.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
     "sharp": "0.35.6",
-    "typescript": "5.9.3"
+    "typescript": "5.9.3",
+    "vue": "3.5.48"
+  },
+  "peerDependencies": {
+    "react": ">=18",
+    "vue": ">=3.3"
+  },
+  "peerDependenciesMeta": {
+    "react": {
+      "optional": true
+    },
+    "vue": {
+      "optional": true
+    }
   }
 }

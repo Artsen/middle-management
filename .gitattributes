@@ -5,3 +5,4 @@ idle/*.svg linguist-generated=true
 strips/*.svg linguist-generated=true
 index.html linguist-vendored=false
 package-lock.json linguist-generated=true
+characters/* linguist-generated=true

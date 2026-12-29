@@ -74,7 +74,18 @@ export declare const pairs: Readonly<Record<Character, readonly [Action, Action]
 export declare const duration: 1
 
 export type Facing = 'left' | 'right'
-export interface FacingOptions {
+export type Theme = 'light' | 'dark' | 'auto'
+export interface AppearanceOptions {
+  /** Defaults to light. Auto samples the browser color preference and follows changes when mounted. */
+  theme?: Theme
+  /** Opaque #rgb or #rrggbb. Replaces the black ink in the source art. */
+  stroke?: string
+  /** Opaque #rgb or #rrggbb. Replaces the white paper, leaving the surroundings transparent. */
+  fill?: string
+  /** A nonempty string names this image. An empty string marks it decorative. */
+  label?: string
+}
+export interface FacingOptions extends AppearanceOptions {
   /** Omitting this preserves the original drawing for that performer. */
   facing?: Facing
 }
@@ -161,6 +172,8 @@ export interface Actor {
   readonly facing: Facing
   /** Mirror the current frame immediately without restarting playback. */
   face(direction: Facing): void
+  /** Replace visual options on this exact frame. Omitted fields return to their defaults. */
+  appearance(options?: AppearanceOptions): void
   /** The requested destination, including while moving. */
   readonly state: Action
   /** Redirect from the current sample. While paused, show the target immediately. */

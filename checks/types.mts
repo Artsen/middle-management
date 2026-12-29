@@ -120,3 +120,13 @@ actor.set('Researching')
 cues('alien', 'Typing').scan
 // @ts-expect-error The active target is read-only.
 actor.state = 'Waiting'
+
+const themed: import('@artsen/middle-management').AppearanceOptions = {
+  theme: 'auto', stroke: '#311', fill: '#fff', label: 'Checking your draft'
+}
+actor.appearance(themed)
+actor.appearance()
+frameSVG(kind, 'Scanning', 1, 1, { ...themed, facing: 'left' })
+transitionSVG(kind, 'Scanning', 'Idle', .7, 1, { theme: 'dark' })
+// @ts-expect-error Unknown theme
+actor.appearance({ theme: 'night' })

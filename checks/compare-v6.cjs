@@ -1,14 +1,15 @@
-// Run only with a trusted browser script from the v6.1.0 release.
+// Run only with a trusted v6.1 or v7 browser script.
 'use strict'
 const assert = require('node:assert/strict')
 const path = require('node:path')
-if (!process.argv[2]) throw Error('Provide the path to v6.1.0 middle.js')
+if (!process.argv[2]) throw Error('Provide a past middle.js file, optionally followed by --v7')
 require(path.resolve(process.argv[2]))
 const base = globalThis.MiddleManagement
 require('../middle.js')
 const current = globalThis.MiddleManagement
 let count = 0
-assert.equal(Object.keys(base.actions).length, 24)
+const v7=process.argv.includes("--v7")
+assert.equal(Object.keys(base.actions).length, v7?50:24)
 assert.deepEqual(base.characters, current.characters)
 for (const kind of base.characters) {
   for (const action of base.states[kind]) {
@@ -28,4 +29,4 @@ for (const kind of base.characters) {
     }
   }
 }
-console.log(count,'original frames and route samples byte-identical to v6.1.0')
+console.log(count,'original frames and route samples byte-identical to', v7?'v7.0.0':'v6.1.0')

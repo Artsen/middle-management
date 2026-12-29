@@ -1,26 +1,33 @@
 # Middle Management
 
 [![CI](https://github.com/Artsen/middle-management/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Artsen/middle-management/actions/workflows/ci.yml)
-[![Version 7.0.0](docs/badges/version.svg)](CHANGELOG.md)
+[![Version 8.0.0](docs/badges/version.svg)](CHANGELOG.md)
 [![300 SVG loops](docs/badges/loops.svg)](docs/gallery.md)
 [![TypeScript declarations included](docs/badges/types.svg)](index.d.ts)
 [![Zero runtime dependencies](docs/badges/deps.svg)](package.json)
 
 **Give your loading screens a little character.** The Boss scans the horizon with binoculars. Octo peers through three magnifying glasses without spilling his coffee. The Skeleton picks up his own skull for a better look.
 
-Middle Management turns application events into animated black-and-white SVG. Choose one of six performers and any of 50 actions. Use it for a search, a file transfer, an AI request or any other wait.
+Middle Management turns application events into animated SVG with bold black outlines and white fills by default. Choose one of six performers and any of 50 actions. Use it for a search, a file transfer, an AI request or any other wait.
 
 [![The Boss hammers a nail, the Robot sorts, Octo drinks, the Ghost paints, the Skeleton digs and the Alien scans.](docs/images/workshop.gif)](docs/gallery.md)
 
-**[Download the playground](https://github.com/Artsen/middle-management/releases/download/v7.0.0/middle-management.html)** · [Roadmap](ROADMAP.md) · [Download ZIP](https://github.com/Artsen/middle-management/archive/refs/heads/main.zip) · [Gallery](docs/gallery.md) · [API reference](docs/api.md) · [Connect app events](docs/api.md#connect-app-events) · [Contributing](CONTRIBUTING.md)
+**[Download the playground](https://github.com/Artsen/middle-management/releases/download/v8.0.0/middle-management.html)** · [Roadmap](ROADMAP.md) · [Download ZIP](https://github.com/Artsen/middle-management/archive/refs/heads/main.zip) · [Gallery](docs/gallery.md) · [API reference](docs/api.md) · [Connect app events](docs/api.md#connect-app-events) · [Contributing](CONTRIBUTING.md)
 
-## New in v7
+## New in v8
 
-**26 more actions, 156 new performances.** Try **Fixing**. The Skeleton tightens his own elbow. The Alien tunes a flying saucer. Then choose **Drinking** and watch what happens to the coffee.
+**Take one character into your app.** Open **Configure** in the [offline playground](https://github.com/Artsen/middle-management/releases/download/v8.0.0/middle-management.html) or append `#configure` to the local URL. Try Robot → Typing, match your app’s background, then choose **Copy code**. The preview checks outline contrast against both the fill and the background.
 
-Open the playground and press **New in v7** or add `#v7` to its URL. **Work**, **Reactions** and **Downtime** jump to the new groups. In **Compare**, pause on a beat to see how the six performers interpret it. Try **Close-up** at quarter speed to follow a single hand or tentacle.
+[![Configure shows a left-facing Robot typing in dark mode, color controls and ready-to-copy code.](docs/images/configure.png)](docs/gallery.md#configure)
 
-[Watch the 26-action preview](https://github.com/Artsen/middle-management/releases/download/v7.0.0/v7-preview.mp4) · [See the new drawings](docs/gallery.md#work) · [Download the package](https://github.com/Artsen/middle-management/releases/tag/v7.0.0)
+| Your app | Start here |
+| --- | --- |
+| Plain HTML | Unzip the [six browser scripts](https://github.com/Artsen/middle-management/releases/download/v8.0.0/characters-v8.zip). Copy the selected script beside [your page](#add-one-character). |
+| JavaScript or TypeScript | [Install the package](#use-it-as-a-package) and import just the performer you need. Each one knows all 50 actions and 14 event presets. |
+| Web Component, React or Vue | Use the [framework examples](docs/bindings.md) for live prop changes, server-rendered fallbacks and cleanup. |
+| A still image | Choose **Save SVG** for an accessible first frame. Use an empty label for a decorative image next to visible status text. |
+
+For a single performer, the browser scripts range from **27 to 97 kB gzipped**. The full cast is **257 kB**. Use the full library when people can switch among all six characters. [Sizes and timing](docs/performance.md) · [Themes and labels](docs/api.md#appearance) · [Release files](https://github.com/Artsen/middle-management/releases/tag/v8.0.0)
 
 ## Sequences and app events
 
@@ -93,7 +100,7 @@ Read the [full search and retry example](docs/api.md#search-with-cancellation-an
 
 ## Character tour
 
-Choose **Play all** for the complete set of 50 actions. **New in v6** still plays the ten earlier additions, from Searching through Facepalm. **Role swap** lets you choose the performer and action on each side.
+Choose **Play all** for the complete set of 50 actions. **New in v7** tours the 26 work, reaction and downtime additions. [Watch the v7 preview](https://github.com/Artsen/middle-management/releases/download/v7.0.0/v7-preview.mp4). **New in v6** still plays the ten earlier additions, from Searching through Facepalm. **Role swap** lets you choose the performer and action on each side.
 
 [See the nine pose sheets](docs/gallery.md#action-sheets) · [Browse the 50 strips](docs/gallery.md#frame-strips)
 
@@ -107,12 +114,12 @@ Open **[examples/request.html](examples/request.html)** to try a simulated AI re
 
 ## Add one character
 
-Copy `middle.js` next to an HTML page. This example mounts once and changes the action whenever someone clicks the button.
+Copy [robot.js](characters/robot.js) next to an HTML page. You can also use the full `middle.js` here. This example mounts once and changes the action whenever someone clicks the button.
 
 ```html
-<div id="agent" style="width: 160px"></div>
+<div id="agent" style="width: 160px">Robot ready</div>
 <button id="task">Start typing</button>
-<script src="./middle.js"></script>
+<script src="./robot.js"></script>
 <script>
   const agent = MiddleManagement.mount(
     document.querySelector('#agent'), 'robot', 'Idle', { facing: 'left' }
@@ -133,10 +140,32 @@ Change the action whenever the underlying task changes. A second call to `set()`
 With SSH access to the private repository, install directly from GitHub. The tag selects this release.
 
 ```sh
-npm install git+ssh://git@github.com/Artsen/middle-management.git#v7.0.0
+npm install git+ssh://git@github.com/Artsen/middle-management.git#v8.0.0
 ```
 
-For a local install, run `npm pack` in the repository, then run `npm install /path/to/artsen-middle-management-7.0.0.tgz` in your app. The package has no runtime dependencies and includes [TypeScript declarations](index.d.ts).
+You can also [download the tarball](https://github.com/Artsen/middle-management/releases/download/v8.0.0/artsen-middle-management-8.0.0.tgz) or run `npm pack` in the repository. Install it with `npm install /path/to/artsen-middle-management-8.0.0.tgz`. The core has no runtime dependencies. React and Vue are optional peers. [TypeScript declarations](index.d.ts) are included.
+
+For one Robot, give it a host such as `<div id="robot" style="width:96px">Ready</div>`. This example turns a real save promise into a status animation. Show the current status in a separate `<p id="message" role="status"></p>`.
+
+```js
+import { mount } from '@artsen/middle-management/robot'
+
+const actor = mount(document.querySelector('#robot'), 'robot', 'Idle', {
+  theme: 'auto', label: ''
+})
+const message = document.querySelector('#message')
+
+export function showSave(promise) {
+  actor.task('save', {
+    onChange: status => { message.textContent = status.label }
+  }).track(promise)
+}
+
+// Call this when the view goes away.
+export function dispose() { actor.destroy() }
+```
+
+Use the full cast when one view needs several performers.
 
 ```js
 import { mount } from '@artsen/middle-management'
@@ -202,6 +231,6 @@ npx playwright install chromium
 npm run check
 ```
 
-`npm run build` creates two standalone HTML files in `dist/`. [CI](https://github.com/Artsen/middle-management/actions/workflows/ci.yml) checks the library and uploads the demos and npm tarball as a workflow artifact. The package is private and available from GitHub. It is unpublished on the npm registry.
+`npm run build` regenerates the character files and creates two standalone HTML files in `dist/`. [CI](https://github.com/Artsen/middle-management/actions/workflows/ci.yml) checks the library and uploads the demos and npm tarball as a workflow artifact. The package is private and available from GitHub. It is unpublished on the npm registry.
 
 [Development guide](CONTRIBUTING.md) · [Changes](CHANGELOG.md) · [Security](SECURITY.md) · [Rights and usage](NOTICE.md)

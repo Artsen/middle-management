@@ -76,13 +76,26 @@ The [playground](index.html) now includes **New in v7**. The original 14 actions
 - [x] Exercise all 300 loops, 14,700 ordered routes, 1,800 redirects and both directions. Check seams, clipping and contact geometry.
 - [x] Verify both offline pages, grouped controls, all 50 sequence choices, the 300-pose search, reduced motion, TypeScript and the installed package. Refresh the README, gallery, badges and strips.
 
-## Make adoption easy
+## v8 · Make adoption easy
 
-- [ ] Ship per-character imports. Check compressed size and performance with multiple actors mounted.
-- [ ] Preserve transparent surroundings. Add configurable stroke and fill, dark mode and contrast examples.
-- [ ] Provide a Web Component and React and Vue bindings using the same clock and teardown behavior.
-- [ ] Build an interactive configurator with copyable snippets and accessible static fallbacks.
+Start in [Configure](docs/gallery.md#configure) and choose the smallest build that fits the app. See [integration examples](docs/bindings.md) and [measurements](docs/performance.md).
+
+- [x] Ship per-character imports. Check compressed size and performance with multiple actors mounted.
+- [x] Preserve transparent surroundings. Add configurable stroke and fill, dark mode and contrast examples.
+- [x] Provide a Web Component and React and Vue bindings using the same clock and teardown behavior.
+- [x] Build an interactive configurator with copyable snippets and accessible static fallbacks.
 - [ ] Decide licensing, public visibility, package name and distribution with the owner before public npm or CDN publication.
+
+### Verification record
+
+- [x] Compare the six generated builds with the complete library across 20,088 ESM, CommonJS and classic-script samples. Compare default output against v7.0.0 across 261,900 frames and route samples. All matched byte for byte.
+- [x] Check transparent surroundings and re-theming across 300 performances. Measure compressed scripts and playback with 1, 6 and 12 actors sharing a frame request.
+- [x] Mount each binding, change the props during a task, honor reduced motion and release resources on unmount. Exercise server rendering and hydration in React and Vue.
+- [x] Compare all 300 paused previews with static exports. Run the [six actual snippets](checks/snippets.mjs) in Chromium and verify their appearance, label, direction and size. Test a clean offline install with no frameworks.
+
+### Owner decision
+
+Keep `@artsen/middle-management` private and `UNLICENSED` until the owner decides on rights, visibility, naming and a distribution channel. Private release files support local installation today. Public npm and CDN publication remain open.
 
 ## Blockers
 

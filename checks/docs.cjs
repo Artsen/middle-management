@@ -38,7 +38,7 @@ const sheets = svgs('strips')
 assert.equal(sheets.length, Object.keys(M.actions).length)
 const gallery = read(path.join(root, 'docs/gallery.md'))
 const images = list('docs/images')
-assert.equal(images.length, 25)
+assert.equal(images.length, 27)
 for (const file of [...sheets, ...images]) {
   if (!file.endsWith('.gif')) assert(gallery.includes(path.basename(file)), file)
 }
