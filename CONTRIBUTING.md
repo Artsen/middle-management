@@ -41,6 +41,8 @@ Set `CHROMIUM_PATH` to use an existing compatible Chromium executable. On a fres
 | `npm run test:art` | Sample loops, transitions, artwork bounds and joints. |
 | `node checks/bounds.cjs boss robot octo ghost skeleton alien --full` | Run the denser clipping check across all six rigs. |
 | `npm run build` | Write standalone playground and request HTML files to `dist/`. |
+| `node checks/events.cjs` | Check sequencing, task lifecycles, timing and all 84 character and preset combinations on a controlled clock. |
+| `npm run test:studio` | After building, exercise Sequence and App events in source and standalone HTML. |
 | `npm run test:browser` | Test source and built pages in Chromium after building. |
 | `npm run test:docs` | Check local links, images, frame strips and badges. |
 | `npm run test:pack` | Install the package in a clean directory and exercise both module formats. |
@@ -51,6 +53,12 @@ To update the [gallery](docs/gallery.md), run `npm run gallery` and review the r
 For v6, compare against a trusted `middle.js` from [v5.0.0](https://github.com/Artsen/middle-management/releases/tag/v5.0.0) with `node checks/compare-v5.cjs /path/to/v5/middle.js`. This checks the original cues and 49,140 samples. Run `node scripts/preview.cjs` to rebuild the silent v6 showcase if FFmpeg with libx264 is available.
 
 Follow the [roadmap](ROADMAP.md) when picking the next milestone or recording an unresolved issue.
+
+## Sequence and app event changes
+
+Keep one animation clock per actor. Test interruption at a step boundary, inside a move and from an observer. Verify teardown, cancellation and late progress or completion after a retry. For a new preset, update the frozen data, types, API table and playground selector together. Keep outcomes under application control, including at 100% progress.
+
+Run `node scripts/screenshots.cjs --player` to refresh the playground screenshots without rerendering the artwork sheets or GIFs.
 
 ## Pull requests
 

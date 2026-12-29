@@ -7,12 +7,192 @@ Use `mount` for a character on a page. Use `frameSVG` and `transitionSVG` when y
 From the repository root, keep `middle.js` beside `index.mjs` for the module entry point. A browser using a classic script needs only `middle.js`.
 
 ```js
-import M, { mount, frameSVG } from './index.mjs'
+import M, { mount, frameSVG, presets } from './index.mjs'
 ```
 
-If your project has installed this repository as a package, import from `@artsen/middle-management` instead. The default export and `globalThis.MiddleManagement` expose the same API. The package includes TypeScript declarations for the named exports, default export and global. Type-only exports include `Action`, `Actor`, `API`, `Beat`, `Character`, `Cues`, `Facing` and `FacingOptions`.
+If your project has installed this repository as a package, import from `@artsen/middle-management` instead. The default export and `globalThis.MiddleManagement` expose the same API. The package includes TypeScript declarations for the named exports, default export and global. For TypeScript, import types such as `Actor`, `SequenceStep`, `Playback`, `Task`, `Preset` and `TaskStatus` with `import type`. See the [declarations](../index.d.ts) for the full list.
 
 ## Connect app events
+
+Use [a task](#tasks) when an operation has a real outcome, [a sequence](#sequences) when you know the timing, or [manual control](#manual-control) when your app already supplies every action. One actor follows one operation at a time.
+
+### Search with cancellation and retry
+
+This example expects a same-origin search endpoint returning a JSON array. Adapt the URL and response handling to your app. To try events entirely offline, open [the playground](../index.html).
+
+```html
+<form id="search">
+  <label>Search <input name="q" required></label>
+  <button>Search</button>
+  <button type="button" id="cancel" disabled>Cancel</button>
+  <button type="button" id="retry" disabled>Retry</button>
+</form>
+<div id="agent" aria-hidden="true" style="width:12rem"></div>
+<p id="status" role="status">Ready</p>
+<script src="./middle.js"></script>
+<script>
+  const actor = MiddleManagement.mount(document.querySelector('#agent'), 'ghost')
+  const form = document.querySelector('#search')
+  const cancel = document.querySelector('#cancel')
+  const retry = document.querySelector('#retry')
+  const message = document.querySelector('#status')
+  let latest, query
+
+  function onChange({ label, phase }) {
+    if (message.textContent !== label) message.textContent = label
+    cancel.disabled = phase !== 'running' && phase !== 'stalled'
+    retry.disabled = phase !== 'failed' && phase !== 'cancelled'
+  }
+
+  async function run(task, text) {
+    try {
+      const response = await fetch('/api/search?q=' + encodeURIComponent(text), {
+        signal: task.signal
+      })
+      if (!response.ok) throw new Error('Search unavailable')
+      const rows = await response.json()
+      if (!task.active) return
+      // Render this attempt's rows here.
+      task.succeed(rows.length ? 'Results ready' : 'No matches')
+    } catch (error) {
+      if (!task.active) return
+      if (error.name === 'AbortError') task.cancel()
+      else task.fail('Search failed. Try again.')
+    }
+  }
+
+  form.onsubmit = event => {
+    event.preventDefault()
+    query = new FormData(form).get('q')
+    latest = actor.task('search', { onChange })
+    run(latest, query)
+  }
+  cancel.onclick = () => latest?.cancel()
+  retry.onclick = () => {
+    latest = latest.retry()
+    run(latest, query)
+  }
+  // Call actor.destroy() when removing this view.
+</script>
+```
+
+Each call to `run` closes over its own handle. A new search interrupts the old one and aborts its signal. Checking `task.active` after asynchronous work protects your own UI even if the underlying operation ignores cancellation. No result waits for an entrance animation to finish.
+
+## Sequences
+
+`actor.sequence(steps, options?)` returns a `Playback` handle. Use a nonempty array of canonical action names or objects with `action` and `ms`. The first step starts immediately. A bare action lasts 2,000 ms. An explicit duration must be finite and at least 1 ms. The duration includes the entrance, so a short step can redirect the character mid-gesture.
+
+```js
+const playback = actor.sequence([
+  'Waking',
+  { action: 'Reading', ms: 3200 },
+  'Thinking',
+  'Idle'
+], {
+  loops: 2,
+  onStep({ action, index, iteration }) {
+    console.log('Pass', iteration, 'step', index + 1, action)
+  }
+})
+playback.finished.then(result => console.log(result))
+```
+
+- `loops` counts total passes, starting at one. Set a positive safe integer or `Infinity`. The default is one pass.
+- `onStep` receives the target action, zero-based step index and one-based iteration. Use `actor.pause()` to freeze the sequence clock, `actor.pause(false)` to resume and `actor.speed(rate)` to scale playback.
+- `playback.active` identifies the current running or paused sequence. `playback.finished` resolves to one of the four values below.
+
+| Result | Trigger | What the character does |
+| --- | --- | --- |
+| `completed` | The last step's duration expires. | Holds the last action. End with Idle for an explicit return. |
+| `cancelled` | `playback.cancel()` or the optional `signal` aborts. | Returns to Idle. |
+| `interrupted` | A new sequence, task or manual `set`, even for the current destination. | Follows the new instruction. |
+| `destroyed` | `actor.destroy()` | Removes the SVG and stops playback. |
+
+## Tasks
+
+`actor.task(preset, { label, onChange, signal } = {})` returns a `Task`. Start with a key from [the presets](#presets). While progress is unknown the character follows the preset's waiting steps. A search moves from Searching through Thinking and Worried to Panicking. **Only application events can report progress or decide the outcome.** During playback, success at any search step immediately redirects to Relieved → Approved → Idle. [Reduced motion](#accessibility) keeps the outcome visible as a still pose.
+
+| Task member | Behavior |
+| --- | --- |
+| `active` | True while this attempt is running or stalled. |
+| `signal` | Pass this attempt's abort signal to work such as `fetch`. Cancellation, replacement and destruction abort active work that listens to the signal. |
+| `status` | The latest read-only snapshot. |
+| `progress(percent, label?)` | Selects the action at the highest threshold reached by this percentage, from 0 to 100. Even 100 needs a separate outcome. Pass `null` to return to indeterminate playback. Repeated `null` values keep the current wait moving. |
+| `stall(label?)` | Explicitly marks a stall. The next progress event resumes work. |
+| `succeed(label?)`, `fail(label?)` | Report the outcome immediately and start the preset's ending. |
+| `cancel()` | Cancels this attempt and returns to Idle. |
+| `retry()` | Returns a **new** handle with the same preset and options. Start your application work again with that handle. Only the latest attempt can retry. A superseded handle throws on retry. |
+| `track(promise)` | Observes a promise. Fulfillment succeeds, an `AbortError` rejection cancels and any other rejection fails. Returns `undefined`. Keep the original promise for its data. |
+
+Methods on an old handle cannot finish a newer operation. An optional `label` replaces the starting message and the default progress message. A retry retains that label, the callback and the external `signal` option. If that signal has already aborted, start a new task with a fresh signal instead. For promise tracking, reject unsuccessful responses before calling `track`. A resolved HTTP response can still carry an error status.
+
+```js
+const save = actor.task('save', { label: 'Saving draft', onChange })
+const operation = saveDraft({ signal: save.signal })
+save.track(operation)
+```
+
+### Status and progress
+
+`onChange(status)` runs synchronously for the initial status and subsequent changes, including waiting steps and the terminal event. Use the supplied snapshot inside the callback. The initial call occurs before `actor.task()` returns. Each snapshot contains `preset`, `action`, `label`, `progress` (a percentage or `null`) and `phase`. The phases are `running`, `stalled`, `succeeded`, `failed`, `cancelled`, `interrupted` and `destroyed`. The terminal snapshot identifies the first outcome action during normal playback. Read `actor.state` for the current target as the ending plays.
+
+For an upload, let browser progress events drive the meter. A completed body transfer can still be waiting on the server. Check the server's response before reporting success. Use a labeled `<progress id="meter" max="100" aria-label="Upload"></progress>` and a separate `<p role="status" id="status"></p>`.
+
+```js
+function upload(file) {
+  const meter = document.querySelector('#meter')
+  const message = document.querySelector('#status')
+  const task = actor.task('upload', {
+    onChange({ progress, label }) {
+      if (progress === null) meter.removeAttribute('value')
+      else meter.value = progress
+      if (message.textContent !== label) message.textContent = label
+    }
+  })
+  const xhr = new XMLHttpRequest()
+  xhr.open('POST', '/upload')
+  task.signal.addEventListener('abort', () => xhr.abort(), { once: true })
+  xhr.upload.onprogress = event => {
+    const known = event.lengthComputable && event.total > 0
+    task.progress(known ? 100 * event.loaded / event.total : null)
+  }
+  xhr.onload = () => {
+    if (xhr.status >= 200 && xhr.status < 300) task.succeed()
+    else task.fail()
+  }
+  xhr.onerror = () => task.fail()
+  xhr.onabort = () => task.cancel()
+  xhr.send(file)
+  return task
+}
+```
+
+Keep announcements concise. Update the live region only when the message changes. The meter carries the numeric value independently. Call `task.stall()` when your application detects that transfer has stopped.
+
+### Presets
+
+`M.presets` is a deeply frozen map. Each entry defines a display `title`, starting `label`, timed `steps`, percentage thresholds in `progress`, a `stalled` action, `success` and `failure` paths, and `done` and `failed` messages.
+
+| Preset | While waiting | Progress thresholds | Stalled | Success | Failure |
+| --- | --- | --- | --- | --- | --- |
+| `search` | Searching → Thinking → Worried → Panicking | 0% Searching, 50% Reading, 85% Thinking | Worried | Relieved → Approved | Error → Facepalm |
+| `ai` | Listening → Thinking → Watch | 0% Listening, 15% Thinking, 55% Typing, 90% Writing | Worried | Talking → Approved | Confused → Error |
+| `upload` | Typing → Watch → Waiting | 0% Typing, 25% Writing, 90% Watch | Worried | Relieved → Approved | Error → Rejected |
+| `download` | Listening → Watch → Waiting | 0% Listening, 25% Reading, 90% Watch | Confused | Reading → Approved | Error → Facepalm |
+| `install` | Reading → Typing → Experiment | 0% Reading, 20% Typing, 70% Experiment, 95% Watch | Worried | Celebrating → Approved | Error → Crying |
+| `connect` | Searching → Listening → Watch | 0% Searching, 35% Listening, 80% Talking | Confused | Talking → Approved | Error → Worried |
+| `auth` | Typing → Reading → Waiting | 0% Typing, 40% Reading, 80% Thinking | Watch | Approved | Rejected |
+| `payment` | Reading → Thinking → Waiting | 0% Reading, 40% Thinking, 80% Waiting | Watch | Approved | Rejected |
+| `save` | Writing → Watch | 0% Writing, 75% Reading | Worried | Approved | Error → Worried |
+| `image` | Thinking → Experiment → Watch | 0% Thinking, 20% Experiment, 85% Searching | Confused | Celebrating | Facepalm → Error |
+| `empty` | Confused → Searching → Waiting | 0% Searching, 60% Reading | Watch | Relieved → Approved | Confused → Rejected |
+| `offline` | Worried → Searching → Sleeping | 0% Searching, 55% Listening | Waiting | Waking → Relieved | Worried → Sleeping |
+| `404` | Searching → Confused → Waiting | 0% Searching, 65% Reading | Watch | Relieved → Approved | Confused → Facepalm |
+| `500` | Error → Facepalm → Waiting | 0% Typing, 55% Experiment, 90% Watch | Worried | Relieved → Celebrating | Error → Rejected |
+
+The final waiting action holds until a new event arrives. Both endings return to Idle. An empty result, offline state, 404 or 500 describes an existing condition. Success signals recovery.
+
+### Manual control
 
 This example runs from an HTML file beside `middle.js`. It keeps two actors mounted across requests. Wire the `job-phase` event to your own queue, tool callbacks or streaming client. The pair of actions is a UI choice. No provider code or credentials belong in the animation library.
 
@@ -70,7 +250,9 @@ Use a dedicated HTML container. Mount replaces its contents with a single inline
 
 | Handle member | Behavior |
 | --- | --- |
-| `actor.set(action)` | Requests a destination synchronously and returns immediately. Repeating the current target leaves the motion alone. While paused, selecting a different target shows its settled pose immediately. |
+| `actor.sequence(steps, options?)` | Starts [a timed sequence](#sequences) and returns its playback handle. |
+| `actor.task(preset, options?)` | Starts [an event-driven task](#tasks) and returns its handle. |
+| `actor.set(action)` | Interrupts any sequence or task and requests a destination synchronously. Repeating the current target during playback preserves its motion. While paused, selecting a target shows its settled pose immediately. |
 | `actor.face(direction)` | Mirrors the current sample in place. Accepts `'left'` or `'right'`. |
 | `actor.facing` | Read-only current direction. |
 | `actor.state` | Read-only canonical name of the requested destination. It updates at the start of the move. |
@@ -79,7 +261,7 @@ Use a dedicated HTML container. Mount replaces its contents with a single inline
 | `actor.speed(rate)` | Sets a positive finite multiplier for transitions and loops. The default is `1`. Use `0.5` for half speed. Zero, negative and nonfinite rates are ignored. |
 | `actor.destroy()` | Cancels scheduled playback and removes the SVG. Destroy the old handle before replacing or remounting a view. |
 
-The methods return `undefined`. There is no completion promise. An uninterrupted move between different settled actions takes `M.duration` seconds of animation time, currently one second at normal speed. A redirect can take a different amount of time. A single animation tick advances at most 100 ms before the speed multiplier, so a background tab can fall behind wall time.
+The manual methods `set`, `face`, `pause`, `speed` and `destroy` return `undefined`. An uninterrupted move between different settled actions takes `M.duration` seconds of animation time, currently one second at normal speed. A redirect can take a different amount of time. A single animation tick advances at most 100 ms before the speed multiplier, so a background tab can fall behind wall time.
 
 ### Direction
 
@@ -102,7 +284,7 @@ A turn is an immediate horizontal reflection around the center of the viewBox. I
 
 ### Accessibility
 
-At mount time, `prefers-reduced-motion: reduce` starts the actor paused. To follow later preference changes, listen to the media query's `change` event and call `actor.pause(event.matches)`. Remove that listener on teardown. Keep any explicit user pause in effect when the preference changes.
+At mount time, `prefers-reduced-motion: reduce` starts the actor paused. A sequence displays its first step until playback resumes. Application events still update a paused character and its text status. Success and failure show static Approved and Error poses respectively. To follow later preference changes, listen to the media query's `change` event and call `actor.pause(event.matches)`. Remove that listener on teardown. Keep any explicit user pause in effect when the preference changes.
 
 The mounted SVG has `role="img"` and a label such as `robot Typing`. If the animation accompanies a textual status, hide the decorative container from assistive technology as shown above. Announce meaningful status changes once, independently of frames. A raw SVG string has an image role and needs an accessible name or a decorative wrapper when embedded.
 
@@ -158,44 +340,6 @@ These functions do not mount an actor or start playback. A single frame cannot r
 | Confused | pause → tilt → puzzle → question |
 | Celebrating | windup → spring → cheer → shower |
 | Facepalm | realize → raise → cover → sink |
-
-## Using the new actions for status
-
-Let the application choose the next action. This example uses elapsed time to signal a long wait. Only the latest search controls the character.
-
-```js
-const agent = M.mount(document.querySelector('#agent'), 'ghost')
-const statusText = document.querySelector('#status') // An element with role="status"
-let latest = 0
-
-async function search(request) {
-  const id = ++latest
-  agent.set('Searching')
-  statusText.textContent = 'Searching'
-  const timer = setTimeout(() => {
-    if (id === latest) agent.set('Worried')
-  }, 5000)
-  try {
-    const results = await request()
-    if (id === latest) {
-      agent.set(results.length ? 'Celebrating' : 'Confused')
-      statusText.textContent = results.length ? 'Results ready' : 'No results'
-    }
-    return results
-  } catch (error) {
-    if (id === latest) {
-      const cancelled = error?.name === 'AbortError'
-      agent.set(cancelled ? 'Idle' : 'Error')
-      statusText.textContent = cancelled ? 'Cancelled' : 'Search failed'
-    }
-    throw error
-  } finally {
-    clearTimeout(timer)
-  }
-}
-```
-
-Treat `Sleeping` and `Waking` as distinct actions. To play the wake-up gesture, call `set('Waking')`. The normal route passes through Idle. All ten additions are interruptible and use the same facing, speed and reduced-motion options as the original cast.
 
 ## Routes and cue timing
 

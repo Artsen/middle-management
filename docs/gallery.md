@@ -61,6 +61,18 @@ Each SVG has five frames per character. The frame numbers above each column use 
 
 ## Player screenshots
 
+### App events
+
+Open **App events** or use `#events`. Select **Search** and **Start**. The cast gets anxious as the wait grows. Press **Succeed** at any point. Try **Retry** followed by **Send late success** to see an outdated reply ignored. For actual progress, type a character or action into **Search 144 poses** and press **Find**.
+
+[![All six characters in the Worried stage of a search. The controls can report progress and send task outcomes.](images/events.png)](images/events.png)
+
+### Sequence
+
+Choose **Sequence** or use `#sequence`. Pick actions, adjust their duration in seconds, reorder the steps and run them twice. Edit a step while the sequence plays and choose **Run again** to switch to the new sequence. The JavaScript panel shows the equivalent call for the first performer.
+
+[![The sequence editor with a two-pass sequence of Searching, Reading, Typing and Approved.](images/sequence.png)](images/sequence.png)
+
 ### New in v6
 
 [![The ten-action tour paused during Searching.](images/new-in-v6.png)](images/new-in-v6.png)

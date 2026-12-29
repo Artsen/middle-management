@@ -162,6 +162,20 @@ async function screenshots() {
     await page.clock.runFor(6000)
     assert.equal(await page.locator('#robot + figcaption span').textContent(), 'Typing')
     await snap('request')
+    await page.clock.pauseAt(new Date(await page.evaluate(() => Date.now()) + 60000))
+    await page.emulateMedia({ reducedMotion: 'no-preference' })
+    await page.goto(pathToFileURL(path.join(__dirname, '../index.html')).href + '#events')
+    await page.click('#begin')
+    const advance = async n => {
+      for (let i = 0; i < n; i++) await page.clock.fastForward(100)
+    }
+    await advance(62)
+    await snap('events')
+    await mode('sequence')
+    await page.selectOption('#loops', '2')
+    await page.click('#runSequence')
+    await advance(56)
+    await snap('sequence')
     assert.deepEqual(errors, [])
   } finally {
     await browser.close()
@@ -169,6 +183,7 @@ async function screenshots() {
 }
 
 async function run() {
+  if (process.argv.includes('--player')) return screenshots()
   await sheets()
   await screenshots()
   await banner()

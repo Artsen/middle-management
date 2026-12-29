@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="light">
-<title>Middle Management · Full Cast v6</title>
+<title>Middle Management · Full Cast v6.1</title>
 <style>
 *{box-sizing:border-box}
 :root{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;color:#141413;background:#f5f5f2;--rule:#deded8;--gray:#62625c;--paper:#fff}
@@ -238,6 +238,120 @@ output{font-variant-numeric:tabular-nums;letter-spacing:.01em;min-width:88px;tex
  .sectionTitle{margin-bottom:7px}
  #newTour{min-height:31px;font-size:11px}
 }
+/* The studio uses the same stage, actors and transport as Live. */
+.visuallyHidden{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden;white-space:nowrap}
+nav [data-mode=sequence]{margin-left:8px}
+.studio{padding:17px 24px 12px;border-top:1px solid var(--rule);font-size:14px}
+.studio button,.studio select,.studio input:not([type=range]){border:1px solid var(--rule);min-height:36px;padding:7px 11px;font-size:13px}
+.studio button.solid,.studio button[aria-pressed=true]{border-color:#171715}
+.studio button:disabled,.studio input:disabled{opacity:.46;cursor:default}
+.studio button:disabled:hover{background:transparent;color:inherit}
+.studio button[aria-pressed=true]:disabled:hover{background:#171715;color:white}
+.studio .line,.editorTop,.readout,.caption,.step,#trail{display:flex;align-items:center;gap:8px}
+.eventGrid,.extras{display:grid;grid-template-columns:1fr 1.22fr;gap:22px}
+.eventGrid>* ,.extras>*{min-width:0}
+.monitor{background:#f6f6f3;border-radius:12px;display:flex;flex-direction:column;justify-content:center;padding:16px 18px;gap:11px}
+.readout,.caption,.editorTop,.footnote{justify-content:space-between}
+.readout h2{font-size:clamp(20px,2.2vw,25px);line-height:1.12}
+#percent{font-size:16px;font-variant-numeric:tabular-nums;font-weight:700}
+#meter{display:block;width:100%;height:7px;border:0;border-radius:4px;overflow:hidden;background:#ddddd7;accent-color:#171715}
+#meter::-webkit-progress-bar{background:#ddddd7}
+#meter::-webkit-progress-value{background:#171715;border-radius:4px}
+#meter::-moz-progress-bar{background:#171715}
+#meter:indeterminate{appearance:none;background:repeating-linear-gradient(120deg,#ddddd7 0 6px,#aaa9a2 6px 9px)}
+#meter:indeterminate::-webkit-progress-bar{background:transparent}
+#trail{gap:5px;flex-wrap:wrap;min-height:16px;font-size:12px;color:var(--gray)}
+#trail span+span:before{content:'→';margin-right:5px;font-weight:400;color:#777}
+#trail [aria-current]{font-weight:750;color:#171715}
+.console{display:grid;gap:9px;align-content:center}
+#preset,.outcome button,#query,#amount{min-width:0;flex:1}
+#amount{width:100%;min-height:30px}
+#begin{min-width:94px}
+.extras{margin:14px 0 8px;align-items:center;font-size:13px}
+#localSearch label{font-weight:650;letter-spacing:-.01em}
+#query,.step input{border-radius:7px;color:#141413;font:inherit;box-sizing:border-box;width:100%}
+#lastEvent{min-width:0;color:var(--gray);line-height:1.4;flex:1}
+#matches{font-size:13px;padding:6px 0 10px;line-height:1.45;overflow-wrap:anywhere}
+.studio details{border-top:1px solid #ebebe7}
+.studio summary{cursor:pointer;color:var(--gray);font-size:13px;font-weight:600;padding:9px 0}
+.studio pre,#history{border-radius:8px;line-height:1.6;margin:0 0 8px;background:#f6f6f3;font-size:12px;max-height:210px;overflow:auto;padding:12px}
+#history{padding-left:34px}
+#steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,193px),1fr));gap:8px;margin:14px 0}
+.step{flex-direction:column;align-items:stretch;border:1px solid var(--rule);border-radius:11px;padding:9px 10px;min-width:0;gap:7px}
+.step[aria-current=step]{outline:2px solid #161614;outline-offset:-2px;background:#f6f6f3}
+.step .mono{margin-right:auto}
+.step .line{gap:4px}
+.step button{font-size:16px;min-height:30px;width:30px;padding:2px;line-height:1}
+.step select,.step input{min-width:0;width:100%;background:#fff}
+.step .seconds{font-size:12px;color:var(--gray);display:flex;gap:8px;align-items:center}
+.step input{color:#141413;font-weight:600;flex:1}
+.footnote{color:var(--gray);margin:0 0 10px;font-size:13px}
+#sequenceStatus{font-weight:600;color:#171715}
+#total{font-variant-numeric:tabular-nums;flex:none}
+@media(min-width:781px){
+ #stage.studioStage.full .figure{max-width:clamp(135px,calc(50svh - 310px),218px)}
+ #stage.studioStage:not(.full) .figure{max-width:min(34svh,295px)}
+ #stage.studioStage .names{margin-bottom:0}
+ #stage.studioStage.full{gap:8px 10px}
+}
+@media(max-width:930px){
+ .studio{padding:14px}
+ .eventGrid,.extras{gap:14px}
+ .monitor{padding:14px}
+ .studio button,.studio select{padding:7px 9px}
+ #steps{grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr))}
+}
+@media(max-width:780px){
+ .eventGrid,.extras{grid-template-columns:minmax(0,1fr);gap:10px}
+ .studio .editorTop{flex-wrap:wrap}
+ .studio .line{gap:6px}
+ #stage.studioStage.full .names{flex-direction:row;flex-wrap:wrap}
+ #stage.studioStage.full .figure{max-width:min(19svh,165px)}
+ #stage.studioStage.full .identity{width:auto}
+ #stage.studioStage.full{gap:8px 0}
+ .monitor{padding:12px;gap:8px}
+ .console{gap:6px}
+ nav{gap:2px}
+ nav button{padding:7px;font-size:12px}
+ nav [data-mode=sequence]{margin-left:0}
+}
+@media(max-width:600px){
+ nav{display:grid;grid-template-columns:repeat(12,1fr);gap:2px}
+ nav button{grid-column:span 3;font-size:12px;min-height:33px;padding:6px 1px}
+ nav button:nth-child(n+5){grid-column:span 4}
+ nav [data-mode=tour]{margin-left:0}
+ .studio{padding:10px}
+ .studio .mono{font-size:10px}
+ .studio button,.studio select,.studio input:not([type=range]){font-size:12px;padding:6px;min-height:34px}
+ .step button{min-height:30px;padding:3px;font-size:16px}
+ #stage.studioStage.full .names{gap:1px;flex-direction:column}
+ #stage.studioStage.full .figure{max-width:122px}
+ .editorTop .line{width:100%}
+ .editorTop button,.editorTop select{flex:1}
+ #runSequence,#addStep{white-space:nowrap}
+ #steps{grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;margin:10px 0}
+ .step{padding:6px;gap:5px}
+ .step .line{gap:2px}
+ .step .mono{letter-spacing:0}
+ .step .seconds{gap:5px}
+ #localSearch label,#lastEvent,.footnote{font-size:12px}
+ #begin{min-width:72px}
+ .extras{margin:8px 0}
+ #trail{font-size:11px;gap:3px}
+ #trail span+span:before{margin-right:3px}
+ #history{font-size:12px}
+ .progressLine .mono{letter-spacing:0}
+ #amount{min-width:42px}
+ .studio .progressLine{gap:5px}
+}
+@media(max-width:370px){
+ .step button{width:26px;min-height:28px}
+ .step .mono{font-size:9px}
+ #steps .step{padding:5px}
+ .console .line{gap:4px}
+ #trail{font-size:10px}
+ #trail span+span:before{margin-right:2px}
+}
 </style></head>
 <body>
 <main>
@@ -252,6 +366,8 @@ output{font-variant-numeric:tabular-nums;letter-spacing:.01em;min-width:88px;tex
 <button data-mode="compare">Compare</button>
 <button data-mode="solo">Close-up</button>
 <button data-mode="swap">Role swap</button>
+<button data-mode="sequence">Sequence</button>
+<button data-mode="events">App events</button>
 <button data-mode="tour"><svg viewBox="0 0 20 20" aria-hidden="true"><path fill="currentColor" d="M3 3L14 10L3 17ZM15 3H18V17H15Z"/></svg>Play all</button>
 </nav>
 <div class="board">
@@ -266,6 +382,58 @@ output{font-variant-numeric:tabular-nums;letter-spacing:.01em;min-width:88px;tex
 <div class="sectionTitle"><span class="mono" id="bankLabel">All six</span>
 <button id="newTour" aria-pressed="false"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M2 1L15 8L2 15Z"/></svg>New in v6</button></div>
 <div id="bank"></div>
+</section>
+<section id="events" class="studio" aria-label="App events" hidden>
+ <div class="eventGrid">
+  <div class="monitor">
+   <div class="caption"><span id="attempt" class="mono">No request</span><span id="phase" class="mono">Ready</span></div>
+   <div class="readout"><h2 id="eventStatus" data-phase="ready">Start a search</h2><span id="percent"></span></div>
+   <progress id="meter" aria-label="Task progress" max="100" value="0"></progress>
+   <div id="trail" aria-label="Waiting actions"></div>
+   <span id="announce" class="visuallyHidden" role="status" aria-atomic="true"></span>
+  </div>
+  <div class="console">
+   <div class="line">
+    <label class="mono" for="preset">Preset</label><select id="preset"></select>
+    <button id="begin" class="solid">Start</button>
+   </div>
+   <div class="line progressLine">
+    <label for="amount" class="mono">Progress</label><input id="amount" type="range" min="0" max="100" value="0">
+    <button id="unknown" aria-pressed="true">Unknown</button><button id="stall">Stall</button>
+   </div>
+   <div class="line outcome">
+    <button id="succeed">Succeed</button><button id="fail">Fail</button>
+    <button id="cancelTask">Cancel</button><button id="retry">Retry</button>
+   </div>
+  </div>
+ </div>
+ <div class="extras">
+  <form id="localSearch" class="line">
+   <label for="query">Search 144 poses</label>
+   <input id="query" type="search" value="robot" placeholder="Character, action or beat" maxlength="60" required>
+   <button id="find" type="submit">Find</button>
+  </form>
+  <div class="line latest"><span id="lastEvent">Try a preset or search the local cast.</span><button id="late">Send late success</button></div>
+ </div>
+ <p id="matches" role="status" hidden></p>
+ <details><summary>Event history</summary><ol id="history"></ol></details>
+ <details><summary>JavaScript</summary><pre>&lt;div id="agent"&gt;&lt;/div&gt;
+&lt;p id="status" role="status"&gt;&lt;/p&gt;
+&lt;script src="./middle.js"&gt;&lt;/script&gt;</pre><pre id="taskCode"></pre></details>
+</section>
+<section id="sequence" class="studio" aria-label="Sequence editor" hidden>
+ <div class="editorTop">
+  <div class="line">
+   <label class="mono" for="loops">Repeat</label>
+   <select id="loops"><option value="1">Once</option><option value="2">Twice</option><option value="3">3 times</option><option value="5">5 times</option><option value="10">10 times</option><option value="forever">Forever</option></select>
+   <button id="addStep">+ Add step</button>
+  </div>
+  <div class="line"><button id="runSequence" class="solid">Run sequence</button><button id="cancelSequence" disabled>Cancel</button></div>
+ </div>
+ <div id="steps"></div>
+ <div class="line footnote"><span id="sequenceStatus" role="status" aria-atomic="true">Ready</span><span id="total"></span></div>
+ <details><summary>JavaScript</summary><pre>&lt;div id="agent"&gt;&lt;/div&gt;
+&lt;script src="./middle.js"&gt;&lt;/script&gt;</pre><pre id="sequenceCode"></pre></details>
 </section>
 <div class="lower">
 <div class="transport">
@@ -291,6 +459,8 @@ const additions=actions.slice(actions.indexOf('Searching'))
 let tour=actions
 let selected='Typing',solo='octo'
 const scenes={
+ sequence:()=>showing().map(k=>[k]),
+ events:()=>showing().map(k=>[k]),
  live:()=>showing().map(k=>[k]),
  compare:()=>showing().map(k=>[k,selected,22]),
  solo:()=>[[solo,selected,selected==='Typing'&&solo==='octo'?276:22]],
@@ -298,6 +468,8 @@ const scenes={
  tour:()=>showing().map(k=>[k,selected,8])
 }
 const hints={
+ sequence:'Set each duration in seconds, including the move into the pose. Run again to interrupt the current sequence. The final pose holds until you change it.',
+ events:'Start a preset to send events yourself. Retry, then send a late success to test an old reply. Find runs a real search on this device. Pausing the animation leaves the operation running.',
  live:'Choose an action for everyone, or use a character’s own menu. The button beside their name flips them left or right.',
  compare:'Choose an action, then select a beat under any character to see what the others are doing at that frame.',
  solo:'Choose a character and an action. Select a beat to pause there, then step through the motion with the arrows.',
@@ -330,6 +502,10 @@ function actor(kind,action,start,slot){
    showFacing()
    if(api)api.face(facing[kind])
    else draw()
+   if(studioMode()&&crew[0]?.kind===kind){
+     if(view==='sequence')describeScore()
+     else describeTask()
+   }
  }
  showFacing()
  function menu(values,display,current,title,change){
@@ -361,9 +537,10 @@ function actor(kind,action,start,slot){
  card.dataset.kind=kind
  card.append(host,label);$('stage').append(card)
  if(!action){
-   const initial=choices.get(kind)||'Idle'
+   const initial=studioMode()?'Idle':choices.get(kind)||'Idle'
    api=M.mount(host,kind,initial,{facing:facing[kind]})
    api.speed(Number($('speed').value))
+   if(studioMode())return studioActor(kind,api,host,label)
    const list=menu(actions,n=>n,initial,names[kind]+' action',n=>{api.set(n);choices.set(kind,n);mark()})
    label.append(list)
    return {kind,api,list}
@@ -417,7 +594,7 @@ function draw(){
  }
 }
 function loop(now){
- if(view==='live'||paused)return
+ if(view==='live'||studioMode()||paused)return
  const prev=Math.round(frame)
  if(last!==null){
    frame+=Math.min(100,now-last)*.06*Number($('speed').value)
@@ -436,13 +613,17 @@ function loop(now){
 }
 function pause(stop){
  paused=stop
+ if(view==='sequence'&&plays[0]?.active&&!edited){
+   const status=$('sequenceStatus')
+   status.textContent=status.textContent.split(' · Press Play')[0]+(paused?' · Press Play to advance':'')
+ }
  cancelAnimationFrame(id);last=null
  $('toggle').innerHTML=icons[paused?'play':'pause']
- if(view==='live')crew.forEach(c=>c.api.pause(paused))
+ if(view==='live'||studioMode())crew.forEach(c=>c.api.pause(paused))
  else if(!paused)id=requestAnimationFrame(loop)
 }
 function seek(n){
- if(view==='live')return
+ if(view==='live'||studioMode())return
  pause(true)
  frame=Math.max(0,Math.min(end,Math.round(n)));draw()
 }
@@ -468,6 +649,7 @@ function mark(){
 }
 function enter(mode,run=!reduce,keep=false){
  cancelAnimationFrame(id)
+ leaveStudio()
  for(const c of crew)c.api?.destroy()
  if(mode==='tour'&&!keep)selected=tour[0]
  if(mode==='solo'&&!keep){selected='Typing';solo=$('lineup').value==='new'?'alien':'octo'}
@@ -479,20 +661,22 @@ function enter(mode,run=!reduce,keep=false){
  $('size').hidden=group
  $('size').textContent=mode==='solo'?'Close-up':'Role swap'
  $('stage').classList.toggle('full',group&&showing().length===6)
- $('stage').classList.toggle('live',mode==='live')
+ $('stage').classList.toggle('live',mode==='live'||studioMode())
+ $('stage').classList.toggle('studioStage',studioMode())
  $('stage').classList.toggle('solo',mode==='solo')
  document.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===view)))
  $('stage').replaceChildren()
  $('stage').classList.toggle('duo',scenes[view]().length===2)
- $('scrub').hidden=view==='live'
+ $('scrub').hidden=view==='live'||studioMode()
  const preview=view==='tour'&&tour===additions
  $('newTour').setAttribute('aria-pressed',String(preview))
  $('hint').textContent=preview?'Playing the ten new actions. Pick an earlier action or press Play all to return to the full cast sequence.':hints[view]
- $('reset').lastElementChild.textContent=view==='live'?'Reset':'Replay'
- $('pad').hidden=view==='swap'
+ $('reset').lastElementChild.textContent=view==='live'||studioMode()?'Reset':'Replay'
+ $('pad').hidden=view==='swap'||studioMode()
  crew=scenes[view]().map(spec=>actor(...spec))
+ setStudio()
  mark()
- if(view!=='live'){
+ if(view!=='live'&&!studioMode()){
    if(!run&&view!=='swap')frame=crew[0].start+60
    draw()
  }
@@ -512,22 +696,311 @@ $('reset').onclick=()=>{
    choices.delete(c.kind)
    facing[c.kind]=M.defaultFacing[c.kind]
  }
- enter(view,view==='live'?!paused:true,view!=='tour')
+ if(view==='sequence'){score=defaults();$('loops').value='1'}
+ if(view==='events')$('preset').value='search'
+ enter(view,view==='live'||studioMode()?!paused:true,view!=='tour')
 }
 $('lineup').onchange=()=>{
  const before=frame
  enter(view,!paused,true)
- if(view!=='live'){frame=before;draw()}
+ if(view!=='live'&&!studioMode()){frame=before;draw()}
 }
 $('next').onclick=()=>seek(frame+1)
 $('back').onclick=()=>seek(frame-1)
 $('frame').oninput=e=>seek(Number(e.target.value))
 $('speed').onchange=e=>crew.forEach(c=>c.api?.speed(Number(e.target.value)))
 document.addEventListener('keydown',e=>{
- if(e.altKey||e.ctrlKey||e.metaKey||/BUTTON|INPUT|SELECT/.test(e.target.tagName))return
+ if(e.altKey||e.ctrlKey||e.metaKey||/BUTTON|INPUT|SELECT|SUMMARY/.test(e.target.tagName))return
  if(e.code==='Space'){e.preventDefault();pause(!paused)}
- if(view!=='live'&&['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();seek(frame+(e.key==='ArrowRight'?1:-1))}
+ if(view!=='live'&&!studioMode()&&['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();seek(frame+(e.key==='ArrowRight'?1:-1))}
 })
+// Both studio modes use actual mounts and share the ordinary transport.
+// Task and sequence handles live only for the current stage.
+const studioMode=()=>view==='sequence'||view==='events'
+let plays=[],jobs=[],previous=[],attempt=0,searchTerm=null
+let generation=0,edited=false
+const defaults=()=>['Searching','Reading','Typing','Approved'].map(action=>({action,ms:2000}))
+let score=defaults()
+function leaveStudio(){
+ generation++
+ plays=[];jobs=[];previous=[];attempt=0;searchTerm=null
+ for(const item of crew)item.observer?.disconnect()
+}
+function studioActor(kind,api,host,label){
+ const tag=el('span','mono',api.state)
+ label.append(tag)
+ const observer=new MutationObserver(()=>{
+   tag.textContent=api.state
+   if(view==='events'&&crew[0]?.api===api)highlight(api.state)
+ })
+ observer.observe(host.firstElementChild,{attributes:true,attributeFilter:['aria-label']})
+ return {kind,api,observer}
+}
+function setStudio(){
+ $('events').hidden=view!=='events'
+ $('sequence').hidden=view!=='sequence'
+ if(view==='events'){
+   $('history').replaceChildren()
+   $('lastEvent').textContent='Try a preset or search the local cast.'
+   $('announce').textContent=''
+   $('matches').hidden=true
+   showStatus()
+ }else if(view==='sequence'){
+   edited=false
+   drawScore()
+   sequenceState('Ready')
+ }
+}
+
+// The draft is independent of playback. Run again to interrupt the old take.
+function loopCount(){return $('loops').value==='forever'?Infinity:Number($('loops').value)}
+function sampleMount(){
+ const kind=crew[0].kind
+ return "const actor = MiddleManagement.mount(\n  document.querySelector('#agent'), '"+kind+"', 'Idle', { facing: '"+facing[kind]+"' }\n)\n"
+}
+function describeScore(){
+ const loops=loopCount()
+ const seconds=score.reduce((sum,step)=>sum+step.ms,0)/1000
+ $('total').textContent=+(seconds*(loops===Infinity?1:loops)).toFixed(2)+(loops===Infinity?' s / loop':' s at 1×')
+ $('sequenceCode').textContent=sampleMount()+'const play = actor.sequence([\n'+score.map(s=>"  { action: '"+s.action+"', ms: "+s.ms+" }").join(',\n')+'\n], { loops: '+loops+' })\n\n// play.cancel()\n// await play.finished'
+}
+function emphasize(i){
+ Array.from($('steps').children).forEach((row,j)=>{
+   if(j===i)row.setAttribute('aria-current','step')
+   else row.removeAttribute('aria-current')
+ })
+}
+function sequenceState(label){
+ const running=!!plays[0]?.active
+ $('cancelSequence').disabled=!running
+ $('runSequence').textContent=running?'Run again':'Run sequence'
+ $('sequenceStatus').textContent=label
+ if(!running)emphasize(-1)
+}
+function changed(){
+ describeScore()
+ edited=true
+ emphasize(-1)
+ sequenceState(plays[0]?.active?'Run again to apply edits':'Ready')
+}
+function drawScore(){
+ $('steps').replaceChildren()
+ score.forEach((step,i)=>{
+   const row=el('div','step'),line=el('div','line'),select=el('select')
+   const n=i+1
+   const button=(icon,text,key,disabled,click)=>{
+     const b=el('button','',icon)
+     b.title=text+' step '+n;b.setAttribute('aria-label',b.title)
+     b.dataset[key]='';b.disabled=disabled
+     b.onclick=click
+     line.append(b)
+   }
+   const relocate=delta=>{
+     const target=i+delta
+     score.splice(i,1)
+     if(delta)score.splice(target,0,step)
+     drawScore();changed()
+     $('steps').children[Math.min(target,score.length-1)].querySelector('select').focus({preventScroll:true})
+   }
+   line.append(el('span','mono',String(n).padStart(2,'0')))
+   button('←','Move earlier','earlier',i===0,()=>relocate(-1))
+   button('→','Move later','later',n===score.length,()=>relocate(1))
+   button('×','Remove','remove',score.length===1,()=>relocate(0))
+   select.setAttribute('aria-label','Step '+n+' action')
+   for(const action of actions)select.add(new Option(action,action))
+   select.value=step.action
+   select.onchange=()=>{step.action=select.value;changed()}
+   const seconds=el('label','seconds'),input=el('input')
+   input.type='number';input.min='0.1';input.max='600';input.step='0.1';input.required=true
+   input.value=step.ms/1000
+   input.setAttribute('aria-label','Step '+n+' duration in seconds')
+   input.oninput=()=>{
+     if(input.validity.valid){step.ms=Math.round(input.valueAsNumber*1000);changed()}
+   }
+   input.onchange=()=>{if(!input.validity.valid)input.value=step.ms/1000}
+   seconds.append(input,'seconds')
+   row.append(line,select,seconds);$('steps').append(row)
+ })
+ describeScore()
+}
+$('addStep').onclick=()=>{
+ score.push({action:'Idle',ms:2000});drawScore();changed()
+ $('steps').lastElementChild.querySelector('select').focus()
+}
+$('loops').onchange=changed
+$('runSequence').onclick=()=>{
+ const steps=score.map(step=>({...step})),loops=loopCount()
+ const token=++generation
+ edited=false
+ function onStep({index,iteration,action}){
+   if(token!==generation||edited)return
+   emphasize(index)
+   $('sequenceStatus').textContent='Pass '+iteration+' · Step '+(index+1)+' of '+steps.length+' · '+action
+ }
+ plays=crew.map(({api},i)=>api.sequence(steps,{loops,onStep:i===0?onStep:undefined}))
+ sequenceState($('sequenceStatus').textContent)
+ if(paused)$('sequenceStatus').textContent+=' · Press Play to advance'
+ plays[0].finished.then(reason=>{
+   if(token===generation)sequenceState(reason==='completed'?'Completed':'Cancelled')
+ })
+}
+$('cancelSequence').onclick=()=>plays.forEach(play=>play.cancel())
+
+// App events. Each callback captures a particular attempt, never a mutable
+// "latest job" variable. Older replies can be deliberately replayed below.
+const presetOrder=['search','ai','upload','download','install','connect','auth','payment','save','image','empty','offline','404','500']
+for(const key of presetOrder)$('preset').add(new Option(M.presets[key].title,key))
+function logEvent(message){
+ $('lastEvent').textContent=message
+ const history=$('history')
+ history.prepend(el('li','',message))
+ if(history.children.length>30)history.lastChild.remove()
+}
+function highlight(action){
+ for(const span of $('trail').children){
+   if(span.textContent===action)span.setAttribute('aria-current','step')
+   else span.removeAttribute('aria-current')
+ }
+}
+function showStatus(s){
+ const preset=$('preset').value,recipe=M.presets[preset]
+ const phase=s?.phase||'ready',pct=s?.progress??null
+ const active=phase==='running'||phase==='stalled'
+ const local=searchTerm!==null
+ const title=s?.label||(preset==='search'?'Start a search':recipe.title)
+ $('eventStatus').dataset.phase=phase
+ $('eventStatus').textContent=title
+ $('phase').textContent=phase
+ $('attempt').textContent=attempt?'Request '+String(attempt).padStart(2,'0'):'No request'
+ $('percent').textContent=pct===null?'':pct+'%'
+ if(active&&pct===null)$('meter').removeAttribute('value')
+ else $('meter').value=pct??0
+ $('meter').hidden=!active&&pct===null
+ $('meter').setAttribute('aria-label',title)
+ $('amount').value=pct??0
+ $('unknown').setAttribute('aria-pressed',String(pct===null))
+ $('stall').textContent=phase==='stalled'?'Resume':'Stall'
+ for(const id of ['succeed','fail','stall','amount','unknown'])$(id).disabled=!active||local
+ $('cancelTask').disabled=!active
+ $('retry').disabled=!attempt
+ $('late').disabled=!previous.length
+ $('late').title=previous.length?'Replay a result from request '+(attempt-1):'Retry a request to test a late reply'
+ $('begin').textContent=active?'Restart':'Start'
+ const trail=phase==='succeeded'?recipe.success:phase==='failed'?recipe.failure:
+   phase==='cancelled'?['Idle']:phase==='stalled'?[recipe.stalled]:
+   pct===null?recipe.steps.map(t=>t.action):recipe.progress.map(t=>t.action)
+ $('trail').replaceChildren(...trail.map(action=>el('span','',action)))
+ if(s){
+   highlight(s.action)
+   // Announce meaningful changes, not each percent or frame.
+   const milestone=active&&pct!==null?' · '+(Math.floor(pct/10)*10)+'%':''
+   const message=title+milestone
+   if($('announce').textContent!==message)$('announce').textContent=message
+ }
+ describeTask()
+}
+function describeTask(){
+ $('taskCode').textContent=sampleMount()+`const label = document.querySelector('#status')
+const job = actor.task('${$('preset').value}', {
+  onChange: status => {
+    label.textContent = status.label
+  }
+})
+
+// Connect these calls to your operation's callbacks.
+const onProgress = percent => job.progress(percent)
+const onStall = () => job.stall()
+const onSuccess = () => job.succeed()
+const onFailure = () => job.fail()
+const onCancel = () => job.cancel()`
+}
+function broadcast(list,method,...args){for(const job of list)job[method](...args)}
+function begin(retry=false,term=null){
+ const old=jobs
+ previous=old
+ searchTerm=term
+ attempt++
+ const preset=$('preset').value
+ $('matches').hidden=true
+ // retry() reuses this listener. Only the active request can emit further
+ // changes. Its predecessor may report interruption during this handoff.
+ const onChange=status=>{
+   if(view!=='events'||['interrupted','destroyed'].includes(status.phase))return
+   showStatus(status)
+   const detail=status.progress===null?'':(' · '+status.progress+'%')
+   if(!searchTerm||status.progress===null||status.progress%25===0||status.phase!=='running')
+     logEvent('#'+attempt+' · '+status.label+detail+(status.label===status.action?'':' · '+status.action))
+ }
+ jobs=crew.map(({api},i)=>retry?old[i].retry():api.task(preset,{onChange:i===0?onChange:undefined}))
+ if(term!==null){
+   const work=searchCatalog(jobs,term)
+   broadcast(jobs,'track',work)
+ }
+}
+function clearJobs(){
+ for(const c of crew)c.api.set('Idle')
+ jobs=[];previous=[];attempt=0;searchTerm=null
+ setStudio()
+}
+$('preset').onchange=clearJobs
+$('begin').onclick=()=>begin()
+$('retry').onclick=()=>begin(true,searchTerm)
+$('cancelTask').onclick=()=>broadcast(jobs,'cancel')
+$('succeed').onclick=()=>broadcast(jobs,'succeed')
+$('fail').onclick=()=>broadcast(jobs,'fail')
+$('stall').onclick=()=>{
+ const state=jobs[0].status
+ if(state.phase==='stalled')broadcast(jobs,'progress',state.progress)
+ else broadcast(jobs,'stall')
+}
+$('amount').oninput=e=>broadcast(jobs,'progress',+e.target.value)
+$('unknown').onclick=()=>broadcast(jobs,'progress',null)
+$('late').onclick=()=>{
+ broadcast(previous,'succeed')
+ const message='Late success from #'+(attempt-1)+' ignored. Request #'+attempt+' is '+jobs[0].status.phase+'.'
+ logEvent(message);$('announce').textContent=message
+}
+
+// A real local operation. Render and index one pose per animation frame to
+// keep the page responsive. Counts come from completed work, never a timer.
+function searchCatalog(batch,term){
+ const signal=batch[0].signal
+ const catalog=M.characters.flatMap(kind=>actions.map(action=>({kind,action})))
+ return new Promise((resolve,reject)=>{
+   let frameId=0,index=0
+   const results=[]
+   function abort(){
+     cancelAnimationFrame(frameId)
+     reject(signal.reason)
+   }
+   function scan(){
+     try{
+       const {kind,action}=catalog[index]
+       const svg=M.frameSVG(kind,action)
+       const parts=Array.from(svg.matchAll(/data-part="([^"]+)"/g),m=>m[1])
+       const words=[names[kind],action,...M.actions[action],...parts].join(' ').toLowerCase()
+       if(term.split(/\s+/).every(word=>words.includes(word)))results.push(names[kind]+' '+action)
+       index++
+       if(index%6===0)broadcast(batch,'progress',Math.floor(index*100/catalog.length),'Searching the cast')
+       if(index<catalog.length){frameId=requestAnimationFrame(scan);return}
+       signal.removeEventListener('abort',abort)
+       $('matches').textContent=results.length?results.length+' match'+(results.length===1?'':'es')+' · '+results.slice(0,6).join(', ')+(results.length>6?' …':''):'No matches. Try robot, coffee or reading.'
+       $('matches').hidden=false
+       resolve(results)
+     }catch(err){signal.removeEventListener('abort',abort);reject(err)}
+   }
+   signal.addEventListener('abort',abort,{once:true})
+   frameId=requestAnimationFrame(scan)
+ })
+}
+$('localSearch').onsubmit=e=>{
+ e.preventDefault()
+ const term=$('query').value.trim().toLowerCase()
+ if(!term){$('query').focus();return}
+ $('preset').value='search'
+ begin(false,term)
+}
+
 const hash=location.hash.slice(1)
 if(Object.hasOwn(groups,hash))$('lineup').value=hash
 if(hash==='v6'){

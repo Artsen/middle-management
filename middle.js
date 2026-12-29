@@ -6055,11 +6055,277 @@ function transitionSVG(kind,from,to,p,seconds=p*duration,{facing=defaultFacing[k
  const body=paint(kind,sample(path,clamp(p)*path.total),seconds)
  return root+orient(kind,body,direction(facing))+'</svg>'
 }
+// Elapsed time only changes the performance. Even 100% can still be awaiting
+// confirmation from the host. Only an explicit outcome plays the ending.
+function taskPreset(title,label,steps,progress,stalled,success,failure){
+ const freeze=Object.freeze
+ return freeze({
+   title,label,
+   steps:freeze(steps.map(([action,ms])=>freeze({action,ms}))),
+   progress:freeze(progress.map(([at,action])=>freeze({at,action}))),
+   stalled,
+   success:freeze([...success.slice(1),'Idle']),failure:freeze([...failure.slice(1),'Idle']),
+   done:success[0],failed:failure[0]
+ })
+}
+const presets=Object.freeze({
+ search:taskPreset('Search','Searching',
+   [['Searching',2200],['Thinking',2400],['Worried',2400],['Panicking',2000]],
+   [[0,'Searching'],[50,'Reading'],[85,'Thinking']],'Worried',
+   ['Search complete','Relieved','Approved'],['Search failed','Error','Facepalm']),
+ ai:taskPreset('AI request','Waiting for a response',
+   [['Listening',1800],['Thinking',3200],['Watch',2200]],
+   [[0,'Listening'],[15,'Thinking'],[55,'Typing'],[90,'Writing']],'Worried',
+   ['Response ready','Talking','Approved'],['Request failed','Confused','Error']),
+ upload:taskPreset('Upload','Uploading file',
+   [['Typing',2400],['Watch',2600],['Waiting',2000]],
+   [[0,'Typing'],[25,'Writing'],[90,'Watch']],'Worried',
+   ['Upload complete','Relieved','Approved'],['Upload failed','Error','Rejected']),
+ download:taskPreset('Download','Downloading file',
+   [['Listening',2000],['Watch',2600],['Waiting',2000]],
+   [[0,'Listening'],[25,'Reading'],[90,'Watch']],'Confused',
+   ['Download ready','Reading','Approved'],['Download failed','Error','Facepalm']),
+ install:taskPreset('Installation','Installing',
+   [['Reading',2400],['Typing',3000],['Experiment',2200]],
+   [[0,'Reading'],[20,'Typing'],[70,'Experiment'],[95,'Watch']],'Worried',
+   ['Installation complete','Celebrating','Approved'],['Installation failed','Error','Crying']),
+ connect:taskPreset('Connection','Connecting',
+   [['Searching',2000],['Listening',3000],['Watch',2000]],
+   [[0,'Searching'],[35,'Listening'],[80,'Talking']],'Confused',
+   ['Connected','Talking','Approved'],['Connection failed','Error','Worried']),
+ auth:taskPreset('Sign in','Checking credentials',
+   [['Typing',1800],['Reading',2400],['Waiting',2000]],
+   [[0,'Typing'],[40,'Reading'],[80,'Thinking']],'Watch',
+   ['Signed in','Approved'],['Sign-in failed','Rejected']),
+ payment:taskPreset('Payment','Processing payment',
+   [['Reading',2200],['Thinking',2600],['Waiting',2000]],
+   [[0,'Reading'],[40,'Thinking'],[80,'Waiting']],'Watch',
+   ['Payment confirmed','Approved'],['Payment failed','Rejected']),
+ save:taskPreset('Save','Saving changes',
+   [['Writing',2600],['Watch',2200]],
+   [[0,'Writing'],[75,'Reading']],'Worried',
+   ['Changes saved','Approved'],['Save failed','Error','Worried']),
+ image:taskPreset('Image generation','Generating image',
+   [['Thinking',2000],['Experiment',3600],['Watch',2000]],
+   [[0,'Thinking'],[20,'Experiment'],[85,'Searching']],'Confused',
+   ['Image ready','Celebrating'],['Image generation failed','Facepalm','Error']),
+ empty:taskPreset('Empty results','No results',
+   [['Confused',2400],['Searching',2400],['Waiting',2000]],
+   [[0,'Searching'],[60,'Reading']],'Watch',
+   ['Results found','Relieved','Approved'],['Search failed','Confused','Rejected']),
+ offline:taskPreset('Offline recovery','Offline',
+   [['Worried',2200],['Searching',3000],['Sleeping',2200]],
+   [[0,'Searching'],[55,'Listening']],'Waiting',
+   ['Back online','Waking','Relieved'],['Reconnection failed','Worried','Sleeping']),
+ '404':taskPreset('404 · Not found','Page not found',
+   [['Searching',2400],['Confused',2600],['Waiting',2000]],
+   [[0,'Searching'],[65,'Reading']],'Watch',
+   ['Page found','Relieved','Approved'],['Page still missing','Confused','Facepalm']),
+ '500':taskPreset('500 · Server error','Server error',
+   [['Error',2400],['Facepalm',2200],['Waiting',2000]],
+   [[0,'Typing'],[55,'Experiment'],[90,'Watch']],'Worried',
+   ['Service restored','Relieved','Celebrating'],['Service unavailable','Error','Rejected'])
+})
+
+// One owner per actor. Both the animation and these timelines use the same
+// scaled clock. There are no setTimeouts left behind by a superseded request.
+function conductor(kind,move,isPaused){
+ let owner=null,timeline=null,disposed=false
+ function checkOptions(signal,callback){
+   if(disposed)throw Error('This actor was destroyed.')
+   if(signal!==undefined&&(!signal||typeof signal.aborted!=='boolean'||
+     typeof signal.addEventListener!=='function'||typeof signal.removeEventListener!=='function'))
+     throw TypeError('Expected an AbortSignal.')
+   if(callback!==undefined&&typeof callback!=='function')throw TypeError('Expected a callback.')
+ }
+ // User observers run synchronously. Report errors like DOM listeners, so a
+ // throwing observer cannot strand an abort listener or a replacement task.
+ function notifyObserver(callback,event){
+   if(!callback)return
+   try{callback(event)}
+   catch(err){
+     if(typeof reportError==='function')reportError(err)
+     else queueMicrotask(()=>{throw err})
+   }
+ }
+ function claim(next){
+   const prior=owner
+   owner=next;timeline=null
+   prior?.stop('interrupted')
+   // A listener on the old request can synchronously start a newer one.
+   return owner===next&&!disposed
+ }
+ function manual(name){
+   const next=getName(kind,name)
+   if(disposed)return
+   // Even a manual change needs an identity while interruption handlers run.
+   if(claim({stop(){}})){owner=null;move(next,true)}
+ }
+ function destroy(){
+   disposed=true
+   const prior=owner
+   owner=timeline=null
+   prior?.stop('destroyed')
+ }
+ function play(steps,loops,notify,complete){
+   const track={index:0,iteration:1,left:0,advance(){
+     if(++track.index===steps.length){
+       if(track.iteration===loops){
+         timeline=null
+         complete?.()
+         return
+       }
+       track.index=0;track.iteration++
+     }
+     show()
+   }}
+   function show(){
+     const {action,ms}=steps[track.index]
+     track.left=ms
+     move(action)
+     notifyObserver(notify,{action,index:track.index,iteration:track.iteration})
+   }
+   timeline=track
+   show()
+ }
+ function tick(seconds,animate){
+   let remaining=seconds*1000
+   // Split a late frame at the step boundary, so the next move originates
+   // from the right sample and the leftover time is carried into that move.
+   for(let i=0;timeline&&remaining+1e-7>=timeline.left&&i<1000;i++){
+     const track=timeline
+     const slice=Math.min(remaining,track.left)
+     animate(slice/1000)
+     remaining-=slice
+     track.advance()
+     if(disposed||isPaused())return
+     if(timeline!==track)break
+   }
+   if(timeline){
+     // Bound work for pathological playback rates and sub-frame loops.
+     remaining=Math.min(remaining,timeline.left)
+     timeline.left-=remaining
+   }
+   animate(remaining/1000)
+ }
+ function sequence(steps,{loops=1,signal,onStep}={}){
+   checkOptions(signal,onStep)
+   if(!Array.isArray(steps)||!steps.length)throw TypeError('Provide at least one step.')
+   if(loops!==Infinity&&(!Number.isSafeInteger(loops)||loops<1))
+     throw RangeError('Loops must be a positive integer or Infinity.')
+   const list=Array.from(steps,s=>{
+     const {action,ms}=typeof s==='string'?{action:s,ms:2000}:s
+     if(!Number.isFinite(ms)||ms<1)throw RangeError('Each step needs a duration of at least 1 ms.')
+     return {action:getName(kind,action),ms}
+   })
+   let active=true,resolve
+   const finished=new Promise(done=>{resolve=done})
+   const slot={stop}
+   function stop(reason){
+     if(!active)return
+     active=false
+     signal?.removeEventListener('abort',cancel)
+     if(owner===slot){
+       owner=timeline=null
+       if(reason==='cancelled')move('Idle')
+     }
+     resolve(reason)
+   }
+   function cancel(){stop('cancelled')}
+   if(claim(slot)){
+     if(signal?.aborted)cancel()
+     else{
+       signal?.addEventListener('abort',cancel,{once:true})
+       play(list,loops,onStep,()=>stop('completed'))
+     }
+   }
+   return {cancel,finished,get active(){return active}}
+ }
+ function task(preset,options={}){
+   const {signal,onChange,label}=options
+   checkOptions(signal,onChange)
+   if(typeof preset!=='string'||!Object.hasOwn(presets,preset))throw RangeError('Unknown preset.')
+   const recipe=presets[preset],base=label??recipe.label
+   const controller=new AbortController()
+   const slot={stop:finish}
+   let active=true,status
+   function publish(phase,action,progress,label){
+     status=Object.freeze({preset,phase,action,progress,label})
+     notifyObserver(onChange,status)
+   }
+   function wait(message){
+     play(recipe.steps,1,({action,index})=>publish('running',action,null,index?status.label:message))
+   }
+   function progress(percent,message=base){
+     if(!active)return
+     if(percent===null){
+       if(status.progress===null&&status.phase==='running'){
+         if(message!==status.label)publish('running',status.action,null,message)
+       }else wait(message)
+       return
+     }
+     if(!Number.isFinite(percent)||percent<0||percent>100)
+       throw RangeError('Progress must be a percentage from 0 to 100, or null.')
+     timeline=null
+     const {action}=recipe.progress.findLast(step=>percent>=step.at)
+     move(action)
+     publish('running',action,percent,message)
+   }
+   function stall(message='Waiting for progress'){
+     if(!active)return
+     timeline=null
+     move(recipe.stalled)
+     publish('stalled',recipe.stalled,status.progress,message)
+   }
+   function finish(phase,message){
+     if(!active)return
+     active=false
+     signal?.removeEventListener('abort',cancel)
+     const success=phase==='succeeded'
+     let action=status?.action??'Idle'
+     if(success||phase==='failed'){
+       const ending=success?recipe.success:recipe.failure
+       action=isPaused()?(success?'Approved':'Error'):ending[0]
+       timeline=null
+       if(isPaused())move(action)
+       else play(ending.map(action=>({action,ms:1750})),1)
+       message??=success?recipe.done:recipe.failed
+     }else if(phase==='cancelled'){
+       timeline=null;action='Idle';move(action)
+     }
+     const text=message??(phase[0].toUpperCase()+phase.slice(1))
+     try{publish(phase,action,status?.progress??null,text)}
+     finally{if(!success&&phase!=='failed')controller.abort()}
+   }
+   function cancel(){finish('cancelled')}
+   function succeed(message){finish('succeeded',message)}
+   function fail(message){finish('failed',message)}
+   function track(promise){
+     if(!promise||typeof promise.then!=='function')throw TypeError('Expected a promise.')
+     Promise.resolve(promise).then(()=>succeed(),err=>err?.name==='AbortError'?cancel():fail())
+   }
+   function retry(){
+     if(disposed||owner!==slot)throw Error('Only the current task can retry.')
+     return task(preset,{signal,onChange,label})
+   }
+   if(claim(slot)){
+     if(signal?.aborted)cancel()
+     else{
+       signal?.addEventListener('abort',cancel,{once:true})
+       wait(base)
+     }
+   }
+   return {progress,stall,succeed,fail,cancel,retry,track,signal:controller.signal,
+     get active(){return active},get status(){return status}}
+ }
+ return {tick,manual,destroy,sequence,task}
+}
+
 function mount(el,kind,initial='Idle',{facing=defaultFacing[kind]}={}){
  let state=getName(kind,initial),position={n:state},path=null,elapsed=0
  direction(facing)
  let t=0,prev=null,rate=1,dead=false,id=0,lastFrame=''
- let typed=0,tail=0
+ let typed=0,tail=0,lastLabel=null
  let paused=typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches
  el.innerHTML=root+'</svg>'
  const svg=el.firstElementChild||el.firstChild
@@ -6067,12 +6333,11 @@ function mount(el,kind,initial='Idle',{facing=defaultFacing[kind]}={}){
    const body=paint(kind,position,stableFrame(t*60)/60)
    const output=kind==='robot'?body+sweatAt(tail||sweatFrame(typed)):body
    if(output!==lastFrame){svg.innerHTML=orient(kind,output,facing);lastFrame=output}
-   svg.setAttribute('aria-label',kind+' '+state)
+   if(state!==lastLabel){svg.setAttribute('aria-label',kind+' '+state);lastLabel=state}
  }
- function loop(now){
-   if(dead||paused)return
-   const dt=prev===null?0:min(.10,max(0,now-prev)/1000)*rate
-   t+=dt;prev=now
+ const control=conductor(kind,move,()=>paused)
+ function animate(dt){
+   t+=dt
    let heldDt=dt
    if(path){
      elapsed+=dt;position=sample(path,elapsed)
@@ -6087,15 +6352,23 @@ function mount(el,kind,initial='Idle',{facing=defaultFacing[kind]}={}){
        if(tail>=51||tail<=0)tail=0
      }
    }
-   render();id=requestAnimationFrame(loop)
+ }
+ function loop(now){
+   if(dead||paused)return
+   id=0
+   const dt=prev===null?0:min(.10,max(0,now-prev)/1000)*rate
+   prev=now
+   try{control.tick(dt,animate)}
+   finally{
+     if(!dead&&!paused&&!id){render();id=requestAnimationFrame(loop)}
+   }
  }
  function pause(stop=true){
    paused=!!stop;cancelAnimationFrame(id);prev=null
    if(!paused&&!dead)id=requestAnimationFrame(loop)
  }
- function set(name){
-   const next=getName(kind,name)
-   if(dead||next===state)return
+ function move(next,manual=false){
+   if(dead||(next===state&&(manual||!paused||!path)))return
    path=paused?null:plan(kind,position,next)
    if(kind==='robot'){
      if(!path)tail=0
@@ -6116,9 +6389,9 @@ function mount(el,kind,initial='Idle',{facing=defaultFacing[kind]}={}){
    svg.innerHTML=orient(kind,lastFrame,facing)
  }
  function speed(v){if(Number.isFinite(v)&&v>0)rate=v}
- function destroy(){pause();dead=true;svg.remove()}
+ function destroy(){pause();dead=true;svg.remove();control.destroy()}
  render();pause(paused)
- return {set,face,pause,speed,destroy,get state(){return state},get facing(){return facing}}
+ return {set:control.manual,sequence:control.sequence,task:control.task,face,pause,speed,destroy,get state(){return state},get facing(){return facing}}
 }
-return {mount,frameSVG,transitionSVG,route,canAnimate,duration,states,pairs,characters,actions,cues,beatAt,defaultFacing}
+return {mount,frameSVG,transitionSVG,route,canAnimate,duration,states,pairs,characters,actions,cues,beatAt,defaultFacing,presets}
 })()

@@ -1,7 +1,10 @@
 // Compile only. Exercise the public package entry point as a consumer would.
 import M, {
   mount, frameSVG, transitionSVG, route, canAnimate, duration, states,
-  pairs, characters, actions, cues, beatAt,
+  pairs, characters, actions, cues, beatAt, presets,
+  type Playback, type PlaybackResult, type Preset, type PresetDefinition,
+  type SequenceOptions, type SequenceStep, type StepEvent, type TimedStep,
+  type Task, type TaskOptions, type TaskStatus,
   type Action, type Actor, type API, type Beat, type Character, type Facing, defaultFacing
 } from '@artsen/middle-management'
 
@@ -37,6 +40,69 @@ const celebration: number = cues('octo', 'Celebrating').shower
 const newAction: Action = 'Facepalm'
 actor.set(newAction)
 actor.set('searching')
+
+const controller = new AbortController()
+const step: TimedStep = { action: 'Reading', ms: 1500 }
+const steps: readonly SequenceStep[] = ['Searching', step, 'Idle']
+const sequenceOptions: SequenceOptions = {
+  loops: Infinity,
+  signal: controller.signal,
+  onStep({ index, iteration, action }: StepEvent) {
+    const message: string = [index + 1, iteration, actions[action].length].join('/')
+  }
+}
+const playback: Playback = actor.sequence(steps, sequenceOptions)
+const pending: Promise<PlaybackResult> = playback.finished
+if (playback.active) playback.cancel()
+actor.sequence(['Waking', { action: 'Typing', ms: 2350 }], { loops: 2 })
+const preset: Preset = 'search'
+const definition: PresetDefinition = presets[preset]
+const recovery: Action = api.presets['404'].success[0]
+const threshold: number = M.presets.upload.progress[0].at
+actor.sequence(definition.steps)
+
+const options: TaskOptions = {
+  label: 'Searching drafts',
+  signal: controller.signal,
+  onChange(status) {
+    const value: number | null = status.progress
+    const phase: TaskStatus['phase'] = status.phase
+    const label: string = status.label
+    const action: Action = status.action
+    const key: Preset = status.preset
+  }
+}
+const task: Task = actor.task(preset, options)
+const signal: AbortSignal = task.signal
+task.progress(30, '3 of 10')
+task.stall()
+task.progress(null)
+if (task.active) task.fail('Failed to load drafts')
+const retry: Task = task.retry()
+retry.track(Promise.resolve(['a', 'b']))
+retry.succeed()
+actor.task('500').cancel()
+
+// @ts-expect-error Unknown action.
+actor.sequence(['Resuming'])
+// @ts-expect-error A timed step needs milliseconds.
+actor.sequence([{ action: 'Reading' }])
+// @ts-expect-error Pass a numeric loop count or Infinity.
+actor.sequence(['Idle'], { loops: true })
+// @ts-expect-error Completion is observed through the promise.
+playback.active = false
+// @ts-expect-error A preset uses its key, not the action name.
+actor.task('Searching')
+// @ts-expect-error The percentage must be a number or null.
+task.progress('90%')
+// @ts-expect-error A task observes an operation already in progress.
+task.track(() => Promise.resolve(0))
+// @ts-expect-error An observed snapshot cannot be modified.
+task.status.phase = 'failed'
+// @ts-expect-error Progress mappings are immutable.
+presets.download.progress[0].at = 85
+// @ts-expect-error Action arrays are immutable.
+presets.ai.success.push('Celebrating')
 actor.destroy()
 
 // @ts-expect-error Character IDs are lowercase.

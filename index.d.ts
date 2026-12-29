@@ -54,6 +54,83 @@ export interface FacingOptions {
 }
 export declare const defaultFacing: Readonly<Record<Character, Facing>>
 
+export interface TimedStep {
+  readonly action: Action
+  /** Milliseconds of playback time, including the transition. Minimum 1. */
+  readonly ms: number
+}
+/** A bare action occupies 2,000 ms. */
+export type SequenceStep = Action | TimedStep
+export interface StepEvent {
+  readonly action: Action
+  /** Zero-based index within the sequence. */
+  readonly index: number
+  /** One-based pass through the sequence. */
+  readonly iteration: number
+}
+export interface SequenceOptions {
+  /** Total passes. Defaults to one. Use Infinity for continuous playback. */
+  loops?: number
+  signal?: AbortSignal
+  onStep?: (step: StepEvent) => void
+}
+export type PlaybackResult = 'completed' | 'cancelled' | 'interrupted' | 'destroyed'
+export interface Playback {
+  readonly active: boolean
+  readonly finished: Promise<PlaybackResult>
+  /** Stop this sequence and return to Idle if still active. */
+  cancel(): void
+}
+
+export interface PresetDefinition {
+  readonly title: string
+  readonly label: string
+  readonly steps: readonly TimedStep[]
+  readonly progress: readonly { readonly at: number, readonly action: Action }[]
+  readonly stalled: Action
+  readonly success: readonly Action[]
+  readonly failure: readonly Action[]
+  readonly done: string
+  readonly failed: string
+}
+/** Read-only event mappings available on every character. */
+export declare const presets: Readonly<Record<
+  'search' | 'ai' | 'upload' | 'download' | 'install' | 'connect' | 'auth' |
+  'payment' | 'save' | 'image' | 'empty' | 'offline' | '404' | '500',
+  PresetDefinition
+>>
+export type Preset = keyof typeof presets
+export interface TaskStatus {
+  readonly preset: Preset
+  readonly phase: 'running' | 'stalled' | 'succeeded' | 'failed' | 'cancelled' | 'interrupted' | 'destroyed'
+  readonly action: Action
+  /** Application-reported percentage, or null when the total is unknown. */
+  readonly progress: number | null
+  readonly label: string
+}
+export interface TaskOptions {
+  signal?: AbortSignal
+  label?: string
+  /** Called synchronously with the initial status and each change. */
+  onChange?: (status: TaskStatus) => void
+}
+export interface Task {
+  readonly active: boolean
+  readonly status: TaskStatus
+  /** Pass to abortable work to stop it on cancellation, replacement or teardown. */
+  readonly signal: AbortSignal
+  /** Report 0–100 or pass null to resume indeterminate playback. */
+  progress(percent: number | null, label?: string): void
+  stall(label?: string): void
+  succeed(label?: string): void
+  fail(label?: string): void
+  cancel(): void
+  /** Start a fresh attempt with the same preset and options. */
+  retry(): Task
+  /** Observe an existing operation. Keep the original promise to consume its value. */
+  track(promise: PromiseLike<unknown>): void
+}
+
 export interface Actor {
   readonly facing: Facing
   /** Mirror the current frame immediately without restarting playback. */
@@ -62,6 +139,10 @@ export interface Actor {
   readonly state: Action
   /** Redirect from the current sample. While paused, show the target immediately. */
   set<S extends string>(action: Input<S>): void
+  /** Play a nonempty list on this actor's animation clock. */
+  sequence(steps: readonly SequenceStep[], options?: SequenceOptions): Playback
+  /** Start an event-driven status display for one operation. */
+  task(preset: Preset, options?: TaskOptions): Task
   /** Omit the argument to pause. Pass false to resume. */
   pause(stop?: boolean): void
   /** Positive, finite playback multiplier. */
@@ -104,6 +185,7 @@ export declare function beatAt<S extends string>(
 ): Beat<Canonical<S>> | 'rest'
 
 export interface API {
+  presets: typeof presets
   defaultFacing: typeof defaultFacing
   mount: typeof mount
   frameSVG: typeof frameSVG

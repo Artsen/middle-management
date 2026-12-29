@@ -1,8 +1,8 @@
 {
   "name": "@artsen/middle-management",
-  "version": "6.0.0",
+  "version": "6.1.0",
   "private": true,
-  "description": "Six SVG characters, 24 actions and 144 loops for loading indicators, app status and AI workflows. Zero runtime dependencies.",
+  "description": "Six animated SVG characters, 24 actions, custom sequences and 14 presets for loading and app events. Zero runtime dependencies.",
   "author": "John Crafts",
   "license": "UNLICENSED",
   "repository": {
@@ -29,10 +29,11 @@
   "sideEffects": ["./middle.js"],
   "scripts": {
     "build": "node scripts/build.cjs",
-    "test": "node checks/entries.mjs && node checks/facing.cjs && node checks/verify.cjs && node checks/routes.cjs && node checks/hinge.cjs && node checks/width.cjs",
+    "test": "node checks/events.cjs && node checks/entries.mjs && node checks/facing.cjs && node checks/verify.cjs && node checks/routes.cjs && node checks/hinge.cjs && node checks/width.cjs",
     "test:types": "tsc --noEmit --strict --module nodenext --target es2022 checks/types.mts",
     "test:art": "node checks/verify.cjs --full --clip && node checks/contacts.cjs && node checks/continuity.cjs && node checks/cycles.cjs && node checks/bounds.cjs",
-    "test:browser": "node checks/player.cjs && node checks/player.cjs dist/middle-management.html && node checks/request.cjs && node checks/request.cjs dist/request.html",
+    "test:studio": "node checks/studio.cjs && node checks/studio.cjs dist/middle-management.html",
+    "test:browser": "npm run test:studio && node checks/player.cjs && node checks/player.cjs dist/middle-management.html && node checks/request.cjs && node checks/request.cjs dist/request.html",
     "test:docs": "node scripts/badges.cjs --check && node checks/docs.cjs",
     "test:pack": "node checks/pack.cjs",
     "check": "npm run build && npm test && npm run test:types && npm run test:art && npm run test:browser && npm run test:docs && npm run test:pack",
