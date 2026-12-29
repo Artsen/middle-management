@@ -104,17 +104,21 @@ Start in [Configure](docs/gallery.md#configure) and choose the smallest build th
 - [x] Update the public README, contribution guide and security policy.
 - [x] Confirm anonymous access to the repository, release and documentation.
 - [x] Verify secret scanning, push protection and the required main-branch CI check.
-- [ ] Publish the versioned package and validate the [trusted publishing workflow](.github/workflows/publish.yml) with npm.
+- [x] Publish the versioned package and validate the [trusted publishing workflow](.github/workflows/publish.yml) with npm.
 - [x] Test version-pinned jsDelivr browser imports from GitHub and npm.
-- [ ] Verify the [live playground](https://middle-management.johncrafts.com/) and documentation on desktop and mobile.
+- [x] Verify the [live playground](https://middle-management.johncrafts.com/) and documentation on desktop and mobile.
 - [x] Install the tarball into an independent consumer. Exercise both module formats and the three bindings.
-- [ ] Verify the project on [JohnCrafts.com](https://johncrafts.com/).
+- [x] Verify the [Middle Management project entry](https://johncrafts.com/projects/#middle-management) on JohnCrafts.com.
 
 ### Verification record
 
 [8.1.0](https://github.com/Artsen/middle-management/releases/tag/v8.1.0) passed [CI on main](https://github.com/Artsen/middle-management/actions/runs/52625651267). All six public release downloads matched the tested files. The npm tarball and the GitHub archive were byte-identical. Both jsDelivr origins served the six character scripts and the full library. All 14 scripts rendered in Chromium.
 
+[8.1.1](https://github.com/Artsen/middle-management/releases/tag/v8.1.1) passed [CI](https://github.com/Artsen/middle-management/actions/runs/52628801386) and [published to npm through GitHub Actions](https://github.com/Artsen/middle-management/actions/runs/52628906655). The [npm provenance record](https://registry.npmjs.org/-/npm/v1/attestations/middle-management@8.1.1) identifies the release build. Only the README and package metadata changed in the npm archive.
+
 GitHub requires pull requests and an up-to-date **Library, artwork and offline demos** check on main, including for administrators. Secret scanning, push protection and private vulnerability reporting are enabled. The npm environment accepts only protected branches. See [release checks](CONTRIBUTING.md#release-checks) for the publication procedure.
+
+The [playground](https://middle-management.johncrafts.com/) passed the four event demos, deep links, character selection, facing and code export in Chromium at 390 × 844 with touch and reduced motion and at 1440 × 1000 with animation. The public README and API reference fit both widths. The project card links to the live playground and source.
 
 **Compatibility** — The six single-character distributions matched the full renderer on 20,088 samples. The default drawings and transitions matched v8.0.0 on 261,900 samples. To repeat the historical check, run `node checks/compare-v6.cjs /path/to/v8.0.0/middle.js --v8`.
 
