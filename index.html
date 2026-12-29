@@ -723,7 +723,7 @@ footer details[open] summary{text-align:left}
  </div>
 </section>
 <footer>
- <span>v8.1.0 · By <a href="https://johncrafts.com/" target="_blank" rel="noopener noreferrer">John Crafts</a></span>
+ <span>v8.1.1 · By <a href="https://johncrafts.com/" target="_blank" rel="noopener noreferrer">John Crafts</a></span>
  <details><summary>MIT license · Code &amp; art</summary><pre id="license">MIT License
 
 Copyright (c) 2026 John Crafts
@@ -1489,7 +1489,7 @@ const designer=(()=>{
      const html=format==='html'
      const src=scriptSource==='local'?'./'+k+'.js':
        'https://cdn.jsdelivr.net/'+(scriptSource==='github'
-         ?'gh/Artsen/middle-management@v8.1.0':'npm/middle-management@8.1.0')+'/characters/'+k+'.js'
+         ?'gh/Artsen/middle-management@v8.1.1':'npm/middle-management@8.1.1')+'/characters/'+k+'.js'
      return [
       ...(html
         ?[host,'<script src="'+src+'"><\/script>','<script>']
@@ -1527,12 +1527,12 @@ const designer=(()=>{
    result.textContent=''
    $('installHelp').hidden=format==='svg'||(format==='html'&&scriptSource!=='local')
    $('installHelp').textContent=format==='html'?'Download character scripts':'Installation guide'
-   $('installHelp').href='https://github.com/Artsen/middle-management'+(format==='html'?'/releases/download/v8.1.0/characters-v8.1.zip':'#readme')
+   $('installHelp').href='https://github.com/Artsen/middle-management'+(format==='html'?'/releases/download/v8.1.1/characters-v8.1.zip':'#readme')
    $('scriptChoice').hidden=format!=='html'
    for(const b of $('scriptSources').children)b.setAttribute('aria-pressed',String(scriptSource===b.dataset.source))
    $('sourceHint').textContent=scriptSource==='npm'
-     ?'Requires v8.1.0 on npm. Until then, choose GitHub CDN.'
-     :scriptSource==='github'?'jsDelivr · GitHub release v8.1.0':'Works offline'
+     ?'jsDelivr · npm v8.1.1'
+     :scriptSource==='github'?'jsDelivr · GitHub release v8.1.1':'Works offline'
    $('snippetHint').textContent=format==='svg'
      ?'This is the first settled frame at the selected size. It needs no JavaScript. When using an image file, set alt text on the image.'
      :format==='html'

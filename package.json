@@ -1,6 +1,6 @@
 {
   "name": "middle-management",
-  "version": "8.1.0",
+  "version": "8.1.1",
   "description": "Animated SVG status indicators for JavaScript, Web Components, React and Vue. Six characters, 50 actions, single-character imports and no core dependencies.",
   "author": "John Crafts",
   "license": "MIT",

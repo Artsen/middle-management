@@ -100,15 +100,21 @@ Start in [Configure](docs/gallery.md#configure) and choose the smallest build th
 - [x] Audit repository history, release contents, pull requests and workflow logs for sensitive data.
 - [x] Review [artwork provenance and third-party usage](NOTICE.md). The renderer ships no external art or runtime dependencies.
 - [x] Include [MIT](LICENSE) in the code, artwork distribution and package metadata.
-- [ ] Establish ownership of `middle-management` on npm. A registry lookup alone does not reserve a name.
+- [x] Establish ownership of [`middle-management` on npm](https://www.npmjs.com/package/middle-management).
 - [x] Update the public README, contribution guide and security policy.
-- [ ] Confirm anonymous access to the repository, release and documentation.
-- [ ] Verify secret scanning, push protection and the required main-branch CI check.
+- [x] Confirm anonymous access to the repository, release and documentation.
+- [x] Verify secret scanning, push protection and the required main-branch CI check.
 - [ ] Publish the versioned package and validate the [trusted publishing workflow](.github/workflows/publish.yml) with npm.
-- [ ] Test version-pinned jsDelivr browser imports from GitHub and npm.
+- [x] Test version-pinned jsDelivr browser imports from GitHub and npm.
 - [ ] Verify the [live playground](https://middle-management.johncrafts.com/) and documentation on desktop and mobile.
 - [x] Install the tarball into an independent consumer. Exercise both module formats and the three bindings.
 - [ ] Verify the project on [JohnCrafts.com](https://johncrafts.com/).
+
+### Verification record
+
+[8.1.0](https://github.com/Artsen/middle-management/releases/tag/v8.1.0) passed [CI on main](https://github.com/Artsen/middle-management/actions/runs/52625651267). All six public release downloads matched the tested files. The npm tarball and the GitHub archive were byte-identical. Both jsDelivr origins served the six character scripts and the full library. All 14 scripts rendered in Chromium.
+
+GitHub requires pull requests and an up-to-date **Library, artwork and offline demos** check on main, including for administrators. Secret scanning, push protection and private vulnerability reporting are enabled. The npm environment accepts only protected branches. See [release checks](CONTRIBUTING.md#release-checks) for the publication procedure.
 
 **Compatibility** — The six single-character distributions matched the full renderer on 20,088 samples. The default drawings and transitions matched v8.0.0 on 261,900 samples. To repeat the historical check, run `node checks/compare-v6.cjs /path/to/v8.0.0/middle.js --v8`.
 
